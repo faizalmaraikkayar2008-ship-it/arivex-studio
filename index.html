@@ -65,6 +65,7 @@
             aria-controls="settingsPanel"
           >
             <span class="btn-icon" data-icon="more-vertical" aria-hidden="true"></span>
+            <span class="nav-unread-badge" id="navUnreadBadge" hidden>0</span>
           </button>
 
           <div class="settings-panel" id="settingsPanel" aria-hidden="true">
@@ -115,8 +116,9 @@
             <div class="settings-group" id="adminActiveBox" hidden>
               <span class="settings-label admin-badge" data-i18n="adminActive">Admin Mode Active</span>
 
+              <!-- 1. Admin Notification Email -->
               <form class="admin-email-form" id="adminEmailForm" novalidate>
-                <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Notification Email</label>
+                <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Admin Notification Email</label>
                 <input
                   type="email"
                   id="adminNotifyEmail"
@@ -129,16 +131,29 @@
                 <span class="admin-status" id="adminEmailStatus" role="status"></span>
               </form>
 
+              <!-- 2. Admin Client Inquiries Notification Inbox -->
+              <div class="admin-inbox-section">
+                <div class="admin-inbox-head">
+                  <span class="settings-label">
+                    <span data-i18n="clientInquiriesLabel">Client Inquiries</span>
+                    <span class="inbox-count-pill" id="inboxUnreadCount" hidden>0</span>
+                  </span>
+                  <button type="button" class="inbox-text-btn" id="markAllReadBtn" data-i18n="markReadBtn" hidden>Mark read</button>
+                </div>
+                <div class="admin-inbox-list" id="adminInboxList"></div>
+              </div>
+
+              <!-- 3. Change Admin Passcode -->
               <form class="admin-pass-form" id="adminPassForm" novalidate>
-                <label class="settings-label" for="newPasscodeInput" data-i18n="changePassLabel">Change Passcode</label>
+                <label class="settings-label" for="newPasscodeInput" data-i18n="changePassLabel">Change Admin Passcode</label>
                 <input
                   type="password"
                   id="newPasscodeInput"
-                  placeholder="New passcode"
+                  placeholder="New Passcode"
                   autocomplete="off"
                 />
                 <button type="submit" class="btn btn-outline btn-xs ripple-btn">
-                  <span data-i18n="updatePassBtn">Update Passcode</span>
+                  <span data-i18n="updatePassBtn">Save New Passcode</span>
                 </button>
                 <span class="admin-status" id="adminPassStatus" role="status"></span>
               </form>
@@ -157,20 +172,15 @@
        NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
        ======================================================== -->
   <main class="views-stage" id="viewsStage">
-    <!-- 1. HOME — Full-Screen Matte Black, Micro-Dots & Soft Golden Diagonal Light Streaks -->
+    <!-- 1. HOME — Full-Screen 3D Golden & Platinum Liquid Light Waves (WebGL/Canvas) -->
     <section
       class="view-panel view-home is-active"
       id="home"
       data-view="home"
       aria-label="Home"
     >
-      <div class="home-luxury-bg" aria-hidden="true">
-        <div class="home-micro-dots"></div>
-        <div class="gold-streak streak-1"></div>
-        <div class="gold-streak streak-2"></div>
-        <div class="gold-streak streak-3"></div>
-        <div class="home-bg-vignette"></div>
-      </div>
+      <canvas class="stage-canvas home-liquid-canvas" id="homeLiquidCanvas" aria-hidden="true"></canvas>
+      <div class="home-liquid-vignette" aria-hidden="true"></div>
 
       <div class="hero-center-stage">
         <div class="hero-3d-wrap" id="hero3dWrap">

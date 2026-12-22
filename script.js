@@ -37,6 +37,7 @@ const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const LANG_STORAGE_KEY = "arivex_lang";
 const ADMIN_SESSION_KEY = "arivex_admin_mode";
 const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
+const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
 const sessionMediaCache = {};
 
 let activeView = "home";
@@ -60,9 +61,12 @@ const I18N = {
     downloadQr: "Download QR",
     adminAccess: "Admin Access",
     adminActive: "Admin Mode Active",
-    notifyEmailLabel: "Notification Email",
-    changePassLabel: "Change Passcode",
-    updatePassBtn: "Update Passcode",
+    notifyEmailLabel: "Admin Notification Email",
+    clientInquiriesLabel: "Client Inquiries",
+    markReadBtn: "Mark read",
+    noInquiries: "No inquiries yet.",
+    changePassLabel: "Change Admin Passcode",
+    updatePassBtn: "Save New Passcode",
     passUpdated: "Passcode updated!",
     passTooShort: "Use at least 4 characters.",
     unlockBtn: "Unlock",
@@ -172,8 +176,11 @@ const I18N = {
     adminAccess: "நிர்வாக அணுகல்",
     adminActive: "நிர்வாக முறை இயக்கத்தில்",
     notifyEmailLabel: "அறிவிப்பு மின்னஞ்சல்",
-    changePassLabel: "கடவுச்சொல் மாற்றம்",
-    updatePassBtn: "கடவுச்சொல்லை மாற்று",
+    clientInquiriesLabel: "வாடிக்கையாளர் கோரிக்கைகள்",
+    markReadBtn: "படித்ததாக குறி",
+    noInquiries: "இன்னும் கோரிக்கைகள் இல்லை.",
+    changePassLabel: "நிர்வாக கடவுச்சொல் மாற்றம்",
+    updatePassBtn: "புதிய கடவுச்சொல்லைச் சேமி",
     passUpdated: "கடவுச்சொல் மாற்றப்பட்டது!",
     passTooShort: "குறைந்தது 4 எழுத்துகள் வேண்டும்.",
     unlockBtn: "திற",
@@ -312,6 +319,113 @@ function readAdminSession() {
   }
 }
 
+/* ============================================================
+   ADMIN CLIENT INQUIRIES INBOX (localStorage + Unread Badge)
+   ============================================================ */
+function loadInquiries() {
+  try {
+    const raw = localStorage.getItem(INQUIRIES_STORAGE_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveInquiries(list) {
+  try {
+    localStorage.setItem(INQUIRIES_STORAGE_KEY, JSON.stringify(list));
+  } catch { /* ignore */ }
+}
+
+function addInquiryToInbox(data) {
+  const list = loadInquiries();
+  list.unshift({
+    id: `inq-${Date.now()}`,
+    name: data.name,
+    email: data.email,
+    service: data.service,
+    details: data.details,
+    timestamp: new Date().toLocaleString([], {
+      day: "2-digit",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit"
+    }),
+    read: false
+  });
+  saveInquiries(list);
+  renderAdminInbox();
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function renderAdminInbox() {
+  const navBadge = document.getElementById("navUnreadBadge");
+  const inboxCount = document.getElementById("inboxUnreadCount");
+  const markBtn = document.getElementById("markAllReadBtn");
+  const listEl = document.getElementById("adminInboxList");
+
+  const items = loadInquiries();
+  const unread = items.filter((i) => !i.read).length;
+
+  // Unread badges are strictly visible ONLY when Admin Mode is unlocked
+  if (navBadge) {
+    navBadge.textContent = unread > 99 ? "99+" : String(unread);
+    navBadge.hidden = !isAdmin || unread === 0;
+  }
+  if (inboxCount) {
+    inboxCount.textContent = String(unread);
+    inboxCount.hidden = !isAdmin || unread === 0;
+  }
+  if (markBtn) {
+    markBtn.hidden = !isAdmin || unread === 0;
+  }
+
+  if (!listEl) return;
+  if (!isAdmin) {
+    listEl.innerHTML = "";
+    return;
+  }
+
+  if (!items.length) {
+    listEl.innerHTML = `<div class="inbox-empty">${t("noInquiries")}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = items
+    .map(
+      (inq) => `
+      <div class="inbox-item${inq.read ? "" : " unread"}">
+        <button type="button" class="inbox-del-btn" data-inq-del="${inq.id}" aria-label="Delete inquiry">&times;</button>
+        <div class="inbox-item-top">
+          <span class="inbox-name">${escapeHtml(inq.name)}</span>
+          <span class="inbox-time">${escapeHtml(inq.timestamp)}</span>
+        </div>
+        <span class="inbox-service">${escapeHtml(inq.service)}</span>
+        <p class="inbox-msg">${escapeHtml(inq.details)}</p>
+        <a href="mailto:${encodeURIComponent(inq.email)}" class="inbox-email">${escapeHtml(inq.email)}</a>
+      </div>`
+    )
+    .join("");
+
+  listEl.querySelectorAll("[data-inq-del]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (!isAdmin) return;
+      const id = btn.getAttribute("data-inq-del");
+      saveInquiries(loadInquiries().filter((item) => item.id !== id));
+      renderAdminInbox();
+    });
+  });
+}
+
 function setAdminMode(enabled) {
   isAdmin = Boolean(enabled);
   try {
@@ -341,8 +455,9 @@ function setAdminMode(enabled) {
     closeAddProjectModal();
   }
 
-  // Re-render Portfolio so '+ Add Project' & Delete buttons strictly obey Admin Mode
+  // Re-render Portfolio & Admin Inbox so badges/controls strictly obey Admin Mode
   renderPortfolioContent();
+  renderAdminInbox();
 }
 
 function initAdminAccess() {
@@ -355,7 +470,15 @@ function initAdminAccess() {
   const passForm = document.getElementById("adminPassForm");
   const newPassInput = document.getElementById("newPasscodeInput");
   const passStatus = document.getElementById("adminPassStatus");
+  const markReadBtn = document.getElementById("markAllReadBtn");
   const exitBtn = document.getElementById("exitAdminBtn");
+
+  markReadBtn?.addEventListener("click", () => {
+    if (!isAdmin) return;
+    const updated = loadInquiries().map((item) => ({ ...item, read: true }));
+    saveInquiries(updated);
+    renderAdminInbox();
+  });
 
   unlockForm?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -564,6 +687,7 @@ function applyLanguage(lang) {
   renderFilterTabs();
   renderPortfolioContent();
   renderTeam();
+  renderAdminInbox();
 }
 
 /* ============================================================
@@ -1232,7 +1356,344 @@ function renderTeam() {
   }).join("");
 }
 
-/* Home uses sleek CSS matte black + micro-dots + golden diagonal light streaks */
+/* ============================================================
+   CANVAS 1: HOME — WebGL 3D Golden & Platinum Liquid Light Waves
+   (Interactive Mouse & Touch-Drag Bending + Champagne Refraction Glow)
+   With silky Canvas 2D fallback if WebGL is unavailable.
+   ============================================================ */
+function initHomeLiquidShader() {
+  const canvas = document.getElementById("homeLiquidCanvas");
+  if (!canvas) return;
+
+  let w = window.innerWidth;
+  let h = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+
+  // Smooth interactive pointer state (mouse + touch drag)
+  let targetX = 0.52;
+  let targetY = 0.5;
+  let smoothX = 0.52;
+  let smoothY = 0.5;
+  let targetPresence = 0.0;
+  let smoothPresence = 0.0;
+  let velocity = 0.0;
+  let lastRawX = 0.52;
+  let lastRawY = 0.5;
+
+  const updatePointer = (clientX, clientY) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (clientX - rect.left) / (rect.width || 1);
+    const ny = 1.0 - (clientY - rect.top) / (rect.height || 1);
+    const moveDist = Math.hypot(nx - lastRawX, ny - lastRawY);
+    lastRawX = nx;
+    lastRawY = ny;
+    targetX = Math.max(0, Math.min(1, nx));
+    targetY = Math.max(0, Math.min(1, ny));
+    targetPresence = 1.0;
+    velocity = Math.min(1.6, velocity + moveDist * 14.0);
+  };
+
+  window.addEventListener("mousemove", (e) => {
+    if (activeView !== "home") return;
+    updatePointer(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (activeView !== "home" || !e.touches.length) return;
+    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  window.addEventListener("touchstart", (e) => {
+    if (activeView !== "home" || !e.touches.length) return;
+    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => {
+    targetPresence = 0.0;
+  });
+
+  // Try WebGL first for true silky 3D liquid metallic shading
+  const gl = canvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" })
+          || canvas.getContext("experimental-webgl", { alpha: false, antialias: true });
+
+  if (gl) {
+    const vertexSrc = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    const fragmentSrc = `
+      precision highp float;
+      uniform vec2 u_res;
+      uniform float u_time;
+      uniform vec2 u_mouse;
+      uniform float u_presence;
+      uniform float u_energy;
+
+      // Soft value noise for seamless silky warping
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash(i);
+        float b = hash(i + vec2(1.0, 0.0));
+        float c = hash(i + vec2(0.0, 1.0));
+        float d = hash(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      float fbm(vec2 p) {
+        float val = 0.0;
+        float amp = 0.52;
+        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 4; i++) {
+          val += amp * noise(p);
+          p = rot * p * 1.92 + vec2(1.7, 9.2);
+          amp *= 0.48;
+        }
+        return val;
+      }
+
+      // Evaluates one translucent silky 3D liquid ribbon with specular ridge
+      vec2 ribbon(vec2 p, float baseOffset, float freq, float speed, float width, float phase) {
+        float t = u_time * speed;
+        float warp = fbm(vec2(p.x * 0.72 + t * 0.16, p.y * 0.55 - t * 0.12 + phase));
+        float wave =
+          sin(p.x * freq + t + warp * 2.4 + phase) * 0.24 +
+          cos(p.x * (freq * 0.55) - t * 0.72 + warp * 1.6) * 0.14;
+        float dist = abs((p.y - baseOffset) - wave);
+
+        // Soft volumetric body + ultra-crisp liquid specular crest
+        float body = exp(-pow(dist / width, 1.65));
+        float crest = exp(-pow(dist / (width * 0.22), 2.0));
+        return vec2(body, crest);
+      }
+
+      void main() {
+        vec2 uv = gl_FragCoord.xy / u_res.xy;
+        float aspect = u_res.x / max(u_res.y, 1.0);
+        vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
+        vec2 m = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
+
+        // Cursor-reactive bending & liquid ripple distortion
+        vec2 delta = p - m;
+        float mDist = length(delta);
+        float influence = exp(-mDist * mDist * 5.2) * u_presence;
+        float ripple = sin(mDist * 18.0 - u_time * 4.4) * exp(-mDist * 3.8) * (0.018 + u_energy * 0.036) * u_presence;
+        vec2 bendDir = normalize(delta + vec2(0.0001));
+        vec2 distorted = p - bendDir * (influence * 0.11) + bendDir * ripple;
+
+        // Slight diagonal luxury composition angle
+        float ang = -0.34;
+        float ca = cos(ang);
+        float sa = sin(ang);
+        vec2 q = mat2(ca, -sa, sa, ca) * distorted;
+
+        // Deep obsidian studio backdrop
+        vec3 col = vec3(0.012, 0.012, 0.016);
+
+        // Soft ambient champagne & platinum depth pool
+        col += vec3(0.045, 0.036, 0.018) * exp(-length(p * vec2(0.85, 1.15)) * 1.45);
+        col += vec3(0.022, 0.025, 0.034) * exp(-length(p - vec2(-0.35, 0.25)) * 1.6);
+
+        // Luxury Gold & Liquid Platinum palette
+        vec3 goldRich = vec3(0.84, 0.66, 0.22);
+        vec3 goldChampagne = vec3(1.0, 0.90, 0.62);
+        vec3 goldDeep = vec3(0.54, 0.36, 0.09);
+        vec3 platMid = vec3(0.68, 0.72, 0.80);
+        vec3 platBright = vec3(0.95, 0.96, 1.0);
+
+        // Flowing translucent 3D liquid waves
+        vec2 r1 = ribbon(q, -0.22, 2.15, 0.38, 0.19, 0.2);
+        vec2 r2 = ribbon(q,  0.04, 1.85, -0.31, 0.15, 1.8);
+        vec2 r3 = ribbon(q,  0.24, 2.45, 0.27, 0.18, 3.6);
+        vec2 r4 = ribbon(q, -0.06, 2.85, 0.44, 0.11, 5.1);
+        vec2 r5 = ribbon(q,  0.14, 1.60, -0.24, 0.22, 7.0);
+
+        // Layer Golden silk waves
+        col += mix(goldDeep, goldRich, r1.x) * r1.x * 0.52;
+        col += goldChampagne * r1.y * 0.72;
+
+        // Layer Liquid Platinum counter wave
+        col += platMid * r2.x * 0.36;
+        col += platBright * r2.y * 0.58;
+
+        // Layer Champagne Gold upper sweep
+        col += mix(goldRich, goldChampagne, r3.x) * r3.x * 0.42;
+        col += goldChampagne * r3.y * 0.62;
+
+        // Crisp slender silk glint filament
+        col += mix(platBright, goldChampagne, 0.55) * r4.x * 0.28;
+        col += vec3(1.0, 0.96, 0.85) * r4.y * 0.68;
+
+        // Broad atmospheric platinum sheen wave
+        col += platMid * r5.x * 0.19;
+        col += goldRich * r5.y * 0.34;
+
+        // Soft Champagne Gold refraction glow illuminating around the cursor
+        float refHalo = exp(-mDist * mDist * 8.5) * u_presence;
+        float refCore = exp(-mDist * mDist * 28.0) * u_presence;
+        col += goldRich * refHalo * (0.34 + u_energy * 0.22);
+        col += goldChampagne * refCore * 0.28;
+
+        // Subtle cinematic vignette & ACES-style soft tone curve so highlights gleam silky
+        col *= 1.0 - smoothstep(0.45, 1.25, length(p * vec2(0.75, 1.05))) * 0.58;
+        col = col / (col + vec3(0.88));
+        col = pow(max(col, vec3(0.0)), vec3(0.95));
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+        gl.deleteShader(sh);
+        return null;
+      }
+      return sh;
+    };
+
+    const vs = compile(gl.VERTEX_SHADER, vertexSrc);
+    const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
+
+    if (vs && fs) {
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+
+      if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(
+          gl.ARRAY_BUFFER,
+          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+          gl.STATIC_DRAW
+        );
+        const posLoc = gl.getAttribLocation(prog, "a_pos");
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes = gl.getUniformLocation(prog, "u_res");
+        const uTime = gl.getUniformLocation(prog, "u_time");
+        const uMouse = gl.getUniformLocation(prog, "u_mouse");
+        const uPresence = gl.getUniformLocation(prog, "u_presence");
+        const uEnergy = gl.getUniformLocation(prog, "u_energy");
+
+        const resize = () => {
+          dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.max(1, Math.floor(w * dpr));
+          canvas.height = Math.max(1, Math.floor(h * dpr));
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        resize();
+        window.addEventListener("resize", resize);
+
+        const start = performance.now();
+        const render = (now) => {
+          if (activeView === "home") {
+            smoothX += (targetX - smoothX) * 0.08;
+            smoothY += (targetY - smoothY) * 0.08;
+            smoothPresence += (targetPresence - smoothPresence) * 0.06;
+            velocity *= 0.92;
+
+            gl.uniform2f(uRes, canvas.width, canvas.height);
+            gl.uniform1f(uTime, (now - start) * 0.001);
+            gl.uniform2f(uMouse, smoothX, smoothY);
+            gl.uniform1f(uPresence, smoothPresence);
+            gl.uniform1f(uEnergy, velocity);
+            gl.drawArrays(gl.TRIANGLES, 0, 6);
+          }
+          requestAnimationFrame(render);
+        };
+        requestAnimationFrame(render);
+        return;
+      }
+    }
+  }
+
+  // Graceful Canvas 2D fallback (zero dots or spider-web lines)
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  let t = 0;
+
+  const resize2d = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize2d();
+  window.addEventListener("resize", resize2d);
+
+  const ribbons2d = [
+    { y: 0.36, amp: 65, freq: 1.8, speed: 0.75, width: 120, color: ["rgba(212,175,55,0)", "rgba(248,218,124,0.42)", "rgba(212,175,55,0)"] },
+    { y: 0.52, amp: 78, freq: 1.5, speed: -0.62, width: 140, color: ["rgba(220,226,238,0)", "rgba(235,240,248,0.28)", "rgba(220,226,238,0)"] },
+    { y: 0.66, amp: 58, freq: 2.1, speed: 0.52, width: 100, color: ["rgba(180,126,28,0)", "rgba(255,232,164,0.34)", "rgba(180,126,28,0)"] }
+  ];
+
+  const render2d = () => {
+    if (activeView === "home") {
+      t += 0.012;
+      smoothX += (targetX - smoothX) * 0.08;
+      smoothY += (targetY - smoothY) * 0.08;
+      smoothPresence += (targetPresence - smoothPresence) * 0.06;
+
+      ctx.fillStyle = "#040406";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.filter = "blur(32px)";
+      for (const rb of ribbons2d) {
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, rb.color[0]);
+        grad.addColorStop(0.5, rb.color[1]);
+        grad.addColorStop(1, rb.color[2]);
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 28) {
+          const u = x / (w || 1);
+          const md = Math.abs(u - smoothX);
+          const pull = Math.exp(-md * md * 12) * ((0.5 - smoothY) * 90) * smoothPresence;
+          const y = h * rb.y + Math.sin(u * Math.PI * rb.freq + t * rb.speed) * rb.amp + pull;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = rb.width;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      if (smoothPresence > 0.02) {
+        const gx = smoothX * w;
+        const gy = (1 - smoothY) * h;
+        const halo = ctx.createRadialGradient(gx, gy, 8, gx, gy, 280);
+        halo.addColorStop(0, `rgba(255,232,158,${0.2 * smoothPresence})`);
+        halo.addColorStop(1, "transparent");
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+    requestAnimationFrame(render2d);
+  };
+  requestAnimationFrame(render2d);
+}
 
 /* ============================================================
    CANVAS 2: PORTFOLIO — Floating Golden Stardust
@@ -1489,6 +1950,9 @@ function initContactForm() {
       return;
     }
 
+    // Always store inquiry locally in Admin Client Inquiries inbox
+    addInquiryToInbox(data);
+
     const notifyEmail = (loadContactInfo().notifyEmail || AGENCY_CONFIG.notifyEmail || "").trim();
     const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(notifyEmail)}`;
 
@@ -1547,6 +2011,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initSettingsMenu();
   initWebsiteQrCode();
   initAdminAccess();
+  initHomeLiquidShader();
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
