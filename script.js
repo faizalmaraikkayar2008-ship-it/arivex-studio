@@ -26,7 +26,8 @@ const ICONS = {
   film: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>`,
   aperture: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="m9 13 3-3 3 3"/></svg>`,
-  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`
+  "more-vertical": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`,
+  download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
 };
 
 const VIEW_ORDER = ["home", "services", "portfolio", "team", "contact"];
@@ -35,6 +36,7 @@ const CONTACT_STORAGE_KEY = "arivex_contact_info";
 const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const LANG_STORAGE_KEY = "arivex_lang";
 const ADMIN_SESSION_KEY = "arivex_admin_mode";
+const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
 const sessionMediaCache = {};
 
 let activeView = "home";
@@ -54,9 +56,15 @@ const I18N = {
     navContact: "Contact",
     settingsTitle: "Settings",
     languageLabel: "Language",
+    qrTitle: "Website QR Code",
+    downloadQr: "Download QR",
     adminAccess: "Admin Access",
     adminActive: "Admin Mode Active",
     notifyEmailLabel: "Notification Email",
+    changePassLabel: "Change Passcode",
+    updatePassBtn: "Update Passcode",
+    passUpdated: "Passcode updated!",
+    passTooShort: "Use at least 4 characters.",
     unlockBtn: "Unlock",
     saveEmailBtn: "Save Email",
     exitAdmin: "Exit Admin Mode",
@@ -159,9 +167,15 @@ const I18N = {
     navContact: "தொடர்புக்கு",
     settingsTitle: "அமைப்புகள்",
     languageLabel: "மொழி",
+    qrTitle: "இணையதள QR குறியீடு",
+    downloadQr: "QR பதிவிறக்கு",
     adminAccess: "நிர்வாக அணுகல்",
     adminActive: "நிர்வாக முறை இயக்கத்தில்",
     notifyEmailLabel: "அறிவிப்பு மின்னஞ்சல்",
+    changePassLabel: "கடவுச்சொல் மாற்றம்",
+    updatePassBtn: "கடவுச்சொல்லை மாற்று",
+    passUpdated: "கடவுச்சொல் மாற்றப்பட்டது!",
+    passTooShort: "குறைந்தது 4 எழுத்துகள் வேண்டும்.",
     unlockBtn: "திற",
     saveEmailBtn: "மின்னஞ்சலைச் சேமி",
     exitAdmin: "நிர்வாக முறையிலிருந்து வெளியேறு",
@@ -274,8 +288,22 @@ function getCategoryLabel(cat) {
 }
 
 /* ============================================================
-   SECRET ADMIN-ONLY MODE (Locked by Default)
+   SECRET ADMIN-ONLY MODE (Passcode Saved in localStorage)
    ============================================================ */
+function getAdminPasscode() {
+  try {
+    return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || ADMIN_PASSCODE;
+  } catch {
+    return ADMIN_PASSCODE;
+  }
+}
+
+function saveAdminPasscode(newPass) {
+  try {
+    localStorage.setItem(ADMIN_PASS_STORAGE_KEY, newPass);
+  } catch { /* ignore */ }
+}
+
 function readAdminSession() {
   try {
     return sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
@@ -324,18 +352,37 @@ function initAdminAccess() {
   const emailForm = document.getElementById("adminEmailForm");
   const emailInput = document.getElementById("adminNotifyEmail");
   const emailStatus = document.getElementById("adminEmailStatus");
+  const passForm = document.getElementById("adminPassForm");
+  const newPassInput = document.getElementById("newPasscodeInput");
+  const passStatus = document.getElementById("adminPassStatus");
   const exitBtn = document.getElementById("exitAdminBtn");
 
   unlockForm?.addEventListener("submit", (e) => {
     e.preventDefault();
     const entered = (passInput?.value || "").trim();
-    if (entered === ADMIN_PASSCODE) {
+    if (entered === getAdminPasscode()) {
       if (errorEl) errorEl.textContent = "";
       if (passInput) passInput.value = "";
       setAdminMode(true);
     } else {
       if (errorEl) errorEl.textContent = t("wrongPasscode");
       if (passInput) passInput.value = "";
+    }
+  });
+
+  passForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    const nextPass = (newPassInput?.value || "").trim();
+    if (nextPass.length < 4) {
+      if (passStatus) passStatus.textContent = t("passTooShort");
+      return;
+    }
+    saveAdminPasscode(nextPass);
+    if (newPassInput) newPassInput.value = "";
+    if (passStatus) {
+      passStatus.textContent = t("passUpdated");
+      setTimeout(() => { passStatus.textContent = ""; }, 3000);
     }
   });
 
@@ -519,6 +566,64 @@ function applyLanguage(lang) {
   renderTeam();
 }
 
+/* ============================================================
+   WEBSITE QR CODE (Scannable Canvas + PNG Download)
+   ============================================================ */
+function getShareableSiteUrl() {
+  return window.location.href.split("#")[0];
+}
+
+function initWebsiteQrCode() {
+  const container = document.getElementById("qrContainer");
+  const urlLabel = document.getElementById("qrUrlText");
+  const downloadBtn = document.getElementById("downloadQrBtn");
+  if (!container) return;
+
+  const siteUrl = getShareableSiteUrl();
+  if (urlLabel) urlLabel.textContent = siteUrl;
+
+  const renderQr = () => {
+    container.innerHTML = "";
+    if (typeof window.QRCode === "function") {
+      new window.QRCode(container, {
+        text: siteUrl,
+        width: 128,
+        height: 128,
+        colorDark: "#0b0a08",
+        colorLight: "#ffffff",
+        correctLevel: window.QRCode.CorrectLevel.M
+      });
+    } else {
+      // Fallback API image if CDN isn't loaded yet / offline
+      const img = document.createElement("img");
+      img.alt = "Arivex Studio QR Code";
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(siteUrl)}`;
+      container.appendChild(img);
+    }
+  };
+
+  renderQr();
+  window.addEventListener("load", renderQr, { once: true });
+
+  downloadBtn?.addEventListener("click", () => {
+    const canvas = container.querySelector("canvas");
+    const img = container.querySelector("img");
+    if (canvas) {
+      const link = document.createElement("a");
+      link.download = "arivex-studio-qr.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } else if (img && img.src) {
+      const link = document.createElement("a");
+      link.download = "arivex-studio-qr.png";
+      link.href = img.src;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.click();
+    }
+  });
+}
+
 function initSettingsMenu() {
   const wrap = document.getElementById("settingsWrap");
   const btn = document.getElementById("settingsBtn");
@@ -662,7 +767,7 @@ function switchView(targetView, { animate = true } = {}) {
   nextPanel.classList.add("is-active");
   nextPanel.setAttribute("aria-hidden", "false");
 
-  document.querySelectorAll(".app-tab").forEach((el) => {
+  document.querySelectorAll(".app-tab, .desktop-nav-link").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-view-target") === targetView);
   });
 }
@@ -707,7 +812,9 @@ function initViewSwitcher() {
       e.preventDefault();
       const target = trigger.getAttribute("data-view-target");
       if (!target) return;
-      if (trigger.classList.contains("app-tab")) spawnNavSparkleBurst(trigger);
+      if (trigger.classList.contains("app-tab") || trigger.classList.contains("desktop-nav-link")) {
+        spawnNavSparkleBurst(trigger);
+      }
       switchView(target);
     });
   });
@@ -1125,125 +1232,7 @@ function renderTeam() {
   }).join("");
 }
 
-/* ============================================================
-   CANVAS 1: HOME — Monochrome Crystal 3D Dot-Matrix Ripple
-   ============================================================ */
-function initHomeCursorGlow() {
-  const canvas = document.getElementById("homeCursorCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let w = 0, h = 0, dpr = 1;
-  let targetX = 0, targetY = 0, smX = 0, smY = 0;
-  let active = false, t = 0;
-  const ripples = [];
-  const spacing = 42;
-
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    w = rect.width || window.innerWidth;
-    h = rect.height || window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  window.addEventListener("mousemove", (e) => {
-    if (activeView !== "home") return;
-    const rect = canvas.getBoundingClientRect();
-    targetX = e.clientX - rect.left;
-    targetY = e.clientY - rect.top;
-    active = true;
-  }, { passive: true });
-
-  window.addEventListener("click", (e) => {
-    if (activeView !== "home") return;
-    const rect = canvas.getBoundingClientRect();
-    ripples.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, r: 0, life: 1 });
-  });
-
-  const render = () => {
-    if (activeView === "home") {
-      t += 0.025;
-      smX += (targetX - smX) * 0.12;
-      smY += (targetY - smY) * 0.12;
-
-      ctx.clearRect(0, 0, w, h);
-
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        ripples[i].r += 8;
-        ripples[i].life -= 0.022;
-        if (ripples[i].life <= 0) ripples.splice(i, 1);
-      }
-
-      if (active) {
-        const spot = ctx.createRadialGradient(smX, smY, 6, smX, smY, 260);
-        spot.addColorStop(0, "rgba(255, 255, 255, 0.13)");
-        spot.addColorStop(0.35, "rgba(246, 236, 208, 0.06)");
-        spot.addColorStop(1, "transparent");
-        ctx.fillStyle = spot;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      const cols = Math.ceil(w / spacing) + 1;
-      const rows = Math.ceil(h / spacing) + 1;
-      const ox = (w - (cols - 1) * spacing) * 0.5;
-      const oy = (h - (rows - 1) * spacing) * 0.5;
-
-      for (let r = 0; r < rows; r++) {
-        const baseY = oy + r * spacing;
-        for (let c = 0; c < cols; c++) {
-          const baseX = ox + c * spacing;
-          const dx = baseX - smX;
-          const dy = baseY - smY;
-          const dist = Math.hypot(dx, dy);
-
-          let lift = 0, boost = 0;
-          if (active && dist < 210) {
-            const norm = 1 - dist / 210;
-            lift = Math.sin(dist * 0.055 - t * 3.2) * norm * 7;
-            boost = norm * norm;
-          }
-
-          for (const rp of ripples) {
-            const rd = Math.abs(Math.hypot(baseX - rp.x, baseY - rp.y) - rp.r);
-            if (rd < 48) {
-              const inf = (1 - rd / 48) * rp.life;
-              lift += inf * 9;
-              boost = Math.max(boost, inf * 0.9);
-            }
-          }
-
-          const px = baseX + (dist > 1 ? (dx / dist) * lift * 0.8 : 0);
-          const py = baseY + (dist > 1 ? (dy / dist) * lift * 0.8 : 0);
-          const radius = 1.05 + boost * 2.1;
-          const alpha = 0.13 + boost * 0.72;
-
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fillStyle = boost > 0.35
-            ? `rgba(255, 250, 236, ${Math.min(0.95, alpha)})`
-            : `rgba(218, 222, 230, ${alpha})`;
-          ctx.fill();
-        }
-      }
-
-      for (const rp of ripples) {
-        ctx.beginPath();
-        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 250, 236, ${rp.life * 0.25})`;
-        ctx.lineWidth = 1.2;
-        ctx.stroke();
-      }
-    }
-    requestAnimationFrame(render);
-  };
-  requestAnimationFrame(render);
-}
+/* Home uses sleek CSS matte black + micro-dots + golden diagonal light streaks */
 
 /* ============================================================
    CANVAS 2: PORTFOLIO — Floating Golden Stardust
@@ -1556,8 +1545,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactEditor();
   initContactForm();
   initSettingsMenu();
+  initWebsiteQrCode();
   initAdminAccess();
-  initHomeCursorGlow();
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
