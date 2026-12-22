@@ -1,0 +1,27 @@
+{
+  "name": "Arivex Studio",
+  "short_name": "Arivex",
+  "description": "Arivex Studio — Web & App Development, AI Video Generation, Video Editing & Photo Editing",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#D4AF37",
+  "orientation": "any",
+  "categories": ["business", "design", "productivity"],
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

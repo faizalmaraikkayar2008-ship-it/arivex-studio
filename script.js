@@ -2015,4 +2015,18 @@ document.addEventListener("DOMContentLoaded", () => {
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
+  registerServiceWorker();
 });
+
+/* ============================================================
+   PWA SERVICE WORKER REGISTRATION (Skips file:// to avoid errors)
+   ============================================================ */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  if (window.location.protocol !== "https:" && window.location.protocol !== "http:") return;
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {
+      /* gracefully ignore registration issues in restricted environments */
+    });
+  });
+}
