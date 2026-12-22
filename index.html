@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arivex Studio — Next-Gen Digital &amp; AI Visuals</title>
+  <meta
+    name="description"
+    content="Arivex Studio — Websites, Apps, AI Video Generation, Video Editing, and Photo Retouching."
+  />
+
+  <!-- Google Fonts: Sora (Display), Inter (Body) & Noto Sans Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Sora:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="spa-mode no-select" data-active-view="home">
+  <!-- Top Subtle Gold Transition Bar -->
+  <div class="view-sweep" id="viewSweep" aria-hidden="true"></div>
+
+  <!-- ========================================================
+       COMPACT MOBILE-APP TOP BAR (Centered App Frame)
+       ======================================================== -->
+  <header class="app-topbar" id="navbar">
+    <div class="app-topbar-inner">
+      <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
+        <svg class="brand-mark" width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFF2C6" />
+              <stop offset="50%" stop-color="#D4AF37" />
+              <stop offset="100%" stop-color="#9A7016" />
+            </linearGradient>
+          </defs>
+          <rect x="1.5" y="1.5" width="37" height="37" rx="10" stroke="url(#goldGrad)" stroke-width="1.6" />
+          <path d="M12.2 28.5L20 10.5L27.8 28.5" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M15.6 22.8H24.4" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="20" cy="10.5" r="2.1" fill="#FFF2C6" />
+        </svg>
+        <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
+      </a>
+
+      <div class="nav-actions">
+        <!-- Settings Gear Dropdown (Language: English / தமிழ்) -->
+        <div class="settings-wrap" id="settingsWrap">
+          <button
+            type="button"
+            class="settings-btn ripple-btn"
+            id="settingsBtn"
+            aria-label="Settings"
+            aria-expanded="false"
+            aria-controls="settingsPanel"
+          >
+            <span class="btn-icon" data-icon="settings" aria-hidden="true"></span>
+          </button>
+
+          <div class="settings-panel" id="settingsPanel" aria-hidden="true">
+            <div class="settings-header" data-i18n="settingsTitle">Settings</div>
+            <div class="settings-group">
+              <span class="settings-label" data-i18n="languageLabel">Language</span>
+              <div class="lang-switch" role="group" aria-label="Language switcher">
+                <button type="button" class="lang-opt active" data-lang="en">English</button>
+                <button type="button" class="lang-opt" data-lang="ta">தமிழ்</button>
+              </div>
+            </div>
+
+            <div class="settings-divider"></div>
+
+            <!-- Secret Admin Access (Locked by Default) -->
+            <div class="settings-group" id="adminLockBox">
+              <span class="settings-label" data-i18n="adminAccess">Admin Access</span>
+              <form class="admin-unlock-form" id="adminUnlockForm" novalidate>
+                <input
+                  type="password"
+                  id="adminPasscodeInput"
+                  placeholder="Passcode"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-gold btn-xs ripple-btn">
+                  <span data-i18n="unlockBtn">Unlock</span>
+                </button>
+              </form>
+              <span class="admin-error" id="adminError" role="alert"></span>
+            </div>
+
+            <!-- Unlocked Admin Controls (Hidden from Public Visitors) -->
+            <div class="settings-group" id="adminActiveBox" hidden>
+              <span class="settings-label admin-badge" data-i18n="adminActive">Admin Mode Active</span>
+              <form class="admin-email-form" id="adminEmailForm" novalidate>
+                <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Notification Email</label>
+                <input
+                  type="email"
+                  id="adminNotifyEmail"
+                  placeholder="your-email@gmail.com"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-gold btn-xs ripple-btn">
+                  <span data-i18n="saveEmailBtn">Save Email</span>
+                </button>
+                <span class="admin-status" id="adminEmailStatus" role="status"></span>
+              </form>
+              <button type="button" class="btn btn-outline btn-xs ripple-btn admin-exit-btn" id="exitAdminBtn">
+                <span data-i18n="exitAdmin">Exit Admin Mode</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
+       ======================================================== -->
+  <main class="views-stage" id="viewsStage">
+    <!-- 1. HOME — Pure Obsidian Black + Monochrome Crystal 3D Dot-Matrix Ripple -->
+    <section
+      class="view-panel view-home is-active"
+      id="home"
+      data-view="home"
+      aria-label="Home"
+    >
+      <canvas class="stage-canvas home-cursor-canvas" id="homeCursorCanvas" aria-hidden="true"></canvas>
+
+      <div class="hero-center-stage">
+        <div class="hero-3d-wrap" id="hero3dWrap">
+          <h1 class="hero-3d-title" data-text="ARIVEX STUDIO">ARIVEX STUDIO</h1>
+          <div class="hero-3d-accent" aria-hidden="true"></div>
+          <button
+            type="button"
+            class="btn btn-gold btn-lg ripple-btn hero-explore-btn float-levitate"
+            data-view-target="services"
+          >
+            <span data-i18n="exploreServices">Explore Services</span>
+            <span class="btn-icon" data-icon="arrow-right" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SERVICES — Colored Glassmorphism Cards + Holographic Shimmer + 3D Unfold -->
+    <section
+      class="view-panel view-services"
+      id="services"
+      data-view="services"
+      aria-label="Services"
+      aria-hidden="true"
+    >
+      <div class="services-backdrop" aria-hidden="true"></div>
+      <div class="view-scroll">
+        <div class="container section-inner">
+          <div class="section-head">
+            <span class="eyebrow">Arivex Studio</span>
+            <h2 class="section-title" id="servicesHeading">
+              Our <span class="gold-gradient-text">Services</span>
+            </h2>
+          </div>
+
+          <div class="services-grid" id="servicesGrid">
+            <!-- Populated dynamically from data.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PORTFOLIO — Minimalist Golden Stardust + Gentle Glass Sheen -->
+    <section
+      class="view-panel view-portfolio"
+      id="portfolio"
+      data-view="portfolio"
+      aria-label="Portfolio"
+      aria-hidden="true"
+    >
+      <canvas class="stage-canvas portfolio-canvas" id="portfolioCanvas" aria-hidden="true"></canvas>
+      <div class="portfolio-sheen" aria-hidden="true"></div>
+      <div class="portfolio-vignette" aria-hidden="true"></div>
+
+      <div class="view-scroll">
+        <div class="container section-inner portfolio-inner">
+          <div class="section-head section-head-split">
+            <div>
+              <span class="eyebrow">Arivex Studio</span>
+              <h2 class="section-title" id="portfolioHeading">
+                Selected <span class="gold-gradient-text">Work</span>
+              </h2>
+            </div>
+            <div class="filter-tabs" id="filterTabs" role="tablist" aria-label="Portfolio categories">
+              <!-- Populated dynamically from data.js -->
+            </div>
+          </div>
+
+          <!-- Category-specific action bar (hidden on 'All' tab) -->
+          <div class="category-action-bar" id="categoryActionBar" hidden></div>
+
+          <div class="portfolio-content" id="portfolioContent">
+            <!-- Populated dynamically: empty ready-to-upload container OR real projects from data.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TEAM — Continuous Animated Golden Border Flow + Slide-Up Entrance -->
+    <section
+      class="view-panel view-team"
+      id="team"
+      data-view="team"
+      aria-label="Team"
+      aria-hidden="true"
+    >
+      <div class="team-ambient" aria-hidden="true"></div>
+      <div class="view-scroll">
+        <div class="container section-inner team-inner">
+          <div class="section-head">
+            <span class="eyebrow">Arivex Studio</span>
+            <h2 class="section-title" id="teamHeading">
+              The <span class="gold-gradient-text">Team</span>
+            </h2>
+          </div>
+
+          <div class="team-grid" id="teamGrid">
+            <!-- Populated dynamically from data.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CONTACT — Rotating Gold & Electric-Blue Geometric Rings + Editable Contact Info -->
+    <section
+      class="view-panel view-contact"
+      id="contact"
+      data-view="contact"
+      aria-label="Contact"
+      aria-hidden="true"
+    >
+      <canvas class="stage-canvas contact-canvas" id="contactCanvas" aria-hidden="true"></canvas>
+      <div class="contact-vignette" aria-hidden="true"></div>
+      <div class="view-scroll">
+        <div class="container section-inner section-inner-contact">
+          <div class="contact-shell">
+            <div class="contact-info">
+              <div class="contact-head-row">
+                <div>
+                  <span class="eyebrow">Arivex Studio</span>
+                  <h2 class="section-title" id="contactHeading">
+                    Let’s Create <span class="gold-gradient-text">Together</span>
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  class="subtle-edit-btn ripple-btn"
+                  id="editContactToggle"
+                  aria-expanded="false"
+                  aria-controls="contactEditor"
+                  hidden
+                >
+                  <span class="btn-icon" data-icon="edit" aria-hidden="true"></span>
+                  <span id="editToggleLabel" data-i18n="editBtn">Edit</span>
+                </button>
+              </div>
+
+              <!-- Display Mode: Unified Black & Gold (Phone & Instagram ONLY) -->
+              <div class="contact-channels" id="contactDisplayList">
+                <a
+                  href="tel:+910000000000"
+                  class="channel-card ripple-btn js-phone-link"
+                >
+                  <div class="channel-icon" data-icon="phone" aria-hidden="true"></div>
+                  <div class="channel-body">
+                    <span class="channel-label" data-i18n="labelPhone">Phone</span>
+                    <span class="channel-value" id="phoneDisplay">+91 00000 00000</span>
+                  </div>
+                  <span class="channel-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
+                </a>
+
+                <a
+                  href="#contact"
+                  class="channel-card ripple-btn js-instagram-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <div class="channel-icon" data-icon="instagram" aria-hidden="true"></div>
+                  <div class="channel-body">
+                    <span class="channel-label" data-i18n="labelInstagram">Instagram</span>
+                    <span class="channel-value" id="instagramHandle">@your_instagram_id</span>
+                  </div>
+                  <span class="channel-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
+                </a>
+              </div>
+
+              <!-- Hidden by Default Editable Contact Panel (Admin Only, saved via localStorage) -->
+              <form class="contact-editor" id="contactEditor" hidden novalidate>
+                <div class="form-group">
+                  <label for="editPhone" data-i18n="labelPhoneNumber">Phone Number</label>
+                  <input
+                    type="text"
+                    id="editPhone"
+                    placeholder="e.g. +91 98765 43210"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="editInstagram" data-i18n="labelInstagramInput">Instagram ID or URL</label>
+                  <input
+                    type="text"
+                    id="editInstagram"
+                    placeholder="e.g. @arivexstudio"
+                    autocomplete="off"
+                  />
+                </div>
+                <div class="editor-actions">
+                  <button type="submit" class="btn btn-gold btn-sm ripple-btn">
+                    <span data-i18n="saveBtn">Save</span>
+                  </button>
+                  <button type="button" class="btn btn-outline btn-sm ripple-btn" id="cancelEditContact">
+                    <span data-i18n="cancelBtn">Cancel</span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="contact-save-status" id="contactSaveStatus" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="contact-form-wrap">
+              <form class="contact-form" id="contactForm" novalidate>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="clientName" data-i18n="formName">Name</label>
+                    <input
+                      type="text"
+                      id="clientName"
+                      name="name"
+                      placeholder="Your name"
+                      required
+                      autocomplete="name"
+                    />
+                    <span class="field-error" id="nameError"></span>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="clientEmail" data-i18n="formEmail">Email</label>
+                    <input
+                      type="email"
+                      id="clientEmail"
+                      name="email"
+                      placeholder="you@domain.com"
+                      required
+                      autocomplete="email"
+                    />
+                    <span class="field-error" id="emailError"></span>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="serviceSelect" data-i18n="formService">Service</label>
+                  <select id="serviceSelect" name="service" required>
+                    <option value="" disabled selected data-i18n="formChooseService">Choose service...</option>
+                    <option value="Web & App Development" data-i18n="svcWebTitle">Web &amp; App Development</option>
+                    <option value="AI Video Generation" data-i18n="svcAiTitle">AI Video Generation</option>
+                    <option value="Video Editing" data-i18n="svcEditTitle">Video Editing</option>
+                    <option value="Photo Editing" data-i18n="svcPhotoTitle">Photo Editing</option>
+                  </select>
+                  <span class="field-error" id="serviceError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="projectDetails" data-i18n="formBrief">Brief</label>
+                  <textarea
+                    id="projectDetails"
+                    name="details"
+                    rows="3"
+                    placeholder="Project scope & timeline..."
+                    required
+                  ></textarea>
+                  <span class="field-error" id="detailsError"></span>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-gold btn-lg ripple-btn form-submit" id="inquirySubmitBtn">
+                    <span data-i18n="sendInquiry">Send Inquiry</span>
+                    <span class="btn-icon" data-icon="arrow-right" aria-hidden="true"></span>
+                  </button>
+                </div>
+
+                <div class="form-feedback" id="formFeedback" role="status" aria-live="polite"></div>
+              </form>
+            </div>
+          </div>
+
+          <footer class="footer-compact">
+            <div class="footer-compact-brand">
+              <svg width="26" height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="37" height="37" rx="10" stroke="url(#goldGrad)" stroke-width="1.6" />
+                <path d="M12.2 28.5L20 10.5L27.8 28.5" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M15.6 22.8H24.4" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="20" cy="10.5" r="2.1" fill="#FFF2C6" />
+              </svg>
+              <span class="brand-name brand-name-sm">Arivex <span class="gold-text">Studio</span></span>
+            </div>
+
+            <p class="footer-copy-line">© <span id="currentYear">2026</span> Arivex Studio</p>
+
+            <div class="footer-compact-links">
+              <a href="tel:+910000000000" class="footer-social js-phone-link">
+                <span data-icon="phone" aria-hidden="true"></span>
+                <span id="footerPhone">+91 00000 00000</span>
+              </a>
+              <a href="#contact" class="footer-social js-instagram-link" target="_blank" rel="noopener noreferrer">
+                <span data-icon="instagram" aria-hidden="true"></span>
+                <span id="footerInstagram">@your_instagram_id</span>
+              </a>
+            </div>
+          </footer>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Project Preview Modal (Ready for when you add items to data.js) -->
+  <div class="modal" id="demoModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close ripple-btn" id="modalClose" aria-label="Close preview">
+        <span data-icon="close" aria-hidden="true"></span>
+      </button>
+
+      <div class="modal-visual" id="modalVisual"></div>
+
+      <div class="modal-body">
+        <div class="modal-meta-row">
+          <span class="pill-gold" id="modalTag">Category</span>
+          <span class="modal-year" id="modalYear">2026</span>
+        </div>
+        <h3 class="modal-title" id="modalTitle">Project Title</h3>
+        <p class="modal-client" id="modalClient">Arivex Studio</p>
+        <p class="modal-overview" id="modalOverview"></p>
+        <div class="modal-details-grid">
+          <div>
+            <h4>Deliverables</h4>
+            <ul class="modal-list" id="modalDeliverables"></ul>
+          </div>
+          <div>
+            <h4>Tools</h4>
+            <div class="modal-tools" id="modalTools"></div>
+          </div>
+        </div>
+        <div class="modal-footer-actions">
+          <button type="button" class="btn btn-gold ripple-btn" id="modalInquireBtn">
+            <span data-i18n="inquireNow">Inquire Now</span>
+            <span class="btn-icon" data-icon="arrow-right" aria-hidden="true"></span>
+          </button>
+          <a href="#" class="btn btn-outline ripple-btn" id="modalLiveBtn" target="_blank" rel="noopener noreferrer" hidden>
+            <span data-i18n="openLink">Open Link</span>
+            <span class="btn-icon" data-icon="arrow-up-right" aria-hidden="true"></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Project Modal (Saves locally via localStorage) -->
+  <div class="modal" id="addProjectModal" role="dialog" aria-modal="true" aria-labelledby="addProjectTitle" aria-hidden="true">
+    <div class="modal-backdrop" id="addProjectBackdrop"></div>
+    <div class="modal-dialog modal-dialog-sm">
+      <button class="modal-close ripple-btn" id="closeAddProjectBtn" aria-label="Close add project form">
+        <span data-icon="close" aria-hidden="true"></span>
+      </button>
+
+      <div class="modal-body">
+        <span class="eyebrow">Arivex Studio</span>
+        <h3 class="modal-title" id="addProjectTitle" data-i18n="addProjectTitle">Add New Project</h3>
+
+        <form class="contact-form add-project-form" id="addProjectForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="projTitle" data-i18n="projTitleLabel">Project Title</label>
+              <input
+                type="text"
+                id="projTitle"
+                placeholder="e.g. Luxury Brand Launch"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="projCategory" data-i18n="projCategoryLabel">Category</label>
+              <select id="projCategory" required>
+                <option value="Websites & Apps" data-i18n="catWeb">Websites &amp; Apps</option>
+                <option value="AI Videos" data-i18n="catAi">AI Videos</option>
+                <option value="Video Editing" data-i18n="catEdit">Video Editing</option>
+                <option value="Photo Editing" data-i18n="catPhoto">Photo Editing</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="projDesc" data-i18n="projDescLabel">Description</label>
+            <textarea
+              id="projDesc"
+              rows="3"
+              placeholder="Briefly describe what you built or created..."
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="projUrl" data-i18n="projUrlLabel">Website URL / Video Link (Optional)</label>
+            <input
+              type="url"
+              id="projUrl"
+              placeholder="https://..."
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="projFile" data-i18n="projFileLabel">Upload Image or Video Preview (Optional)</label>
+            <label class="file-drop" for="projFile">
+              <span class="btn-icon" data-icon="folder" aria-hidden="true"></span>
+              <span id="fileDropLabel" data-i18n="chooseFile">Choose an image or video file...</span>
+              <input
+                type="file"
+                id="projFile"
+                accept="image/*,video/*"
+                hidden
+              />
+            </label>
+            <div class="upload-preview" id="uploadPreview" hidden></div>
+          </div>
+
+          <div class="form-feedback" id="addProjectFeedback" role="status" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-gold btn-lg ripple-btn form-submit">
+              <span data-i18n="saveProjectBtn">Save Project</span>
+            </button>
+            <button type="button" class="btn btn-outline btn-lg ripple-btn" id="cancelAddProjectBtn">
+              <span data-i18n="cancelBtn">Cancel</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Mobile-App Navigation Bar (Centered App Frame) -->
+  <nav class="app-bottom-nav" id="bottomNav" aria-label="App Navigation">
+    <a href="#home" class="app-tab active" data-view-target="home">
+      <span class="app-tab-icon" data-icon="home" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="navHome">Home</span>
+    </a>
+    <a href="#services" class="app-tab" data-view-target="services">
+      <span class="app-tab-icon" data-icon="grid" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="navServices">Services</span>
+    </a>
+    <a href="#portfolio" class="app-tab" data-view-target="portfolio">
+      <span class="app-tab-icon" data-icon="briefcase" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="navPortfolio">Portfolio</span>
+    </a>
+    <a href="#team" class="app-tab" data-view-target="team">
+      <span class="app-tab-icon" data-icon="users" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="navTeam">Team</span>
+    </a>
+    <a href="#contact" class="app-tab" data-view-target="contact">
+      <span class="app-tab-icon" data-icon="message" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="navContact">Contact</span>
+    </a>
+  </nav>
+
+  <script src="data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
