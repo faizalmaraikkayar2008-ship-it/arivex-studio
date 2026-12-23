@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Arivex Studio — Next-Gen Digital &amp; AI Visuals</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#D4AF37" />
@@ -34,47 +34,26 @@
   <div class="view-sweep" id="viewSweep" aria-hidden="true"></div>
 
   <!-- ========================================================
-       FULL-WIDTH RESPONSIVE TOP NAVBAR (Desktop Links + 3-Dot Menu)
+       FULL-WIDTH RESPONSIVE TOP NAVBAR (Left 3-Line Settings + Logo + Desktop Links)
        ======================================================== -->
   <header class="app-topbar" id="navbar">
     <div class="container app-topbar-inner">
-      <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
-        <img
-          src="logo-dark.png"
-          alt="Arivex Studio Logo"
-          class="brand-logo-img js-brand-logo"
-          width="40"
-          height="40"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}"
-        />
-        <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
-      </a>
-
-      <!-- Desktop Inline Navigation Tabs -->
-      <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
-        <a href="#home" class="desktop-nav-link active" data-view-target="home" data-i18n="navHome">Home</a>
-        <a href="#services" class="desktop-nav-link" data-view-target="services" data-i18n="navServices">Services</a>
-        <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
-        <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Team</a>
-        <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
-      </nav>
-
-      <div class="nav-actions">
-        <!-- Far-Right 3-Dot Vertical Menu (Settings: Language, QR Code, Admin) -->
+      <div class="topbar-left">
+        <!-- Top-Left 3-Line Settings Menu (Language, Theme, Collapsible About, QR, Admin) -->
         <div class="settings-wrap" id="settingsWrap">
           <button
             type="button"
-            class="settings-btn dots-btn ripple-btn"
+            class="settings-btn menu-btn ripple-btn"
             id="settingsBtn"
-            aria-label="Open menu and settings"
+            aria-label="Open settings menu"
             aria-expanded="false"
             aria-controls="settingsPanel"
           >
-            <span class="btn-icon" data-icon="more-vertical" aria-hidden="true"></span>
+            <span class="btn-icon" data-icon="menu" aria-hidden="true"></span>
             <span class="nav-unread-badge" id="navUnreadBadge" hidden>0</span>
           </button>
 
-          <div class="settings-panel" id="settingsPanel" aria-hidden="true">
+          <div class="settings-panel settings-panel-left" id="settingsPanel" aria-hidden="true">
             <div class="settings-header" data-i18n="settingsTitle">Settings</div>
 
             <!-- a) Language Switcher -->
@@ -105,10 +84,19 @@
 
             <div class="settings-divider"></div>
 
-            <!-- c) About Arivex Studio (Vision & Mission) -->
+            <!-- c) Collapsible About Arivex Studio (Hidden by Default) -->
             <div class="settings-group about-section">
-              <span class="settings-label about-title" data-i18n="aboutTitle">About Arivex Studio</span>
-              <div class="about-card">
+              <button
+                type="button"
+                class="about-accordion-btn"
+                id="aboutToggleBtn"
+                aria-expanded="false"
+                aria-controls="aboutBody"
+              >
+                <span data-i18n="aboutTitle">About Arivex Studio</span>
+                <span class="about-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+              </button>
+              <div class="about-card" id="aboutBody" hidden>
                 <div class="about-block">
                   <span class="about-tag" data-i18n="visionLabel">Vision</span>
                   <p class="about-text" data-i18n="visionText">To empower businesses, creators, and students with next-generation websites, apps, and AI-powered visual storytelling</p>
@@ -135,7 +123,7 @@
 
             <div class="settings-divider"></div>
 
-            <!-- c) Secret Admin Access (Locked by Default) -->
+            <!-- e) Secret Admin Access (Locked by Default) -->
             <div class="settings-group" id="adminLockBox">
               <span class="settings-label" data-i18n="adminAccess">Admin Access</span>
               <form class="admin-unlock-form" id="adminUnlockForm" novalidate>
@@ -226,7 +214,28 @@
             </div>
           </div>
         </div>
+
+        <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
+          <img
+            src="logo-dark.png"
+            alt="Arivex Studio Logo"
+            class="brand-logo-img js-brand-logo"
+            width="40"
+            height="40"
+            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='logo.png';}"
+          />
+          <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
+        </a>
       </div>
+
+      <!-- Desktop Inline Navigation Tabs -->
+      <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
+        <a href="#home" class="desktop-nav-link active" data-view-target="home" data-i18n="navHome">Home</a>
+        <a href="#services" class="desktop-nav-link" data-view-target="services" data-i18n="navServices">Services</a>
+        <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
+        <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
+        <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
+      </nav>
     </div>
   </header>
 
@@ -247,7 +256,11 @@
       <div class="hero-center-stage">
         <div class="hero-3d-wrap" id="hero3dWrap">
           <h1 class="hero-3d-title" data-text="ARIVEX STUDIO">ARIVEX STUDIO</h1>
-          <div class="hero-3d-accent" aria-hidden="true"></div>
+          <div class="hero-sub-badge" aria-label="Creative Tech & AI Studio">
+            <span class="hero-sub-line" aria-hidden="true"></span>
+            <span class="hero-sub-text">CREATIVE TECH &amp; AI STUDIO</span>
+            <span class="hero-sub-line" aria-hidden="true"></span>
+          </div>
           <button
             type="button"
             class="btn btn-gold btn-lg ripple-btn hero-explore-btn float-levitate"
@@ -335,7 +348,7 @@
           <div class="section-head">
             <span class="eyebrow">Arivex Studio</span>
             <h2 class="section-title" id="teamHeading">
-              The <span class="gold-gradient-text">Team</span>
+              <span class="gold-gradient-text">Founders</span>
             </h2>
           </div>
 
@@ -681,7 +694,7 @@
     </a>
     <a href="#team" class="app-tab" data-view-target="team">
       <span class="app-tab-icon" data-icon="users" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navTeam">Team</span>
+      <span class="app-tab-label" data-i18n="navTeam">Founders</span>
     </a>
     <a href="#contact" class="app-tab" data-view-target="contact">
       <span class="app-tab-icon" data-icon="message" aria-hidden="true"></span>

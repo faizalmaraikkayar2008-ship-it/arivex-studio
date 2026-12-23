@@ -27,6 +27,8 @@ const ICONS = {
   aperture: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="14.31" y1="8" x2="20.05" y2="17.94"/><line x1="9.69" y1="8" x2="21.17" y2="8"/><line x1="7.38" y1="12" x2="13.12" y2="2.06"/><line x1="9.69" y1="16" x2="3.95" y2="6.06"/><line x1="14.31" y1="16" x2="2.83" y2="16"/><line x1="16.62" y1="12" x2="10.88" y2="21.94"/></svg>`,
   folder: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6"/><path d="m9 13 3-3 3 3"/></svg>`,
   "more-vertical": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
+  "chevron-down": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
   "eye-off": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
@@ -66,7 +68,7 @@ const I18N = {
     navHome: "Home",
     navServices: "Services",
     navPortfolio: "Portfolio",
-    navTeam: "Team",
+    navTeam: "Founders",
     navContact: "Contact",
     settingsTitle: "Settings",
     languageLabel: "Language",
@@ -100,7 +102,8 @@ const I18N = {
     exploreServices: "Explore Services",
     servicesHeading: 'Our <span class="gold-gradient-text">Services</span>',
     portfolioHeading: 'Selected <span class="gold-gradient-text">Work</span>',
-    teamHeading: 'The <span class="gold-gradient-text">Team</span>',
+    teamHeading: '<span class="gold-gradient-text">Founders</span>',
+    founderBadge: "Founder",
     contactHeading: 'Let’s Create <span class="gold-gradient-text">Together</span>',
     exploreCategory: "Explore Category",
     addProject: "Add Project",
@@ -219,7 +222,7 @@ const I18N = {
     navHome: "முகப்பு",
     navServices: "சேவைகள்",
     navPortfolio: "படைப்புகள்",
-    navTeam: "குழு",
+    navTeam: "நிறுவனர்கள்",
     navContact: "தொடர்புக்கு",
     settingsTitle: "அமைப்புகள்",
     languageLabel: "மொழி",
@@ -253,7 +256,8 @@ const I18N = {
     exploreServices: "சேவைகளைப் பார்க்க",
     servicesHeading: 'எங்கள் <span class="gold-gradient-text">சேவைகள்</span>',
     portfolioHeading: 'தேர்ந்தெடுத்த <span class="gold-gradient-text">படைப்புகள்</span>',
-    teamHeading: 'எங்கள் <span class="gold-gradient-text">குழு</span>',
+    teamHeading: '<span class="gold-gradient-text">நிறுவனர்கள்</span>',
+    founderBadge: "நிறுவனர்",
     contactHeading: 'இணைந்து <span class="gold-gradient-text">உருவாக்குவோம்</span>',
     exploreCategory: "பிரிவைப் பார்க்க",
     addProject: "திட்டத்தைச் சேர்க்க",
@@ -793,12 +797,35 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Switch navbar & footer logos dynamically (with graceful fallback to logo.png)
+  // Switch navbar, footer logos & favicon dynamically (with graceful fallback to logo.png)
   const logoSrc = theme === "light" ? "logo-light.png" : "logo-dark.png";
   document.querySelectorAll(".js-brand-logo").forEach((img) => {
     img.dataset.fb = "";
     img.setAttribute("src", logoSrc);
   });
+  const favicon = document.querySelector('link[rel="icon"]');
+  if (favicon) favicon.setAttribute("href", logoSrc);
+}
+
+/* ============================================================
+   COLLAPSIBLE 'ABOUT ARIVEX STUDIO' ACCORDION (Hidden by Default)
+   ============================================================ */
+function initAboutAccordion() {
+  const btn = document.getElementById("aboutToggleBtn");
+  const body = document.getElementById("aboutBody");
+  if (!btn || !body) return;
+
+  btn.addEventListener("click", () => {
+    const isExpanded = btn.getAttribute("aria-expanded") === "true";
+    btn.setAttribute("aria-expanded", String(!isExpanded));
+    body.hidden = isExpanded;
+  });
+}
+
+/* Prevent iOS Safari pinch zoom for native Play Store app feel */
+function initZoomLock() {
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+  document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
 }
 
 function initThemeSwitcher() {
@@ -1532,6 +1559,7 @@ function renderTeam() {
           <span class="team-crest-icon">${ICONS[member.icon] || ICONS.sparkles}</span>
         </div>
         <h3 class="team-name">${member.name}</h3>
+        <span class="founder-pill">${t("founderBadge")}</span>
         <span class="team-role-pill">${roleLabel}</span>
         <div class="team-divider" aria-hidden="true"></div>
         <p class="team-focus">${focusLabel}</p>
@@ -2196,6 +2224,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initContactForm();
   initSettingsMenu();
   initThemeSwitcher();
+  initAboutAccordion();
+  initZoomLock();
   initPasswordEyeToggles();
   initWebsiteQrCode();
   initAdminAccess();

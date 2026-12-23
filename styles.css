@@ -70,6 +70,7 @@ body {
   -ms-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
 
 input,
@@ -290,6 +291,104 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+}
+
+.topbar-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.settings-panel-left {
+  left: 0 !important;
+  right: auto !important;
+}
+
+.about-accordion-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: rgba(212, 175, 55, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+
+.about-accordion-btn:hover {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: var(--border-gold-strong);
+}
+
+.about-chevron {
+  display: inline-flex;
+  transition: transform 260ms var(--ease-luxury);
+}
+
+.about-chevron svg {
+  width: 16px;
+  height: 16px;
+}
+
+.about-accordion-btn[aria-expanded="true"] .about-chevron {
+  transform: rotate(180deg);
+}
+
+/* Hero Corporate Luxury Sub-Badge */
+.hero-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: min(100%, 480px);
+  padding: 0 8px;
+}
+
+.hero-sub-line {
+  flex: 1;
+  min-width: 28px;
+  max-width: 90px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(244, 212, 124, 0.85) 100%);
+}
+
+.hero-sub-line:last-child {
+  background: linear-gradient(90deg, rgba(244, 212, 124, 0.85) 0%, transparent 100%);
+}
+
+.hero-sub-text {
+  font-family: var(--font-display);
+  font-size: clamp(0.68rem, 1.35vw, 0.88rem);
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #f4df9d;
+  white-space: nowrap;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+}
+
+/* Founder Badge on Member Cards */
+.founder-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #090806;
+  background: var(--gold-gradient);
+  box-shadow: 0 4px 14px -4px rgba(212, 175, 55, 0.5);
 }
 
 .brand {
@@ -2699,6 +2798,143 @@ html[data-theme="light"] .inbox-item.unread {
   .team-card-inner { min-height: 0; padding: 22px 18px; }
   .contact-shell { padding: 22px 16px; }
   .portfolio-empty { padding: 48px 20px; }
+}
+
+/* ============================================================
+   FINAL HIGH-CONTRAST LIGHT MODE OVERRIDES (Cascade Guaranteed)
+   ============================================================ */
+html[data-theme="light"] .services-backdrop,
+html[data-theme="light"] .team-ambient,
+html[data-theme="light"] .portfolio-vignette,
+html[data-theme="light"] .contact-vignette,
+html[data-theme="light"] .portfolio-sheen {
+  opacity: 0.22;
+}
+
+html[data-theme="light"] .service-card {
+  background: linear-gradient(160deg, #ffffff 0%, #f8f3e7 100%) !important;
+  border: 1.5px solid rgba(176, 128, 22, 0.52) !important;
+  box-shadow: 0 18px 40px -22px rgba(20, 18, 14, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+html[data-theme="light"] .service-card:hover {
+  border-color: #9e7110 !important;
+  box-shadow: 0 22px 46px -18px rgba(160, 114, 14, 0.28) !important;
+}
+
+html[data-theme="light"] .service-icon {
+  background: rgba(182, 134, 24, 0.14) !important;
+  border-color: rgba(176, 128, 22, 0.45) !important;
+  color: #8c6209 !important;
+}
+
+html[data-theme="light"] .service-title {
+  color: #14120e !important;
+}
+
+html[data-theme="light"] .service-desc,
+html[data-theme="light"] .service-list li {
+  color: #3c372e !important;
+}
+
+html[data-theme="light"] .service-link {
+  color: #8c6209 !important;
+}
+
+html[data-theme="light"] .filter-tab {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 128, 22, 0.36) !important;
+  color: #1c1914 !important;
+  font-weight: 600;
+}
+
+html[data-theme="light"] .filter-tab:hover {
+  border-color: #9e7110 !important;
+  color: #7c5607 !important;
+  background: #fff9eb !important;
+}
+
+html[data-theme="light"] .filter-tab.active {
+  background: linear-gradient(135deg, #c99a24 0%, #9e7110 100%) !important;
+  border-color: #8c6209 !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -8px rgba(160, 114, 14, 0.55) !important;
+}
+
+html[data-theme="light"] .btn-outline,
+html[data-theme="light"] .subtle-edit-btn,
+html[data-theme="light"] .about-accordion-btn {
+  background: #ffffff !important;
+  border: 1.5px solid rgba(176, 128, 22, 0.52) !important;
+  color: #1c1914 !important;
+}
+
+html[data-theme="light"] .btn-outline:hover,
+html[data-theme="light"] .subtle-edit-btn:hover,
+html[data-theme="light"] .about-accordion-btn:hover {
+  background: #fff6e0 !important;
+  border-color: #8c6209 !important;
+  color: #6f4d06 !important;
+}
+
+html[data-theme="light"] .hero-sub-text {
+  color: #6e4e08;
+  text-shadow: none;
+}
+
+html[data-theme="light"] .hero-sub-line {
+  background: linear-gradient(90deg, transparent 0%, rgba(160, 114, 14, 0.78) 100%);
+}
+
+html[data-theme="light"] .hero-sub-line:last-child {
+  background: linear-gradient(90deg, rgba(160, 114, 14, 0.78) 0%, transparent 100%);
+}
+
+html[data-theme="light"] .founder-pill {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .brand-name,
+html[data-theme="light"] .section-title,
+html[data-theme="light"] .portfolio-title,
+html[data-theme="light"] .team-name,
+html[data-theme="light"] .channel-value,
+html[data-theme="light"] .empty-title {
+  color: #14120e;
+}
+
+html[data-theme="light"] .team-role-pill {
+  background: rgba(182, 134, 24, 0.14);
+  border-color: rgba(176, 128, 22, 0.48);
+  color: #7c5607;
+}
+
+html[data-theme="light"] .team-focus {
+  color: #464136;
+}
+
+html[data-theme="light"] .nav-unread-badge,
+html[data-theme="light"] .inbox-count-pill {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .about-card {
+  background: #fdf9ef;
+  border-color: rgba(176, 128, 22, 0.36);
+}
+
+html[data-theme="light"] .about-text {
+  color: #3f3a30;
+}
+
+html[data-theme="light"] .qr-card {
+  border-color: rgba(160, 114, 14, 0.65);
+}
+
+html[data-theme="light"] .file-drop {
+  background: #fffdf7;
+  border-color: rgba(176, 128, 22, 0.52);
+  color: #7c5607;
 }
 
 @media (prefers-reduced-motion: reduce) {
