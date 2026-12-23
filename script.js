@@ -1,7 +1,7 @@
 /**
  * Arivex Studio — Mobile-App Luxury Multi-View Controller
  * - Zero WhatsApp: Phone (tel:) + Instagram ONLY
- * - Web3Forms direct email notifications (zero-backend JSON API)
+ * - Web3Forms direct email notifications (zero-backend FormData API)
  * - Secret Admin-Only Mode (passcode: arivex2026) hides Edit / Add / Delete controls from visitors
  * - Full English / Tamil (தமிழ்) switcher
  */
@@ -213,7 +213,7 @@ const I18N = {
     sendInquiry: "Send Inquiry",
     sendingInquiry: "Sending...",
     inquirySentBtn: "Inquiry Sent! ✓",
-    inquirySuccess: "Inquiry Sent Successfully! Our team will contact you soon.",
+    inquirySuccess: "Inquiry Sent Successfully! ✓",
     inquiryError: "Unable to send inquiry right now. Please try again shortly.",
     phName: "Your name",
     phEmail: "you@domain.com",
@@ -2198,43 +2198,45 @@ function initContactForm() {
     let succeeded = false;
 
     try {
+      const formData = new FormData();
+      formData.append("access_key", "f7b67517-7a79-40a5-bd5f-46653a18ff7a");
+      formData.append("subject", "New Client Inquiry — Arivex Studio");
+      formData.append("from_name", "Arivex Studio Website");
+      formData.append("name", data.name);
+      formData.append("email", data.email);
+      formData.append("service", data.service);
+      formData.append("message", data.details);
+
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json"
-        },
-        body: JSON.stringify({
-          access_key: "f7b67517-7a79-40a5-bd5f-46653a18ff7a",
-          subject: "New Client Inquiry — Arivex Studio",
-          name: data.name,
-          email: data.email,
-          service: data.service,
-          message: data.details
-        })
+        body: formData
       });
 
       const result = await response.json();
 
-      if (!response.ok || !result.success) {
-        throw new Error((result && result.message) || "Web3Forms request failed");
+      if (result.success) {
+        succeeded = true;
+        feedback.classList.add("success");
+        feedback.textContent = t("inquirySuccess");
+        showInquiryToast(t("inquirySuccess"), false);
+        form.reset();
+
+        if (btnTextSpan) btnTextSpan.textContent = t("inquirySentBtn");
+        setTimeout(() => {
+          if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");
+          if (submitBtn) submitBtn.disabled = false;
+        }, 3200);
+      } else {
+        const errMsg = result.message || t("inquiryError");
+        feedback.classList.add("error");
+        feedback.textContent = errMsg;
+        showInquiryToast(errMsg, true);
       }
-
-      succeeded = true;
-      feedback.classList.add("success");
-      feedback.textContent = t("inquirySuccess");
-      showInquiryToast(t("inquirySuccess"), false);
-      form.reset();
-
-      if (btnTextSpan) btnTextSpan.textContent = t("inquirySentBtn");
-      setTimeout(() => {
-        if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");
-        if (submitBtn) submitBtn.disabled = false;
-      }, 3200);
-    } catch {
+    } catch (err) {
+      const errMsg = (err && err.message) ? `${t("inquiryError")} (${err.message})` : t("inquiryError");
       feedback.classList.add("error");
-      feedback.textContent = t("inquiryError");
-      showInquiryToast(t("inquiryError"), true);
+      feedback.textContent = errMsg;
+      showInquiryToast(errMsg, true);
     } finally {
       if (!succeeded) {
         if (submitBtn) submitBtn.disabled = false;
