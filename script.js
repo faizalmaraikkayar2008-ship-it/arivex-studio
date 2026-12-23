@@ -2172,8 +2172,8 @@ function initContactForm() {
     // Always store inquiry locally in Admin Client Inquiries inbox
     addInquiryToInbox(data);
 
-    const notifyEmail = (loadContactInfo().notifyEmail || AGENCY_CONFIG.notifyEmail || "").trim();
-    const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(notifyEmail)}`;
+    const notifyEmail = "arivexstudio@gmail.com";
+    const endpoint = "https://formsubmit.co/ajax/arivexstudio@gmail.com";
 
     const mailSubject = encodeURIComponent(`New Arivex Studio Inquiry — ${data.service}`);
     const mailBody = encodeURIComponent(
