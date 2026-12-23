@@ -1,7 +1,7 @@
 /**
  * Arivex Studio — Mobile-App Luxury Multi-View Controller
  * - Zero WhatsApp: Phone (tel:) + Instagram ONLY
- * - FormSubmit AJAX direct email notifications (configurable in Admin Settings)
+ * - Web3Forms direct email notifications (zero-backend JSON API)
  * - Secret Admin-Only Mode (passcode: arivex2026) hides Edit / Add / Delete controls from visitors
  * - Full English / Tamil (தமிழ்) switcher
  */
@@ -2129,7 +2129,7 @@ function initModalEvents() {
 }
 
 /* ============================================================
-   INQUIRY FORM — Zero-Backend FormSubmit AJAX Email Notification
+   INQUIRY FORM — Zero-Backend Web3Forms Email Notification
    ============================================================ */
 function initContactForm() {
   const form = document.getElementById("contactForm");
@@ -2173,9 +2173,9 @@ function initContactForm() {
     addInquiryToInbox(data);
 
     const notifyEmail = "arivexstudio@gmail.com";
-    const endpoint = "https://formsubmit.co/ajax/arivexstudio@gmail.com";
+    const endpoint = "https://api.web3forms.com/submit";
 
-    const mailSubject = encodeURIComponent(`New Arivex Studio Inquiry — ${data.service}`);
+    const mailSubject = encodeURIComponent("New Client Inquiry — Arivex Studio");
     const mailBody = encodeURIComponent(
       `Name: ${data.name}\nClient Email: ${data.email}\nService: ${data.service}\nDescription:\n${data.details}`
     );
@@ -2199,14 +2199,13 @@ function initContactForm() {
           "Accept": "application/json"
         },
         body: JSON.stringify({
+          access_key: "f7b67517-7a79-40a5-bd5f-46653a18ff7a",
+          subject: "New Client Inquiry — Arivex Studio",
+          from_name: data.name,
           name: data.name,
           email: data.email,
           service: data.service,
-          description: data.details,
-          message: data.details,
-          _subject: `New Arivex Studio Inquiry — ${data.service}`,
-          _captcha: "false",
-          _template: "table"
+          description: data.details
         }),
         signal: controller.signal
       });
@@ -2214,8 +2213,8 @@ function initContactForm() {
       let result = null;
       try { result = await response.json(); } catch { /* ignore JSON parse issues */ }
 
-      if (!response.ok || (result && result.success === "false")) {
-        throw new Error((result && result.message) || "FormSubmit request failed");
+      if (!response.ok || (result && result.success === false)) {
+        throw new Error((result && result.message) || "Web3Forms request failed");
       }
 
       succeeded = true;
