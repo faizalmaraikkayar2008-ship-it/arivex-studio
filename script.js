@@ -471,7 +471,6 @@ function escapeHtml(str) {
 
 function renderAdminInbox() {
   const navBadge = document.getElementById("navUnreadBadge");
-  const mobileBadge = document.getElementById("mobileUnreadBadge");
   const inboxCount = document.getElementById("inboxUnreadCount");
   const markBtn = document.getElementById("markAllReadBtn");
   const listEl = document.getElementById("adminInboxList");
@@ -484,10 +483,6 @@ function renderAdminInbox() {
   if (navBadge) {
     navBadge.textContent = badgeText;
     navBadge.hidden = !isAdmin || unread === 0;
-  }
-  if (mobileBadge) {
-    mobileBadge.textContent = badgeText;
-    mobileBadge.hidden = !isAdmin || unread === 0;
   }
   if (inboxCount) {
     inboxCount.textContent = String(unread);
@@ -1106,7 +1101,7 @@ function switchView(targetView, { animate = true } = {}) {
   nextPanel.classList.add("is-active");
   nextPanel.setAttribute("aria-hidden", "false");
 
-  document.querySelectorAll(".app-tab, .desktop-nav-link").forEach((el) => {
+  document.querySelectorAll(".app-tab, .desktop-nav-link, .topbar-settings-btn").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-view-target") === targetView);
   });
 }
@@ -1151,7 +1146,11 @@ function initViewSwitcher() {
       e.preventDefault();
       const target = trigger.getAttribute("data-view-target");
       if (!target) return;
-      if (trigger.classList.contains("app-tab") || trigger.classList.contains("desktop-nav-link")) {
+      if (
+        trigger.classList.contains("app-tab") ||
+        trigger.classList.contains("desktop-nav-link") ||
+        trigger.classList.contains("topbar-settings-btn")
+      ) {
         spawnNavSparkleBurst(trigger);
       }
       switchView(target);

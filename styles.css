@@ -296,8 +296,69 @@ code {
 .topbar-left {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
+  min-width: 0;
+  flex-shrink: 1;
+}
+
+.topbar-settings-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   flex-shrink: 0;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
+}
+
+.topbar-settings-btn:hover {
+  background: rgba(212, 175, 55, 0.18);
+  border-color: var(--border-gold-strong);
+  color: #fff6d1;
+}
+
+.topbar-settings-btn.active {
+  background: var(--gold-gradient);
+  border-color: transparent;
+  color: #090806;
+  box-shadow: 0 8px 22px -8px rgba(212, 175, 55, 0.55);
+}
+
+.topbar-settings-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.topbar-settings-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.topbar-settings-label {
+  display: inline;
+  line-height: 1;
+}
+
+.topbar-unread-badge {
+  margin-left: 1px;
+}
+
+.topbar-settings-btn.active .topbar-unread-badge {
+  background: #090806;
+  color: var(--gold-light);
 }
 
 .settings-panel-left {
@@ -471,18 +532,12 @@ code {
   padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   display: none;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
   background: rgba(7, 7, 10, 0.94);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid rgba(212, 175, 55, 0.22);
-}
-
-.desktop-nav-settings {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
 }
 
 .tab-unread-badge {
@@ -499,15 +554,6 @@ code {
   font-size: 0.64rem;
   font-weight: 800;
   line-height: 1;
-}
-
-.tab-unread-mobile {
-  position: absolute;
-  top: 2px;
-  right: 8px;
-  min-width: 16px;
-  height: 16px;
-  font-size: 0.58rem;
 }
 
 /* ============================================================
@@ -2874,7 +2920,12 @@ html[data-theme="light"] .inbox-item.unread {
 
 @media (max-width: 520px) {
   .container { width: min(100% - 28px, var(--container-max)); }
-  .brand-logo-img { width: 34px; height: 34px; }
+  .topbar-left { gap: 10px; }
+  .topbar-settings-btn { padding: 7px 11px; gap: 5px; font-size: 0.74rem; }
+  .topbar-settings-icon svg { width: 14px; height: 14px; }
+  .brand { gap: 8px; }
+  .brand-logo-img { width: 32px; height: 32px; }
+  .brand-name { font-size: 1rem; }
   .team-grid { grid-template-columns: 1fr; }
   .team-card-inner { min-height: 0; padding: 22px 18px; }
   .contact-shell { padding: 22px 16px; }
@@ -3053,6 +3104,30 @@ html[data-theme="light"] .settings-card {
 
 html[data-theme="light"] .tab-unread-badge {
   color: #ffffff;
+}
+
+html[data-theme="light"] .topbar-settings-btn {
+  background: #ffffff;
+  border: 1.5px solid rgba(176, 128, 22, 0.52);
+  color: #1c1914;
+}
+
+html[data-theme="light"] .topbar-settings-btn:hover {
+  background: #fff6e0;
+  border-color: #8c6209;
+  color: #6f4d06;
+}
+
+html[data-theme="light"] .topbar-settings-btn.active {
+  background: linear-gradient(135deg, #c99a24 0%, #9e7110 100%);
+  border-color: #8c6209;
+  color: #ffffff;
+  box-shadow: 0 8px 20px -8px rgba(160, 114, 14, 0.55);
+}
+
+html[data-theme="light"] .topbar-settings-btn.active .topbar-unread-badge {
+  background: #ffffff;
+  color: #8c6209;
 }
 
 html[data-theme="light"] .qr-card {
