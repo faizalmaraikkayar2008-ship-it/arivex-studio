@@ -207,14 +207,16 @@ const I18N = {
     formEmail: "Email",
     formService: "Service",
     formChooseService: "Choose service...",
-    formBrief: "Brief",
+    formBrief: "Description",
     sendInquiry: "Send Inquiry",
     sendingInquiry: "Sending...",
+    inquirySentBtn: "Inquiry Sent! ✓",
     inquirySuccess: "Inquiry Sent! Our team will contact you shortly.",
-    inquiryError: "Could not send right now. Please try calling or messaging on Instagram.",
+    inquiryError: "Live send timed out or blocked. Use the direct email link below:",
+    sendViaEmailFallback: "Send directly via Email App",
     phName: "Your name",
     phEmail: "you@domain.com",
-    phBrief: "Project scope & timeline...",
+    phBrief: "Project description & timeline...",
     phProjTitle: "e.g. Luxury Brand Launch",
     phProjDesc: "Briefly describe what you built or created..."
   },
@@ -361,14 +363,16 @@ const I18N = {
     formEmail: "மின்னஞ்சல்",
     formService: "சேவை",
     formChooseService: "சேவையைத் தேர்ந்தெடுக்கவும்...",
-    formBrief: "விவரம்",
+    formBrief: "விளக்கம்",
     sendInquiry: "செய்தி அனுப்பவும்",
     sendingInquiry: "அனுப்புகிறது...",
+    inquirySentBtn: "அனுப்பப்பட்டது! ✓",
     inquirySuccess: "கோரிக்கை அனுப்பப்பட்டது! எங்கள் குழு விரைவில் உங்களைத் தொடர்பு கொள்ளும்.",
-    inquiryError: "தற்போது அனுப்ப முடியவில்லை. தொலைபேசி அல்லது இன்ஸ்டாகிராம் மூலம் தொடர்பு கொள்ளவும்.",
+    inquiryError: "நேரடியாக அனுப்ப முடியவில்லை. கீழே உள்ள மின்னஞ்சல் இணைப்பைப் பயன்படுத்தவும்:",
+    sendViaEmailFallback: "மின்னஞ்சல் ஆப் மூலம் அனுப்பவும்",
     phName: "உங்கள் பெயர்",
     phEmail: "you@domain.com",
-    phBrief: "திட்ட விவரம் மற்றும் கால அவகாசம்...",
+    phBrief: "திட்ட விளக்கம் மற்றும் கால அவகாசம்...",
     phProjTitle: "எ.கா. பிராண்ட் அறிமுக இணையதளம்",
     phProjDesc: "உங்கள் திட்டத்தைப் பற்றி சுருக்கமாக எழுதுங்கள்..."
   }
@@ -791,20 +795,23 @@ function showInquiryToast(message, isError = false) {
 function applyTheme(mode) {
   const theme = mode === "light" ? "light" : "dark";
   document.documentElement.setAttribute("data-theme", theme);
+  document.body.classList.toggle("light-mode", theme === "light");
   try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* ignore */ }
 
   document.querySelectorAll(".theme-opt").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Switch navbar, footer logos & favicon dynamically (with graceful fallback to logo.png)
-  const logoSrc = theme === "light" ? "logo-light.png" : "logo-dark.png";
+  // Explicitly force ./logo-dark.png (Dark) or ./logo-light.png (Light) + favicon
+  const logoSrc = theme === "light" ? "./logo-light.png" : "./logo-dark.png";
   document.querySelectorAll(".js-brand-logo").forEach((img) => {
     img.dataset.fb = "";
-    img.setAttribute("src", logoSrc);
+    img.src = logoSrc;
   });
-  const favicon = document.querySelector('link[rel="icon"]');
+  const favicon = document.getElementById("appFavicon") || document.querySelector('link[rel="icon"]');
   if (favicon) favicon.setAttribute("href", logoSrc);
+  const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+  if (appleIcon) appleIcon.setAttribute("href", logoSrc);
 }
 
 /* ============================================================
@@ -2147,7 +2154,7 @@ function initContactForm() {
     setErr("nameError", name.length < 2 ? "Enter your name." : "");
     setErr("emailError", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "Enter a valid email." : "");
     setErr("serviceError", !service ? "Select a service." : "");
-    setErr("detailsError", details.length < 8 ? "Add a short brief." : "");
+    setErr("detailsError", details.length < 8 ? "Add a short description." : "");
     return valid;
   };
 
@@ -2168,10 +2175,21 @@ function initContactForm() {
     const notifyEmail = (loadContactInfo().notifyEmail || AGENCY_CONFIG.notifyEmail || "").trim();
     const endpoint = `https://formsubmit.co/ajax/${encodeURIComponent(notifyEmail)}`;
 
+    const mailSubject = encodeURIComponent(`New Arivex Studio Inquiry — ${data.service}`);
+    const mailBody = encodeURIComponent(
+      `Name: ${data.name}\nClient Email: ${data.email}\nService: ${data.service}\nDescription:\n${data.details}`
+    );
+    const mailtoHref = `mailto:${encodeURIComponent(notifyEmail)}?subject=${mailSubject}&body=${mailBody}`;
+
     const btnTextSpan = submitBtn?.querySelector("span[data-i18n]");
     if (submitBtn) submitBtn.disabled = true;
     if (btnTextSpan) btnTextSpan.textContent = t("sendingInquiry");
     feedback.textContent = "";
+
+    // Strict 10-second timeout so 'Sending...' NEVER hangs forever
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let succeeded = false;
 
     try {
       const response = await fetch(endpoint, {
@@ -2184,24 +2202,42 @@ function initContactForm() {
           name: data.name,
           email: data.email,
           service: data.service,
+          description: data.details,
           message: data.details,
           _subject: `New Arivex Studio Inquiry — ${data.service}`,
           _captcha: "false",
           _template: "table"
-        })
+        }),
+        signal: controller.signal
       });
 
-      if (!response.ok) throw new Error("FormSubmit request failed");
+      let result = null;
+      try { result = await response.json(); } catch { /* ignore JSON parse issues */ }
+
+      if (!response.ok || (result && result.success === "false")) {
+        throw new Error((result && result.message) || "FormSubmit request failed");
+      }
+
+      succeeded = true;
       feedback.textContent = t("inquirySuccess");
       showInquiryToast(t("inquirySuccess"), false);
       form.reset();
+
+      if (btnTextSpan) btnTextSpan.textContent = t("inquirySentBtn");
+      setTimeout(() => {
+        if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");
+        if (submitBtn) submitBtn.disabled = false;
+      }, 3200);
     } catch {
       feedback.classList.add("error");
-      feedback.textContent = t("inquiryError");
+      feedback.innerHTML = `${t("inquiryError")} <br><a href="${mailtoHref}" class="form-mailto-fallback">${t("sendViaEmailFallback")}</a>`;
       showInquiryToast(t("inquiryError"), true);
     } finally {
-      if (submitBtn) submitBtn.disabled = false;
-      if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");
+      clearTimeout(timeoutId);
+      if (!succeeded) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");
+      }
     }
   });
 }
