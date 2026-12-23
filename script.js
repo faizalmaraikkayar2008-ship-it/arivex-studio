@@ -213,9 +213,8 @@ const I18N = {
     sendInquiry: "Send Inquiry",
     sendingInquiry: "Sending...",
     inquirySentBtn: "Inquiry Sent! ✓",
-    inquirySuccess: "Inquiry Sent! Our team will contact you shortly.",
-    inquiryError: "Live send timed out or blocked. Use the direct email link below:",
-    sendViaEmailFallback: "Send directly via Email App",
+    inquirySuccess: "Inquiry Sent Successfully! Our team will contact you soon.",
+    inquiryError: "Unable to send inquiry right now. Please try again shortly.",
     phName: "Your name",
     phEmail: "you@domain.com",
     phBrief: "Project description & timeline...",
@@ -370,9 +369,8 @@ const I18N = {
     sendInquiry: "செய்தி அனுப்பவும்",
     sendingInquiry: "அனுப்புகிறது...",
     inquirySentBtn: "அனுப்பப்பட்டது! ✓",
-    inquirySuccess: "கோரிக்கை அனுப்பப்பட்டது! எங்கள் குழு விரைவில் உங்களைத் தொடர்பு கொள்ளும்.",
-    inquiryError: "நேரடியாக அனுப்ப முடியவில்லை. கீழே உள்ள மின்னஞ்சல் இணைப்பைப் பயன்படுத்தவும்:",
-    sendViaEmailFallback: "மின்னஞ்சல் ஆப் மூலம் அனுப்பவும்",
+    inquirySuccess: "கோரிக்கை வெற்றிகரமாக அனுப்பப்பட்டது! எங்கள் குழு விரைவில் உங்களைத் தொடர்பு கொள்ளும்.",
+    inquiryError: "தற்போது கோரிக்கையை அனுப்ப முடியவில்லை. சற்று நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.",
     phName: "உங்கள் பெயர்",
     phEmail: "you@domain.com",
     phBrief: "திட்ட விளக்கம் மற்றும் கால அவகாசம்...",
@@ -830,6 +828,9 @@ function applyTheme(mode) {
   });
   const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
   if (appleIcon) appleIcon.setAttribute("href", logoSrc);
+
+  // Re-render crisp local QR code on theme switch so it never turns blank
+  if (typeof renderWebsiteQrCode === "function") renderWebsiteQrCode();
 }
 
 /* ============================================================
@@ -934,52 +935,65 @@ function getShareableSiteUrl() {
   return window.location.href.split("#")[0];
 }
 
-function initWebsiteQrCode() {
+const WEBSITE_QR_URL = "https://arivex-studio.vercel.app";
+
+function renderWebsiteQrCode() {
   const container = document.getElementById("qrContainer");
   const urlLabel = document.getElementById("qrUrlText");
-  const downloadBtn = document.getElementById("downloadQrBtn");
   if (!container) return;
 
-  const siteUrl = getShareableSiteUrl();
-  if (urlLabel) urlLabel.textContent = siteUrl;
+  if (urlLabel) urlLabel.textContent = WEBSITE_QR_URL;
 
-  const renderQr = () => {
+  const drawWithLib = () => {
     container.innerHTML = "";
-    if (typeof window.QRCode === "function") {
-      new window.QRCode(container, {
-        text: siteUrl,
-        width: 128,
-        height: 128,
-        colorDark: "#0b0a08",
-        colorLight: "#ffffff",
-        correctLevel: window.QRCode.CorrectLevel.M
-      });
-    } else {
-      // Fallback API image if CDN isn't loaded yet / offline
-      const img = document.createElement("img");
-      img.alt = "Arivex Studio QR Code";
-      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=${encodeURIComponent(siteUrl)}`;
-      container.appendChild(img);
+    new window.QRCode(container, {
+      text: WEBSITE_QR_URL,
+      width: 152,
+      height: 152,
+      colorDark: "#000000",
+      colorLight: "#FFFFFF",
+      correctLevel: window.QRCode.CorrectLevel.M
+    });
+    // Keep only the crisp local <canvas> so duplicate blank <img> never interferes
+    const canvas = container.querySelector("canvas");
+    if (canvas) {
+      container.querySelectorAll("img").forEach((img) => img.remove());
     }
   };
 
-  renderQr();
-  window.addEventListener("load", renderQr, { once: true });
+  if (typeof window.QRCode === "function") {
+    drawWithLib();
+    return;
+  }
+
+  // Wait briefly for cached/deferred qrcodejs script to finish initializing
+  let attempts = 0;
+  const retryTimer = setInterval(() => {
+    attempts += 1;
+    if (typeof window.QRCode === "function") {
+      clearInterval(retryTimer);
+      drawWithLib();
+    } else if (attempts >= 20) {
+      clearInterval(retryTimer);
+    }
+  }, 150);
+}
+
+function initWebsiteQrCode() {
+  const container = document.getElementById("qrContainer");
+  const downloadBtn = document.getElementById("downloadQrBtn");
+  if (!container) return;
+
+  renderWebsiteQrCode();
+  window.addEventListener("load", renderWebsiteQrCode, { once: true });
 
   downloadBtn?.addEventListener("click", () => {
+    renderWebsiteQrCode();
     const canvas = container.querySelector("canvas");
-    const img = container.querySelector("img");
     if (canvas) {
       const link = document.createElement("a");
       link.download = "arivex-studio-qr.png";
       link.href = canvas.toDataURL("image/png");
-      link.click();
-    } else if (img && img.src) {
-      const link = document.createElement("a");
-      link.download = "arivex-studio-qr.png";
-      link.href = img.src;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
       link.click();
     }
   });
@@ -1112,6 +1126,10 @@ function switchView(targetView, { animate = true } = {}) {
   document.querySelectorAll(".app-tab, .desktop-nav-link").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-view-target") === targetView);
   });
+
+  if (targetView === "settings" && typeof renderWebsiteQrCode === "function") {
+    renderWebsiteQrCode();
+  }
 }
 
 function spawnNavSparkleBurst(tabEl) {
@@ -2161,7 +2179,7 @@ function initContactForm() {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const data = getFields();
-    feedback.classList.remove("error");
+    feedback.classList.remove("error", "success");
 
     if (!validate(data)) {
       feedback.classList.add("error");
@@ -2172,27 +2190,15 @@ function initContactForm() {
     // Always store inquiry locally in Admin Client Inquiries inbox
     addInquiryToInbox(data);
 
-    const notifyEmail = "arivexstudio@gmail.com";
-    const endpoint = "https://api.web3forms.com/submit";
-
-    const mailSubject = encodeURIComponent("New Client Inquiry — Arivex Studio");
-    const mailBody = encodeURIComponent(
-      `Name: ${data.name}\nClient Email: ${data.email}\nService: ${data.service}\nDescription:\n${data.details}`
-    );
-    const mailtoHref = `mailto:${encodeURIComponent(notifyEmail)}?subject=${mailSubject}&body=${mailBody}`;
-
     const btnTextSpan = submitBtn?.querySelector("span[data-i18n]");
     if (submitBtn) submitBtn.disabled = true;
     if (btnTextSpan) btnTextSpan.textContent = t("sendingInquiry");
     feedback.textContent = "";
 
-    // Strict 10-second timeout so 'Sending...' NEVER hangs forever
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
     let succeeded = false;
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -2201,23 +2207,21 @@ function initContactForm() {
         body: JSON.stringify({
           access_key: "f7b67517-7a79-40a5-bd5f-46653a18ff7a",
           subject: "New Client Inquiry — Arivex Studio",
-          from_name: data.name,
           name: data.name,
           email: data.email,
           service: data.service,
-          description: data.details
-        }),
-        signal: controller.signal
+          message: data.details
+        })
       });
 
-      let result = null;
-      try { result = await response.json(); } catch { /* ignore JSON parse issues */ }
+      const result = await response.json();
 
-      if (!response.ok || (result && result.success === false)) {
+      if (!response.ok || !result.success) {
         throw new Error((result && result.message) || "Web3Forms request failed");
       }
 
       succeeded = true;
+      feedback.classList.add("success");
       feedback.textContent = t("inquirySuccess");
       showInquiryToast(t("inquirySuccess"), false);
       form.reset();
@@ -2229,10 +2233,9 @@ function initContactForm() {
       }, 3200);
     } catch {
       feedback.classList.add("error");
-      feedback.innerHTML = `${t("inquiryError")} <br><a href="${mailtoHref}" class="form-mailto-fallback">${t("sendViaEmailFallback")}</a>`;
+      feedback.textContent = t("inquiryError");
       showInquiryToast(t("inquiryError"), true);
     } finally {
-      clearTimeout(timeoutId);
       if (!succeeded) {
         if (submitBtn) submitBtn.disabled = false;
         if (btnTextSpan) btnTextSpan.textContent = t("sendInquiry");

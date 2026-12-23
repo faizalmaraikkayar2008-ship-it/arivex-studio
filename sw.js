@@ -2,7 +2,8 @@
  * Arivex Studio — Offline-Ready Service Worker (PWABuilder Compliant)
  */
 
-const CACHE_NAME = "arivex-studio-v7";
+const CACHE_NAME = "arivex-studio-v8";
+const QRCODE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -16,10 +17,20 @@ const PRECACHE_ASSETS = [
   "./404.html"
 ];
 
-// Install: pre-cache core app shell
+// Install: pre-cache core app shell + qrcodejs CDN script
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(PRECACHE_ASSETS);
+      try {
+        const qrRes = await fetch(QRCODE_CDN_URL, { mode: "cors" });
+        if (qrRes && qrRes.ok) {
+          await cache.put(QRCODE_CDN_URL, qrRes);
+        }
+      } catch {
+        // CDN unreachable during install; will be cached on first online load
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -38,13 +49,30 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// Fetch: offline-capable strategy (never caches FormSubmit POSTs)
+// Fetch: offline-capable strategy (never caches Web3Forms POSTs)
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.hostname.includes("formsubmit.co")) return;
+  if (url.hostname.includes("web3forms.com")) return;
+
+  // Cache-first for qrcodejs CDN script so QR code works offline & never turns blank
+  if (url.href === QRCODE_CDN_URL) {
+    event.respondWith(
+      caches.match(QRCODE_CDN_URL).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(QRCODE_CDN_URL, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
 
   // Navigation requests: network-first with cached index.html fallback
   if (request.mode === "navigate") {
