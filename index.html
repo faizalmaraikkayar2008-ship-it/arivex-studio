@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Arivex Studio" />
-  <link rel="icon" type="image/png" href="./logo-dark.png?v=2" id="appFavicon" />
-  <link rel="apple-touch-icon" href="./logo-dark.png?v=2" />
+  <link rel="icon" type="image/png" href="./logo-dark.png" id="appFavicon" />
+  <link rel="apple-touch-icon" href="./logo-dark.png" />
   <meta
     name="description"
     content="Arivex Studio — Websites, Apps, AI Video Generation, Video Editing, and Photo Retouching."
@@ -34,36 +34,22 @@
   <div class="view-sweep" id="viewSweep" aria-hidden="true"></div>
 
   <!-- ========================================================
-       FULL-WIDTH RESPONSIVE TOP NAVBAR (Top-Left Settings + 5 Tabs)
+       FULL-WIDTH RESPONSIVE TOP NAVBAR (Logo + Clean Brand Name)
        ======================================================== -->
   <header class="app-topbar" id="navbar">
     <div class="container app-topbar-inner">
-      <div class="topbar-left">
-        <button
-          type="button"
-          class="topbar-settings-btn ripple-btn"
-          id="topbarSettingsBtn"
-          data-view-target="settings"
-          aria-label="Settings"
-        >
-          <span class="topbar-settings-icon" data-icon="settings" aria-hidden="true"></span>
-          <span class="topbar-settings-label" data-i18n="settingsTitle">Settings</span>
-          <span class="tab-unread-badge topbar-unread-badge" id="navUnreadBadge" hidden>0</span>
-        </button>
-
-        <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
-          <img
-            id="brandLogo"
-            src="./logo-dark.png?v=2"
-            alt="Arivex Studio Logo"
-            class="brand-logo-img js-brand-logo"
-            width="42"
-            height="42"
-            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
-          />
-          <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
-        </a>
-      </div>
+      <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
+        <img
+          id="brandLogo"
+          src="./logo-dark.png"
+          alt="Arivex Studio Logo"
+          class="brand-logo-img js-brand-logo"
+          width="42"
+          height="42"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
+        />
+        <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
+      </a>
 
       <!-- Desktop Inline Navigation Tabs -->
       <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
@@ -72,6 +58,10 @@
         <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
         <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
         <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
+        <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
+          <span data-i18n="settingsTitle">Settings</span>
+          <span class="tab-unread-badge" id="navUnreadBadge" hidden>0</span>
+        </a>
       </nav>
     </div>
   </header>
@@ -361,7 +351,7 @@
           <footer class="footer-compact">
             <div class="footer-compact-brand">
               <img
-                src="./logo-dark.png?v=2"
+                src="./logo-dark.png"
                 alt="Arivex Studio Logo"
                 class="brand-logo-img brand-logo-sm js-brand-logo"
                 width="30"
@@ -712,6 +702,11 @@
     <a href="#contact" class="app-tab" data-view-target="contact">
       <span class="app-tab-icon" data-icon="message" aria-hidden="true"></span>
       <span class="app-tab-label" data-i18n="navContact">Contact</span>
+    </a>
+    <a href="#settings" class="app-tab" data-view-target="settings">
+      <span class="app-tab-icon" data-icon="settings" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="settingsTitle">Settings</span>
+      <span class="tab-unread-badge tab-unread-mobile" id="mobileUnreadBadge" hidden>0</span>
     </a>
   </nav>
 

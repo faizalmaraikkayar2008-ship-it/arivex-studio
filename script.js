@@ -471,6 +471,7 @@ function escapeHtml(str) {
 
 function renderAdminInbox() {
   const navBadge = document.getElementById("navUnreadBadge");
+  const mobileBadge = document.getElementById("mobileUnreadBadge");
   const inboxCount = document.getElementById("inboxUnreadCount");
   const markBtn = document.getElementById("markAllReadBtn");
   const listEl = document.getElementById("adminInboxList");
@@ -483,6 +484,10 @@ function renderAdminInbox() {
   if (navBadge) {
     navBadge.textContent = badgeText;
     navBadge.hidden = !isAdmin || unread === 0;
+  }
+  if (mobileBadge) {
+    mobileBadge.textContent = badgeText;
+    mobileBadge.hidden = !isAdmin || unread === 0;
   }
   if (inboxCount) {
     inboxCount.textContent = String(unread);
@@ -807,19 +812,22 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Explicitly force header brandLogo + footer logo + favicon with cache-busting ?v=2
-  const logoSrc = isLight ? "./logo-light.png?v=2" : "./logo-dark.png?v=2";
+  // Explicitly switch header brandLogo + footer logo + favicon between exact root PNG files
+  const logoSrc = isLight ? "./logo-light.png" : "./logo-dark.png";
   const brandLogo = document.getElementById("brandLogo");
   if (brandLogo) {
     brandLogo.dataset.fb = "";
-    brandLogo.src = logoSrc;
+    brandLogo.style.filter = "none";
+    brandLogo.setAttribute("src", logoSrc);
   }
   document.querySelectorAll(".js-brand-logo").forEach((img) => {
     img.dataset.fb = "";
-    img.src = logoSrc;
+    img.style.filter = "none";
+    img.setAttribute("src", logoSrc);
   });
-  const favicon = document.getElementById("appFavicon") || document.querySelector('link[rel="icon"]');
-  if (favicon) favicon.setAttribute("href", logoSrc);
+  document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], #appFavicon').forEach((link) => {
+    link.setAttribute("href", logoSrc);
+  });
   const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
   if (appleIcon) appleIcon.setAttribute("href", logoSrc);
 }
@@ -1101,7 +1109,7 @@ function switchView(targetView, { animate = true } = {}) {
   nextPanel.classList.add("is-active");
   nextPanel.setAttribute("aria-hidden", "false");
 
-  document.querySelectorAll(".app-tab, .desktop-nav-link, .topbar-settings-btn").forEach((el) => {
+  document.querySelectorAll(".app-tab, .desktop-nav-link").forEach((el) => {
     el.classList.toggle("active", el.getAttribute("data-view-target") === targetView);
   });
 }
@@ -1146,11 +1154,7 @@ function initViewSwitcher() {
       e.preventDefault();
       const target = trigger.getAttribute("data-view-target");
       if (!target) return;
-      if (
-        trigger.classList.contains("app-tab") ||
-        trigger.classList.contains("desktop-nav-link") ||
-        trigger.classList.contains("topbar-settings-btn")
-      ) {
+      if (trigger.classList.contains("app-tab") || trigger.classList.contains("desktop-nav-link")) {
         spawnNavSparkleBurst(trigger);
       }
       switchView(target);
