@@ -41,7 +41,11 @@ const ICONS = {
   refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
   presentation: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
   trophy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
-  pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>`
+  pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>`,
+  "code-globe": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14 14 0 0 1 0 19"/><path d="M12 2.5a14 14 0 0 0 0 19"/><path d="m9.5 9.5-2.3 2.5 2.3 2.5"/><path d="m14.5 9.5 2.3 2.5-2.3 2.5"/></svg>`,
+  "mobile-layers": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/><polygon points="12 6.8 15.5 8.8 12 10.8 8.5 8.8 12 6.8"/><polyline points="8.5 11.7 12 13.7 15.5 11.7"/></svg>`,
+  "ai-reel": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="15" height="14" rx="2.2"/><line x1="6.5" y1="5" x2="6.5" y2="19"/><line x1="2.5" y1="9.5" x2="6.5" y2="9.5"/><line x1="2.5" y1="14.5" x2="6.5" y2="14.5"/><path d="m19.5 3 .8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8.8-2.4Z"/><polygon points="10.2 9.4 14.5 12 10.2 14.6 10.2 9.4"/></svg>`,
+  clapperboard: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Z"/><path d="M4 11 3 6.5A2 2 0 0 1 4.5 4.2l13.7-2.6a2 2 0 0 1 2.3 1.6L21 6.5 4 11Z"/><line x1="8" y1="3.5" x2="9.8" y2="9.8"/><line x1="13.5" y1="2.5" x2="15.3" y2="8.6"/><line x1="9" y1="15.5" x2="15" y2="15.5"/></svg>`
 };
 
 const THEME_STORAGE_KEY = "arivex_theme";
@@ -185,16 +189,16 @@ const I18N = {
     },
     roles: {
       "Web & App Development": "Web & App Development",
-      "AI Video Generation": "AI Video Generation",
-      "Video Editing": "Video Editing",
-      "Photo Editing": "Photo Editing"
+      "AI Video Generation & AI Ad Videos": "AI Video Generation & AI Ad Videos",
+      "Creative Video Editing": "Creative Video Editing",
+      "Photo Editing & Visual Retouching": "Photo Editing & Visual Retouching"
     },
     focuses: {
-      "Full-Stack Architecture & UI": "Full-Stack Architecture & UI",
-      "Mobile Apps & Systems": "Mobile Apps & Systems",
-      "Google Flow Direction": "Google Flow Direction",
-      "Pacing, VFX & Grading": "Pacing, VFX & Grading",
-      "Retouching & Finishing": "Retouching & Finishing"
+      "Full-Stack Web & UI Systems": "Full-Stack Web & UI Systems",
+      "Mobile Apps & Interactive Layers": "Mobile Apps & Interactive Layers",
+      "Cinematic AI Storytelling & Ads": "Cinematic AI Storytelling & Ads",
+      "Pacing, VFX & Color Grading": "Pacing, VFX & Color Grading",
+      "Editorial Retouching & Finishing": "Editorial Retouching & Finishing"
     },
     labelPhone: "Phone",
     labelInstagram: "Instagram",
@@ -341,16 +345,16 @@ const I18N = {
     },
     roles: {
       "Web & App Development": "இணையதளம் & செயலி உருவாக்கம்",
-      "AI Video Generation": "AI வீடியோ உருவாக்கம்",
-      "Video Editing": "வீடியோ எடிட்டிங்",
-      "Photo Editing": "ஃபோட்டோ எடிட்டிங்"
+      "AI Video Generation & AI Ad Videos": "AI வீடியோ & AI விளம்பர வீடியோக்கள்",
+      "Creative Video Editing": "படைப்பாற்றல் வீடியோ எடிட்டிங்",
+      "Photo Editing & Visual Retouching": "ஃபோட்டோ எடிட்டிங் & ரீடச்சிங்"
     },
     focuses: {
-      "Full-Stack Architecture & UI": "ஃபுல்-ஸ்டாக் & UI வடிவமைப்பு",
-      "Mobile Apps & Systems": "மொபைல் செயலிகள் & சிஸ்டம்ஸ்",
-      "Google Flow Direction": "Google Flow இயக்கம்",
-      "Pacing, VFX & Grading": "எடிட்டிங், VFX & கலர் கிரேடிங்",
-      "Retouching & Finishing": "ரீடச்சிங் & ஃபினிஷிங்"
+      "Full-Stack Web & UI Systems": "ஃபுல்-ஸ்டாக் & UI சிஸ்டம்ஸ்",
+      "Mobile Apps & Interactive Layers": "மொபைல் செயலிகள் & UI லேயர்ஸ்",
+      "Cinematic AI Storytelling & Ads": "சினிமாட்டிக் AI கதைசொல்லல் & விளம்பரம்",
+      "Pacing, VFX & Color Grading": "எடிட்டிங், VFX & கலர் கிரேடிங்",
+      "Editorial Retouching & Finishing": "ரீடச்சிங் & ஃபினிஷிங்"
     },
     labelPhone: "தொலைபேசி",
     labelInstagram: "இன்ஸ்டாகிராம்",

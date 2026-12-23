@@ -138,35 +138,35 @@ const TEAM_MEMBERS = [
     name: "Mohammed Faizal",
     monogram: "MF",
     role: "Web & App Development",
-    focus: "Full-Stack Architecture & UI",
-    icon: "code"
+    focus: "Full-Stack Web & UI Systems",
+    icon: "code-globe"
   },
   {
     name: "Jayapal",
     monogram: "JP",
     role: "Web & App Development",
-    focus: "Mobile Apps & Systems",
-    icon: "layers"
+    focus: "Mobile Apps & Interactive Layers",
+    icon: "mobile-layers"
   },
   {
     name: "Rajashekar",
     monogram: "RS",
-    role: "AI Video Generation",
-    focus: "Google Flow Direction",
-    icon: "sparkles"
+    role: "AI Video Generation & AI Ad Videos",
+    focus: "Cinematic AI Storytelling & Ads",
+    icon: "ai-reel"
   },
   {
     name: "Lingeshwaran",
     monogram: "LW",
-    role: "Video Editing",
-    focus: "Pacing, VFX & Grading",
-    icon: "film"
+    role: "Creative Video Editing",
+    focus: "Pacing, VFX & Color Grading",
+    icon: "clapperboard"
   },
   {
     name: "Mothi",
     monogram: "MT",
-    role: "Photo Editing",
-    focus: "Retouching & Finishing",
+    role: "Photo Editing & Visual Retouching",
+    focus: "Editorial Retouching & Finishing",
     icon: "aperture"
   }
 ];
