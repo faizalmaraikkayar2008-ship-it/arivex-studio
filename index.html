@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Arivex Studio" />
-  <link rel="icon" type="image/png" href="./logo-dark.png" id="appFavicon" />
-  <link rel="apple-touch-icon" href="./logo-dark.png" />
+  <link rel="icon" type="image/png" href="./logo-dark.png?v=2" id="appFavicon" />
+  <link rel="apple-touch-icon" href="./logo-dark.png?v=2" />
   <meta
     name="description"
     content="Arivex Studio — Websites, Apps, AI Video Generation, Video Editing, and Photo Retouching."
@@ -34,199 +34,22 @@
   <div class="view-sweep" id="viewSweep" aria-hidden="true"></div>
 
   <!-- ========================================================
-       FULL-WIDTH RESPONSIVE TOP NAVBAR (Left 3-Line Settings + Logo + Desktop Links)
+       FULL-WIDTH RESPONSIVE TOP NAVBAR (Logo + 6 Navigation Tabs)
        ======================================================== -->
   <header class="app-topbar" id="navbar">
     <div class="container app-topbar-inner">
-      <div class="topbar-left">
-        <!-- Top-Left 3-Line Settings Menu (Language, Theme, Collapsible About, QR, Admin) -->
-        <div class="settings-wrap" id="settingsWrap">
-          <button
-            type="button"
-            class="settings-btn menu-btn ripple-btn"
-            id="settingsBtn"
-            aria-label="Open settings menu"
-            aria-expanded="false"
-            aria-controls="settingsPanel"
-          >
-            <span class="btn-icon" data-icon="menu" aria-hidden="true"></span>
-            <span class="nav-unread-badge" id="navUnreadBadge" hidden>0</span>
-          </button>
-
-          <div class="settings-panel settings-panel-left" id="settingsPanel" aria-hidden="true">
-            <div class="settings-header" data-i18n="settingsTitle">Settings</div>
-
-            <!-- a) Language Switcher -->
-            <div class="settings-group">
-              <span class="settings-label" data-i18n="languageLabel">Language</span>
-              <div class="lang-switch" role="group" aria-label="Language switcher">
-                <button type="button" class="lang-opt active" data-lang="en">English</button>
-                <button type="button" class="lang-opt" data-lang="ta">தமிழ்</button>
-              </div>
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <!-- b) Theme Toggle (Dark Mode / Light Mode) -->
-            <div class="settings-group">
-              <span class="settings-label" data-i18n="themeLabel">Theme</span>
-              <div class="lang-switch theme-switch" role="group" aria-label="Theme switcher">
-                <button type="button" class="theme-opt active" data-theme-mode="dark">
-                  <span class="mini-icon" data-icon="moon" aria-hidden="true"></span>
-                  <span data-i18n="darkMode">Dark</span>
-                </button>
-                <button type="button" class="theme-opt" data-theme-mode="light">
-                  <span class="mini-icon" data-icon="sun" aria-hidden="true"></span>
-                  <span data-i18n="lightMode">Light</span>
-                </button>
-              </div>
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <!-- c) Collapsible About Arivex Studio (Hidden by Default) -->
-            <div class="settings-group about-section">
-              <button
-                type="button"
-                class="about-accordion-btn"
-                id="aboutToggleBtn"
-                aria-expanded="false"
-                aria-controls="aboutBody"
-              >
-                <span data-i18n="aboutTitle">About Arivex Studio</span>
-                <span class="about-chevron" data-icon="chevron-down" aria-hidden="true"></span>
-              </button>
-              <div class="about-card" id="aboutBody" hidden>
-                <div class="about-block">
-                  <span class="about-tag" data-i18n="visionLabel">Vision</span>
-                  <p class="about-text" data-i18n="visionText">To empower businesses, creators, and students with next-generation websites, apps, and AI-powered visual storytelling</p>
-                </div>
-                <div class="about-block">
-                  <span class="about-tag" data-i18n="missionLabel">Mission</span>
-                  <p class="about-text" data-i18n="missionText">Delivering innovative, high-converting digital products, software solutions, and creative media under one roof</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <!-- d) Scannable Website QR Code -->
-            <div class="settings-group qr-section">
-              <span class="settings-label" data-i18n="qrTitle">Website QR Code</span>
-              <div class="qr-card" id="qrContainer" aria-label="Website QR Code"></div>
-              <span class="qr-url-text" id="qrUrlText"></span>
-              <button type="button" class="btn btn-outline btn-xs ripple-btn qr-download-btn" id="downloadQrBtn">
-                <span class="btn-icon" data-icon="download" aria-hidden="true"></span>
-                <span data-i18n="downloadQr">Download QR</span>
-              </button>
-            </div>
-
-            <div class="settings-divider"></div>
-
-            <!-- e) Secret Admin Access (Locked by Default) -->
-            <div class="settings-group" id="adminLockBox">
-              <span class="settings-label" data-i18n="adminAccess">Admin Access</span>
-              <form class="admin-unlock-form" id="adminUnlockForm" novalidate>
-                <div class="pass-field-wrap">
-                  <input
-                    type="password"
-                    id="adminPasscodeInput"
-                    placeholder="Passcode"
-                    autocomplete="off"
-                  />
-                  <button
-                    type="button"
-                    class="pass-eye-btn"
-                    data-toggle-pass="adminPasscodeInput"
-                    aria-label="Show password"
-                    aria-pressed="false"
-                  >
-                    <span data-icon="eye" aria-hidden="true"></span>
-                  </button>
-                </div>
-                <button type="submit" class="btn btn-gold btn-xs ripple-btn">
-                  <span data-i18n="unlockBtn">Unlock</span>
-                </button>
-              </form>
-              <span class="admin-error" id="adminError" role="alert"></span>
-            </div>
-
-            <!-- Unlocked Admin Controls (Hidden from Public Visitors) -->
-            <div class="settings-group" id="adminActiveBox" hidden>
-              <span class="settings-label admin-badge" data-i18n="adminActive">Admin Mode Active</span>
-
-              <!-- 1. Admin Notification Email -->
-              <form class="admin-email-form" id="adminEmailForm" novalidate>
-                <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Admin Notification Email</label>
-                <input
-                  type="email"
-                  id="adminNotifyEmail"
-                  placeholder="your-email@gmail.com"
-                  autocomplete="off"
-                />
-                <button type="submit" class="btn btn-gold btn-xs ripple-btn">
-                  <span data-i18n="saveEmailBtn">Save Email</span>
-                </button>
-                <span class="admin-status" id="adminEmailStatus" role="status"></span>
-              </form>
-
-              <!-- 2. Admin Client Inquiries Notification Inbox -->
-              <div class="admin-inbox-section">
-                <div class="admin-inbox-head">
-                  <span class="settings-label">
-                    <span data-i18n="clientInquiriesLabel">Client Inquiries</span>
-                    <span class="inbox-count-pill" id="inboxUnreadCount" hidden>0</span>
-                  </span>
-                  <button type="button" class="inbox-text-btn" id="markAllReadBtn" data-i18n="markReadBtn" hidden>Mark read</button>
-                </div>
-                <div class="admin-inbox-list" id="adminInboxList"></div>
-              </div>
-
-              <!-- 3. Change Admin Passcode -->
-              <form class="admin-pass-form" id="adminPassForm" novalidate>
-                <label class="settings-label" for="newPasscodeInput" data-i18n="changePassLabel">Change Admin Passcode</label>
-                <div class="pass-field-wrap">
-                  <input
-                    type="password"
-                    id="newPasscodeInput"
-                    placeholder="New Passcode"
-                    autocomplete="off"
-                  />
-                  <button
-                    type="button"
-                    class="pass-eye-btn"
-                    data-toggle-pass="newPasscodeInput"
-                    aria-label="Show password"
-                    aria-pressed="false"
-                  >
-                    <span data-icon="eye" aria-hidden="true"></span>
-                  </button>
-                </div>
-                <button type="submit" class="btn btn-outline btn-xs ripple-btn">
-                  <span data-i18n="updatePassBtn">Save New Passcode</span>
-                </button>
-                <span class="admin-status" id="adminPassStatus" role="status"></span>
-              </form>
-
-              <button type="button" class="btn btn-outline btn-xs ripple-btn admin-exit-btn" id="exitAdminBtn">
-                <span data-i18n="exitAdmin">Exit Admin Mode</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
-          <img
-            src="./logo-dark.png"
-            alt="Arivex Studio Logo"
-            class="brand-logo-img js-brand-logo"
-            width="42"
-            height="42"
-            onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
-          />
-          <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
-        </a>
-      </div>
+      <a href="#home" class="brand" data-view-target="home" aria-label="Arivex Studio Home">
+        <img
+          id="brandLogo"
+          src="./logo-dark.png?v=2"
+          alt="Arivex Studio Logo"
+          class="brand-logo-img js-brand-logo"
+          width="42"
+          height="42"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
+        />
+        <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
+      </a>
 
       <!-- Desktop Inline Navigation Tabs -->
       <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
@@ -235,6 +58,10 @@
         <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
         <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
         <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
+        <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
+          <span data-i18n="settingsTitle">Settings</span>
+          <span class="tab-unread-badge" id="navUnreadBadge" hidden>0</span>
+        </a>
       </nav>
     </div>
   </header>
@@ -524,7 +351,7 @@
           <footer class="footer-compact">
             <div class="footer-compact-brand">
               <img
-                src="./logo-dark.png"
+                src="./logo-dark.png?v=2"
                 alt="Arivex Studio Logo"
                 class="brand-logo-img brand-logo-sm js-brand-logo"
                 width="30"
@@ -547,6 +374,182 @@
               </a>
             </div>
           </footer>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. SETTINGS — Full Dedicated View (Theme, Language, About, QR Code, Admin) -->
+    <section
+      class="view-panel view-settings"
+      id="settings"
+      data-view="settings"
+      aria-label="Settings"
+      aria-hidden="true"
+    >
+      <div class="settings-ambient" aria-hidden="true"></div>
+      <div class="view-scroll">
+        <div class="container section-inner">
+          <div class="section-head">
+            <span class="eyebrow">Arivex Studio</span>
+            <h2 class="section-title" id="settingsHeading">
+              <span class="gold-gradient-text">Settings</span>
+            </h2>
+          </div>
+
+          <div class="settings-page-grid">
+            <!-- Left Column: Preferences + Collapsible About -->
+            <div class="settings-card">
+              <div class="settings-group">
+                <span class="settings-label" data-i18n="themeLabel">Theme</span>
+                <div class="lang-switch theme-switch" role="group" aria-label="Theme switcher">
+                  <button type="button" class="theme-opt active" data-theme-mode="dark">
+                    <span class="mini-icon" data-icon="moon" aria-hidden="true"></span>
+                    <span data-i18n="darkMode">Dark</span>
+                  </button>
+                  <button type="button" class="theme-opt" data-theme-mode="light">
+                    <span class="mini-icon" data-icon="sun" aria-hidden="true"></span>
+                    <span data-i18n="lightMode">Light</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <div class="settings-group">
+                <span class="settings-label" data-i18n="languageLabel">Language</span>
+                <div class="lang-switch" role="group" aria-label="Language switcher">
+                  <button type="button" class="lang-opt active" data-lang="en">English</button>
+                  <button type="button" class="lang-opt" data-lang="ta">தமிழ்</button>
+                </div>
+              </div>
+
+              <div class="settings-divider"></div>
+
+              <!-- Collapsible About Arivex Studio (Hidden by Default) -->
+              <div class="settings-group about-section">
+                <button
+                  type="button"
+                  class="about-accordion-btn"
+                  id="aboutToggleBtn"
+                  aria-expanded="false"
+                  aria-controls="aboutBody"
+                >
+                  <span data-i18n="aboutTitle">About Arivex Studio</span>
+                  <span class="about-chevron" data-icon="chevron-down" aria-hidden="true"></span>
+                </button>
+                <div class="about-card" id="aboutBody" hidden>
+                  <div class="about-block">
+                    <span class="about-tag" data-i18n="visionLabel">Vision</span>
+                    <p class="about-text" data-i18n="visionText">To empower businesses, creators, and students with next-generation websites, apps, and AI-powered visual storytelling</p>
+                  </div>
+                  <div class="about-block">
+                    <span class="about-tag" data-i18n="missionLabel">Mission</span>
+                    <p class="about-text" data-i18n="missionText">Delivering innovative, high-converting digital products, software solutions, and creative media under one roof</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Middle Column: Scannable Website QR Code -->
+            <div class="settings-card settings-group qr-section">
+              <span class="settings-label" data-i18n="qrTitle">Website QR Code</span>
+              <div class="qr-card qr-card-lg" id="qrContainer" aria-label="Website QR Code"></div>
+              <span class="qr-url-text" id="qrUrlText"></span>
+              <button type="button" class="btn btn-outline btn-sm ripple-btn qr-download-btn" id="downloadQrBtn">
+                <span class="btn-icon" data-icon="download" aria-hidden="true"></span>
+                <span data-i18n="downloadQr">Download QR</span>
+              </button>
+            </div>
+
+            <!-- Right Column: Secret Admin Access & Controls -->
+            <div class="settings-card">
+              <div class="settings-group" id="adminLockBox">
+                <span class="settings-label" data-i18n="adminAccess">Admin Access</span>
+                <form class="admin-unlock-form" id="adminUnlockForm" novalidate>
+                  <div class="pass-field-wrap">
+                    <input
+                      type="password"
+                      id="adminPasscodeInput"
+                      placeholder="Passcode"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      class="pass-eye-btn"
+                      data-toggle-pass="adminPasscodeInput"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <span data-icon="eye" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <button type="submit" class="btn btn-gold btn-sm ripple-btn">
+                    <span data-i18n="unlockBtn">Unlock</span>
+                  </button>
+                </form>
+                <span class="admin-error" id="adminError" role="alert"></span>
+              </div>
+
+              <!-- Unlocked Admin Controls (Hidden from Public Visitors) -->
+              <div class="settings-group" id="adminActiveBox" hidden>
+                <span class="settings-label admin-badge" data-i18n="adminActive">Admin Mode Active</span>
+
+                <form class="admin-email-form" id="adminEmailForm" novalidate>
+                  <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Admin Notification Email</label>
+                  <input
+                    type="email"
+                    id="adminNotifyEmail"
+                    placeholder="your-email@gmail.com"
+                    autocomplete="off"
+                  />
+                  <button type="submit" class="btn btn-gold btn-xs ripple-btn">
+                    <span data-i18n="saveEmailBtn">Save Email</span>
+                  </button>
+                  <span class="admin-status" id="adminEmailStatus" role="status"></span>
+                </form>
+
+                <div class="admin-inbox-section">
+                  <div class="admin-inbox-head">
+                    <span class="settings-label">
+                      <span data-i18n="clientInquiriesLabel">Client Inquiries</span>
+                      <span class="inbox-count-pill" id="inboxUnreadCount" hidden>0</span>
+                    </span>
+                    <button type="button" class="inbox-text-btn" id="markAllReadBtn" data-i18n="markReadBtn" hidden>Mark read</button>
+                  </div>
+                  <div class="admin-inbox-list" id="adminInboxList"></div>
+                </div>
+
+                <form class="admin-pass-form" id="adminPassForm" novalidate>
+                  <label class="settings-label" for="newPasscodeInput" data-i18n="changePassLabel">Change Admin Passcode</label>
+                  <div class="pass-field-wrap">
+                    <input
+                      type="password"
+                      id="newPasscodeInput"
+                      placeholder="New Passcode"
+                      autocomplete="off"
+                    />
+                    <button
+                      type="button"
+                      class="pass-eye-btn"
+                      data-toggle-pass="newPasscodeInput"
+                      aria-label="Show password"
+                      aria-pressed="false"
+                    >
+                      <span data-icon="eye" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                  <button type="submit" class="btn btn-outline btn-xs ripple-btn">
+                    <span data-i18n="updatePassBtn">Save New Passcode</span>
+                  </button>
+                  <span class="admin-status" id="adminPassStatus" role="status"></span>
+                </form>
+
+                <button type="button" class="btn btn-outline btn-xs ripple-btn admin-exit-btn" id="exitAdminBtn">
+                  <span data-i18n="exitAdmin">Exit Admin Mode</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -699,6 +702,11 @@
     <a href="#contact" class="app-tab" data-view-target="contact">
       <span class="app-tab-icon" data-icon="message" aria-hidden="true"></span>
       <span class="app-tab-label" data-i18n="navContact">Contact</span>
+    </a>
+    <a href="#settings" class="app-tab" data-view-target="settings">
+      <span class="app-tab-icon" data-icon="settings" aria-hidden="true"></span>
+      <span class="app-tab-label" data-i18n="settingsTitle">Settings</span>
+      <span class="tab-unread-badge tab-unread-mobile" id="mobileUnreadBadge" hidden>0</span>
     </a>
   </nav>
 

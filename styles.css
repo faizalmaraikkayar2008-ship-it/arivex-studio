@@ -468,15 +468,96 @@ code {
   left: 0;
   width: 100%;
   height: var(--bottom-nav-height);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   display: none;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: center;
   background: rgba(7, 7, 10, 0.94);
   backdrop-filter: blur(22px);
   -webkit-backdrop-filter: blur(22px);
   border-top: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.desktop-nav-settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab-unread-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  color: #090806;
+  font-family: var(--font-display);
+  font-size: 0.64rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.tab-unread-mobile {
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  min-width: 16px;
+  height: 16px;
+  font-size: 0.58rem;
+}
+
+/* ============================================================
+   6. SETTINGS DEDICATED VIEW
+   ============================================================ */
+.view-settings {
+  background: #060609;
+}
+
+.settings-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 20% 25%, rgba(212, 175, 55, 0.1) 0%, transparent 48%),
+    radial-gradient(ellipse at 80% 75%, rgba(212, 175, 55, 0.08) 0%, transparent 48%);
+}
+
+.view-settings.is-active {
+  animation: contactFadeUp 500ms var(--ease-cinematic) both;
+}
+
+.settings-page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.settings-card {
+  padding: 26px 24px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, rgba(22, 21, 26, 0.88) 0%, rgba(11, 11, 15, 0.94) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.34);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 24px 54px -26px rgba(0, 0, 0, 0.9);
+}
+
+.qr-card-lg {
+  width: 176px;
+  height: 176px;
+  padding: 12px;
+}
+
+@media (max-width: 1024px) {
+  .settings-page-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .app-tab {
@@ -2954,6 +3035,24 @@ html[data-theme="light"] .about-card {
 
 html[data-theme="light"] .about-text {
   color: #3f3a30;
+}
+
+html[data-theme="light"] .view-settings {
+  background: #faf7f0;
+}
+
+html[data-theme="light"] .settings-ambient {
+  opacity: 0.24;
+}
+
+html[data-theme="light"] .settings-card {
+  background: linear-gradient(160deg, #FFFDF7 0%, #F8F5EE 100%) !important;
+  border: 1.5px solid #C59B27 !important;
+  box-shadow: 0 18px 40px -22px rgba(20, 18, 14, 0.16) !important;
+}
+
+html[data-theme="light"] .tab-unread-badge {
+  color: #ffffff;
 }
 
 html[data-theme="light"] .qr-card {

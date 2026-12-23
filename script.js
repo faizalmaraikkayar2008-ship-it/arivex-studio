@@ -29,6 +29,7 @@ const ICONS = {
   "more-vertical": `<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>`,
   menu: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>`,
   "chevron-down": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>`,
+  settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
   download: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
   eye: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
   "eye-off": `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`,
@@ -45,7 +46,7 @@ const ICONS = {
 
 const THEME_STORAGE_KEY = "arivex_theme";
 
-const VIEW_ORDER = ["home", "services", "portfolio", "team", "contact"];
+const VIEW_ORDER = ["home", "services", "portfolio", "team", "contact", "settings"];
 const VIEW_STORAGE_KEY = "arivex_active_view";
 const CONTACT_STORAGE_KEY = "arivex_contact_info";
 const PROJECTS_STORAGE_KEY = "arivex_user_projects";
@@ -105,6 +106,7 @@ const I18N = {
     teamHeading: '<span class="gold-gradient-text">Founders</span>',
     founderBadge: "Founder",
     contactHeading: 'Let’s Create <span class="gold-gradient-text">Together</span>',
+    settingsHeading: '<span class="gold-gradient-text">Settings</span>',
     exploreCategory: "Explore Category",
     addProject: "Add Project",
     addProjectTitle: "Add New Project",
@@ -261,6 +263,7 @@ const I18N = {
     teamHeading: '<span class="gold-gradient-text">நிறுவனர்கள்</span>',
     founderBadge: "நிறுவனர்",
     contactHeading: 'இணைந்து <span class="gold-gradient-text">உருவாக்குவோம்</span>',
+    settingsHeading: '<span class="gold-gradient-text">அமைப்புகள்</span>',
     exploreCategory: "பிரிவைப் பார்க்க",
     addProject: "திட்டத்தைச் சேர்க்க",
     addProjectTitle: "புதிய திட்டத்தைச் சேர்க்கவும்",
@@ -468,6 +471,7 @@ function escapeHtml(str) {
 
 function renderAdminInbox() {
   const navBadge = document.getElementById("navUnreadBadge");
+  const mobileBadge = document.getElementById("mobileUnreadBadge");
   const inboxCount = document.getElementById("inboxUnreadCount");
   const markBtn = document.getElementById("markAllReadBtn");
   const listEl = document.getElementById("adminInboxList");
@@ -476,9 +480,14 @@ function renderAdminInbox() {
   const unread = items.filter((i) => !i.read).length;
 
   // Unread badges are strictly visible ONLY when Admin Mode is unlocked
+  const badgeText = unread > 99 ? "99+" : String(unread);
   if (navBadge) {
-    navBadge.textContent = unread > 99 ? "99+" : String(unread);
+    navBadge.textContent = badgeText;
     navBadge.hidden = !isAdmin || unread === 0;
+  }
+  if (mobileBadge) {
+    mobileBadge.textContent = badgeText;
+    mobileBadge.hidden = !isAdmin || unread === 0;
   }
   if (inboxCount) {
     inboxCount.textContent = String(unread);
@@ -794,16 +803,22 @@ function showInquiryToast(message, isError = false) {
    ============================================================ */
 function applyTheme(mode) {
   const theme = mode === "light" ? "light" : "dark";
+  const isLight = theme === "light";
   document.documentElement.setAttribute("data-theme", theme);
-  document.body.classList.toggle("light-mode", theme === "light");
+  document.body.classList.toggle("light-mode", isLight);
   try { localStorage.setItem(THEME_STORAGE_KEY, theme); } catch { /* ignore */ }
 
   document.querySelectorAll(".theme-opt").forEach((btn) => {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Explicitly force ./logo-dark.png (Dark) or ./logo-light.png (Light) + favicon
-  const logoSrc = theme === "light" ? "./logo-light.png" : "./logo-dark.png";
+  // Explicitly force header brandLogo + footer logo + favicon with cache-busting ?v=2
+  const logoSrc = isLight ? "./logo-light.png?v=2" : "./logo-dark.png?v=2";
+  const brandLogo = document.getElementById("brandLogo");
+  if (brandLogo) {
+    brandLogo.dataset.fb = "";
+    brandLogo.src = logoSrc;
+  }
   document.querySelectorAll(".js-brand-logo").forEach((img) => {
     img.dataset.fb = "";
     img.src = logoSrc;
@@ -889,6 +904,7 @@ function applyLanguage(lang) {
   setHtml("portfolioHeading", t("portfolioHeading"));
   setHtml("teamHeading", t("teamHeading"));
   setHtml("contactHeading", t("contactHeading"));
+  setHtml("settingsHeading", t("settingsHeading"));
 
   const setPh = (id, val) => {
     const el = document.getElementById(id);
@@ -967,25 +983,6 @@ function initWebsiteQrCode() {
 }
 
 function initSettingsMenu() {
-  const wrap = document.getElementById("settingsWrap");
-  const btn = document.getElementById("settingsBtn");
-  const panel = document.getElementById("settingsPanel");
-
-  const setOpen = (open) => {
-    btn?.setAttribute("aria-expanded", String(open));
-    panel?.classList.toggle("open", open);
-    panel?.setAttribute("aria-hidden", String(!open));
-  };
-
-  btn?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    setOpen(!panel.classList.contains("open"));
-  });
-
-  document.addEventListener("click", (e) => {
-    if (wrap && !wrap.contains(e.target)) setOpen(false);
-  });
-
   document.querySelectorAll(".lang-opt").forEach((opt) => {
     opt.addEventListener("click", () => {
       applyLanguage(opt.getAttribute("data-lang"));
