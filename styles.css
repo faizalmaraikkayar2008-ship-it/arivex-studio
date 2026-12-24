@@ -468,6 +468,40 @@ html[data-theme="light"] .brand-logo-img,
   box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.42);
 }
 
+.topbar-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.back-admin-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(155deg, rgba(28, 24, 16, 0.92) 0%, rgba(12, 11, 10, 0.96) 100%);
+  border: 1.3px solid rgba(244, 212, 124, 0.65);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 6px 18px -8px rgba(212, 175, 55, 0.45);
+  transition: background 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.back-admin-pill:hover {
+  background: var(--gold-gradient);
+  border-color: transparent;
+  color: #090806;
+  box-shadow: 0 8px 22px -8px rgba(212, 175, 55, 0.68);
+}
+
 .nav-actions { display: flex; align-items: center; gap: 10px; }
 
 /* Bottom Mobile Navigation Bar (Shown on Phone/Compact Viewports Only) */
@@ -3227,6 +3261,19 @@ html[data-theme="light"] .settings-card {
 }
 
 html[data-theme="light"] .tab-unread-badge {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .back-admin-pill {
+  background: #ffffff;
+  border-color: #C59B27;
+  color: #8C6209;
+  box-shadow: 0 6px 18px -10px rgba(17, 24, 39, 0.22);
+}
+
+html[data-theme="light"] .back-admin-pill:hover {
+  background: linear-gradient(135deg, #c99a24 0%, #9e7110 100%);
+  border-color: #8c6209;
   color: #ffffff;
 }
 

@@ -14,8 +14,10 @@ const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
 const EYE_OPEN_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_OFF_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 
+const MAX_PORTFOLIO_ITEMS = 20;
+
 let activeFilter = "All";
-let pendingUpload = null;
+let pendingUploads = [];
 let toastTimer = null;
 
 function escapeHtml(str) {
@@ -262,10 +264,24 @@ function renderStats() {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
-  setText("statProjects", String(projects.length));
+  setText("statProjects", `${projects.length} / ${MAX_PORTFOLIO_ITEMS}`);
   setText("statUnread", String(unread));
   setText("statPhone", info.phone);
   setText("statInstagram", info.instagram);
+
+  const counterEl = document.getElementById("portfolioLimitCounter");
+  const warningEl = document.getElementById("portfolioLimitWarning");
+  const submitBtn = document.getElementById("addProjectSubmitBtn");
+  const fileInput = document.getElementById("projFile");
+  const isFull = projects.length >= MAX_PORTFOLIO_ITEMS;
+
+  if (counterEl) {
+    counterEl.textContent = `Uploaded: ${projects.length} / ${MAX_PORTFOLIO_ITEMS}`;
+    counterEl.classList.toggle("is-full", isFull);
+  }
+  if (warningEl) warningEl.hidden = !isFull;
+  if (submitBtn) submitBtn.disabled = isFull;
+  if (fileInput) fileInput.disabled = isFull;
 
   const badge = document.getElementById("tabUnreadBadge");
   if (badge) {
@@ -399,25 +415,48 @@ function showLogin() {
 /* ============================================================
    IMAGE COMPRESSION & FILE UPLOAD
    ============================================================ */
+function encodeCanvasCompressed(img, maxDim, quality) {
+  const scale = Math.min(1, maxDim / img.width, maxDim / img.height);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(img.width * scale));
+  canvas.height = Math.max(1, Math.round(img.height * scale));
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0b0a08";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+  // Prefer compact WebP at 0.65 quality; fallback cleanly to JPEG 0.65
+  const webp = canvas.toDataURL("image/webp", quality);
+  if (webp.startsWith("data:image/webp")) return webp;
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
 function compressImage(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxW = 1000;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
+        let dataUrl = encodeCanvasCompressed(img, 800, 0.65);
+        // Gentle extra pass if photo is still large so 20 photos fit easily in localStorage
+        if (dataUrl.length > 180000) {
+          dataUrl = encodeCanvasCompressed(img, 680, 0.55);
+        }
+        resolve(dataUrl);
       };
       img.onerror = () => resolve(reader.result);
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
+}
+
+function titleFromFilename(filename) {
+  return String(filename || "Portfolio Project")
+    .replace(/\.[^.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim() || "Portfolio Project";
 }
 
 function readAsDataUrl(file) {
@@ -488,16 +527,16 @@ function initForms() {
     showToast("Logged out securely.");
   });
 
-  // File Upload Preview
+  // File Upload Preview (Supports 1 or multiple compressed photos up to 20 total)
   const fileInput = document.getElementById("projFile");
   const fileLabel = document.getElementById("fileDropLabel");
   const preview = document.getElementById("uploadPreview");
   const projMsg = document.getElementById("projectMsg");
 
   const resetUpload = () => {
-    pendingUpload = null;
+    pendingUploads = [];
     if (fileInput) fileInput.value = "";
-    if (fileLabel) fileLabel.textContent = "Choose an image or video file...";
+    if (fileLabel) fileLabel.textContent = "Choose 1 or more images (auto-compressed) or a video...";
     if (preview) {
       preview.hidden = true;
       preview.innerHTML = "";
@@ -505,29 +544,76 @@ function initForms() {
   };
 
   fileInput?.addEventListener("change", async () => {
-    const file = fileInput.files?.[0];
-    if (!file) { resetUpload(); return; }
-    if (fileLabel) fileLabel.textContent = file.name;
+    const files = Array.from(fileInput.files || []);
+    if (!files.length) { resetUpload(); return; }
     if (projMsg) { projMsg.textContent = ""; projMsg.classList.remove("error", "success"); }
 
-    if (file.type.startsWith("image/")) {
-      const dataUrl = await compressImage(file);
-      pendingUpload = { type: "image", dataUrl };
-      preview.hidden = false;
-      preview.innerHTML = `<img src="${dataUrl}" alt="Preview" />`;
-    } else if (file.type.startsWith("video/")) {
-      if (file.size > 2 * 1024 * 1024) {
-        pendingUpload = null;
-        if (projMsg) {
-          projMsg.classList.add("error");
-          projMsg.textContent = "Video exceeds 2MB browser storage limit. Paste a video link instead.";
-        }
-        return;
+    const currentCount = loadProjects().length;
+    const remaining = Math.max(0, MAX_PORTFOLIO_ITEMS - currentCount);
+
+    if (remaining <= 0) {
+      resetUpload();
+      renderStats();
+      if (projMsg) {
+        projMsg.classList.add("error");
+        projMsg.textContent = `Portfolio limit reached (${MAX_PORTFOLIO_ITEMS} / ${MAX_PORTFOLIO_ITEMS}). Delete a project first.`;
       }
-      const dataUrl = await readAsDataUrl(file);
-      pendingUpload = { type: "video", dataUrl };
-      preview.hidden = false;
-      preview.innerHTML = `<video src="${dataUrl}" controls muted playsinline></video>`;
+      return;
+    }
+
+    const capped = files.slice(0, remaining);
+    const wasTruncated = files.length > remaining;
+
+    if (fileLabel) {
+      fileLabel.textContent = capped.length === 1
+        ? `Compressing ${capped[0].name}...`
+        : `Compressing ${capped.length} photos...`;
+    }
+
+    const results = [];
+    for (const file of capped) {
+      if (file.type.startsWith("image/")) {
+        const dataUrl = await compressImage(file);
+        results.push({ type: "image", dataUrl, name: file.name });
+      } else if (file.type.startsWith("video/")) {
+        if (file.size > 2 * 1024 * 1024) {
+          if (projMsg) {
+            projMsg.classList.add("error");
+            projMsg.textContent = "Video exceeds 2MB browser storage limit. Paste a video link instead.";
+          }
+          continue;
+        }
+        const dataUrl = await readAsDataUrl(file);
+        results.push({ type: "video", dataUrl, name: file.name });
+      }
+    }
+
+    pendingUploads = results;
+    if (!results.length) { resetUpload(); return; }
+
+    const approxKb = Math.round(results.reduce((sum, r) => sum + (r.dataUrl.length * 0.75) / 1024, 0));
+    if (fileLabel) {
+      fileLabel.textContent = results.length === 1
+        ? `${results[0].name} (~${approxKb} KB)`
+        : `${results.length} files ready (~${approxKb} KB total)`;
+    }
+
+    preview.hidden = false;
+    if (results.length === 1 && results[0].type === "video") {
+      preview.innerHTML = `<video src="${results[0].dataUrl}" controls muted playsinline></video>`;
+    } else if (results.length === 1) {
+      preview.innerHTML = `<img src="${results[0].dataUrl}" alt="Preview" /><div class="upload-preview-meta">Compressed: ~${approxKb} KB</div>`;
+    } else {
+      const thumbs = results
+        .slice(0, 12)
+        .map((r) => `<img src="${r.dataUrl}" alt="${escapeHtml(r.name)}" />`)
+        .join("");
+      preview.innerHTML = `<div class="upload-preview-grid">${thumbs}</div><div class="upload-preview-meta">${results.length} photos compressed (~${approxKb} KB total)</div>`;
+    }
+
+    if (wasTruncated && projMsg) {
+      projMsg.classList.add("error");
+      projMsg.textContent = `Only ${remaining} slot${remaining === 1 ? "" : "s"} remaining (${currentCount} / ${MAX_PORTFOLIO_ITEMS}). Loaded the first ${remaining}.`;
     }
   });
 
@@ -583,7 +669,19 @@ function initForms() {
     let liveUrl = document.getElementById("projUrl").value.trim();
 
     if (projMsg) projMsg.classList.remove("error", "success");
-    if (!title || !description) {
+    const existingList = loadProjects();
+    const remaining = MAX_PORTFOLIO_ITEMS - existingList.length;
+    if (remaining <= 0) {
+      renderStats();
+      if (projMsg) {
+        projMsg.classList.add("error");
+        projMsg.textContent = `Portfolio limit reached (${MAX_PORTFOLIO_ITEMS} / ${MAX_PORTFOLIO_ITEMS}). Delete an existing project to upload more.`;
+      }
+      return;
+    }
+
+    const isBatch = pendingUploads.length > 1;
+    if (!isBatch && (!title || !description)) {
       if (projMsg) {
         projMsg.classList.add("error");
         projMsg.textContent = "Please enter both Project Title and Description.";
@@ -592,27 +690,51 @@ function initForms() {
     }
     if (liveUrl && !/^https?:\/\//i.test(liveUrl)) liveUrl = `https://${liveUrl}`;
 
-    const project = {
-      id: `proj-${Date.now()}`,
-      title,
-      category,
-      tag: category,
-      client: "Arivex Studio",
-      year: String(new Date().getFullYear()),
-      description,
-      overview: description,
-      liveUrl,
-      isUserProject: true,
-      mediaType: pendingUpload ? pendingUpload.type : "none",
-      mediaData: pendingUpload ? pendingUpload.dataUrl : ""
-    };
+    const year = String(new Date().getFullYear());
+    const now = Date.now();
+    const newItems = pendingUploads.length
+      ? pendingUploads.slice(0, remaining).map((upload, idx) => {
+          const itemTitle = isBatch
+            ? (title ? `${title} (${idx + 1})` : titleFromFilename(upload.name))
+            : title;
+          const itemDesc = description || `Portfolio showcase in ${category}.`;
+          return {
+            id: `proj-${now}-${idx}`,
+            title: itemTitle,
+            category,
+            tag: category,
+            client: "Arivex Studio",
+            year,
+            description: itemDesc,
+            overview: itemDesc,
+            liveUrl,
+            isUserProject: true,
+            mediaType: upload.type,
+            mediaData: upload.dataUrl
+          };
+        })
+      : [
+          {
+            id: `proj-${now}`,
+            title,
+            category,
+            tag: category,
+            client: "Arivex Studio",
+            year,
+            description,
+            overview: description,
+            liveUrl,
+            isUserProject: true,
+            mediaType: "none",
+            mediaData: ""
+          }
+        ];
 
-    const list = loadProjects();
-    list.unshift(project);
-    if (!saveProjects(list)) {
+    const updatedList = [...newItems.reverse(), ...existingList];
+    if (!saveProjects(updatedList)) {
       if (projMsg) {
         projMsg.classList.add("error");
-        projMsg.textContent = "Storage limit reached. Try a smaller image or link URL.";
+        projMsg.textContent = "Browser storage is full. Delete older large items or use smaller photos / live URLs.";
       }
       return;
     }
@@ -621,11 +743,14 @@ function initForms() {
     resetUpload();
     renderProjects();
     renderStats();
+    const publishedMsg = newItems.length === 1
+      ? "Project published to live site!"
+      : `${newItems.length} photos published to ${category}!`;
     if (projMsg) {
       projMsg.classList.add("success");
-      projMsg.textContent = "Project published to live site!";
+      projMsg.textContent = publishedMsg;
     }
-    showToast("Project published!");
+    showToast(publishedMsg);
   });
 
   // Contact Details
