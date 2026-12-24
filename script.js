@@ -688,6 +688,7 @@ function applyLanguage(lang) {
   populateServiceSelect();
   renderFilterTabs();
   renderPortfolioContent();
+  initCloudPortfolio();
   renderTeam();
 }
 
@@ -1486,29 +1487,32 @@ function renderServices() {
    PORTFOLIO (Add / Delete Strictly Admin-Only)
    ============================================================ */
 let activeCategory = "All";
+let cloudProjects = [];
+let cloudUnsubscribe = null;
 
 function loadUserProjects() {
-  try {
-    const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw);
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveUserProjects(list) {
-  try {
-    localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
+  return cloudProjects;
 }
 
 function getAllPortfolioItems() {
-  return [...loadUserProjects(), ...PORTFOLIO_ITEMS];
+  return [...cloudProjects, ...PORTFOLIO_ITEMS];
+}
+
+function initCloudPortfolio() {
+  const connect = () => {
+    if (!window.ArivexCloud || cloudUnsubscribe) return;
+    cloudUnsubscribe = window.ArivexCloud.subscribeProjects(
+      (items) => {
+        cloudProjects = items;
+        renderPortfolioContent();
+      },
+      (err) => {
+        console.warn("Firestore portfolio sync error:", err);
+      }
+    );
+  };
+  if (window.ArivexCloud) connect();
+  else window.addEventListener("arivex:firebase-ready", connect, { once: true });
 }
 
 function getMediaSrc(item) {
@@ -2334,6 +2338,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderServices();
   renderFilterTabs();
   renderPortfolioContent();
+  initCloudPortfolio();
   renderTeam();
   initViewSwitcher();
   initModalEvents();
