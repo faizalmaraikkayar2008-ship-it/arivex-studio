@@ -1487,6 +1487,8 @@ function renderServices() {
    ============================================================ */
 let activeCategory = "All";
 let cloudProjects = [];
+let cloudLoaded = false;
+let cloudError = "";
 let cloudUnsubscribe = null;
 
 function loadUserProjects() {
@@ -1494,7 +1496,8 @@ function loadUserProjects() {
 }
 
 function getAllPortfolioItems() {
-  return [...cloudProjects, ...PORTFOLIO_ITEMS];
+  // Strictly sourced from Firebase Firestore "projects" collection (no localStorage or static data.js)
+  return cloudProjects;
 }
 
 function initCloudPortfolio() {
@@ -1503,10 +1506,15 @@ function initCloudPortfolio() {
     cloudUnsubscribe = window.ArivexCloud.subscribeProjects(
       (items) => {
         cloudProjects = items;
+        cloudLoaded = true;
+        cloudError = "";
         renderPortfolioContent();
       },
       (err) => {
+        cloudLoaded = true;
+        cloudError = (err && err.message) || "Unable to load projects from Firebase.";
         console.warn("Firestore portfolio sync error:", err);
+        renderPortfolioContent();
       }
     );
   };
@@ -1566,10 +1574,14 @@ function renderPortfolioContent() {
       : allItems.filter((item) => item.category === activeCategory);
 
   if (!filtered.length) {
-    const heading =
+    let heading =
       activeCategory === "All"
         ? t("noProjectsAll")
         : `${t("noProjectsIn")} ${getCategoryLabel(activeCategory)}`;
+
+    if (!cloudLoaded && window.location.protocol !== "file:") {
+      heading = currentLang === "ta" ? "திட்டங்கள் ஏற்றப்படுகின்றன..." : "Loading live projects...";
+    }
 
     container.innerHTML = `
       <div class="portfolio-empty">
