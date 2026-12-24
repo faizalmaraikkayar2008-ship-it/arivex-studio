@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Arivex Studio — Founder Admin Portal</title>
+  <meta name="theme-color" content="#D4AF37" />
+  <link rel="icon" type="image/png" href="./logo-dark.png" />
+  <link rel="apple-touch-icon" href="./logo-dark.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Sora:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- ========================================================
+       1. PASSCODE LOGIN GATE (Private Founder Access)
+       ======================================================== -->
+  <main class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <img src="./logo-dark.png" alt="Arivex Studio Logo" class="auth-logo" width="68" height="68" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}" />
+        <span class="eyebrow">Founder Portal</span>
+        <h1 class="auth-title">Arivex <span class="gold-text">Studio</span></h1>
+        <p class="auth-subtitle">Private workspace for the 5 Founders</p>
+      </div>
+
+      <div class="auth-founders" aria-label="Founders">
+        <span>Mohammed Faizal</span>
+        <span>Jayapal</span>
+        <span>Rajashekar</span>
+        <span>Lingeshwaran</span>
+        <span>Mothi</span>
+      </div>
+
+      <form class="auth-form" id="loginForm" novalidate>
+        <label class="field-label" for="loginPasscode">Founder Admin Passcode</label>
+        <div class="pass-wrap">
+          <input
+            type="password"
+            id="loginPasscode"
+            class="field-input"
+            placeholder="Enter passcode"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="eye-btn"
+            data-toggle-pass="loginPasscode"
+            aria-label="Show passcode"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+
+        <p class="form-msg error" id="loginError" role="alert"></p>
+
+        <button type="submit" class="btn btn-gold btn-full">
+          <span>Unlock Founder Portal</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <a href="./index.html" class="back-site-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+        <span>View Live User Site</span>
+      </a>
+    </div>
+  </main>
+
+  <!-- ========================================================
+       1-SECOND UNLOCK TRANSITION OVERLAY
+       ======================================================== -->
+  <div class="unlock-overlay" id="unlockOverlay" hidden aria-hidden="true">
+    <div class="unlock-box">
+      <div class="unlock-ring"></div>
+      <span class="unlock-text">Unlocking Founder Portal...</span>
+      <span class="unlock-sub">Arivex Studio</span>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       2. UNLOCKED FOUNDER ADMIN DASHBOARD
+       ======================================================== -->
+  <div class="dashboard" id="dashboard" hidden>
+    <header class="dash-topbar">
+      <div class="container dash-topbar-inner">
+        <div class="dash-brand">
+          <img src="./logo-dark.png" alt="Arivex Studio Logo" class="dash-logo" width="38" height="38" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}" />
+          <div class="dash-brand-copy">
+            <span class="dash-brand-name">Arivex <span class="gold-text">Studio</span></span>
+            <span class="dash-role-tag">Founder Admin</span>
+          </div>
+        </div>
+
+        <div class="dash-topbar-actions">
+          <a href="./index.html" class="btn btn-outline btn-sm" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <span>View Live User Site</span>
+          </a>
+          <button type="button" class="btn btn-danger btn-sm" id="logoutBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container dash-main">
+      <!-- Overview Stats -->
+      <section class="stats-grid" aria-label="Studio overview">
+        <div class="stat-card">
+          <span class="stat-label">Portfolio Projects</span>
+          <strong class="stat-value" id="statProjects">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Unread Inquiries</span>
+          <strong class="stat-value gold-text" id="statUnread">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Active Phone</span>
+          <strong class="stat-value stat-value-sm" id="statPhone">—</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Active Instagram</span>
+          <strong class="stat-value stat-value-sm" id="statInstagram">—</strong>
+        </div>
+      </section>
+
+      <!-- Founder Roster Bar -->
+      <section class="founders-strip" aria-label="Founders roster">
+        <span class="strip-label">Founders</span>
+        <div class="founders-list" id="foundersList"></div>
+      </section>
+
+      <!-- Dashboard Navigation Tabs -->
+      <nav class="dash-tabs" role="tablist" aria-label="Admin sections">
+        <button type="button" class="dash-tab active" data-tab="portfolio" role="tab" aria-selected="true">Portfolio Manager</button>
+        <button type="button" class="dash-tab" data-tab="contact" role="tab" aria-selected="false">
+          Contact &amp; Notifications
+          <span class="tab-badge" id="tabUnreadBadge" hidden>0</span>
+        </button>
+        <button type="button" class="dash-tab" data-tab="security" role="tab" aria-selected="false">Security &amp; Passcode</button>
+      </nav>
+
+      <!-- TAB 1: PORTFOLIO PROJECTS MANAGER -->
+      <section class="tab-panel active" id="panel-portfolio" role="tabpanel">
+        <div class="panel-grid">
+          <div class="admin-card">
+            <h2 class="card-title">Add Portfolio Project</h2>
+            <p class="card-desc">Published projects sync immediately to the live user site.</p>
+
+            <form class="admin-form" id="addProjectForm" novalidate>
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="field-label" for="projTitle">Project Title</label>
+                  <input type="text" id="projTitle" class="field-input" placeholder="e.g. Luxury Watch Brand Film" required />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="projCategory">Category</label>
+                  <select id="projCategory" class="field-input" required>
+                    <option value="Websites & Apps">Websites &amp; Apps</option>
+                    <option value="AI Videos">AI Videos</option>
+                    <option value="Video Editing">Video Editing</option>
+                    <option value="Photo Editing">Photo Editing</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="projDesc">Description</label>
+                <textarea id="projDesc" class="field-input field-textarea" rows="3" placeholder="Short overview of the project..." required></textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="projUrl">Website URL / Video Link (Optional)</label>
+                <input type="url" id="projUrl" class="field-input" placeholder="https://..." />
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="projFile">Image or Video Preview (Optional)</label>
+                <label class="file-drop" for="projFile">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span id="fileDropLabel">Choose an image or video file...</span>
+                  <input type="file" id="projFile" accept="image/*,video/*" hidden />
+                </label>
+                <div class="upload-preview" id="uploadPreview" hidden></div>
+              </div>
+
+              <p class="form-msg" id="projectMsg" role="status"></p>
+
+              <button type="submit" class="btn btn-gold btn-full">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Project</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">Published Projects</h2>
+                <p class="card-desc">Filter and manage projects visible on your portfolio.</p>
+              </div>
+            </div>
+
+            <div class="filter-pills" id="projectFilterPills">
+              <button type="button" class="filter-pill active" data-cat="All">All</button>
+              <button type="button" class="filter-pill" data-cat="Websites & Apps">Websites &amp; Apps</button>
+              <button type="button" class="filter-pill" data-cat="AI Videos">AI Videos</button>
+              <button type="button" class="filter-pill" data-cat="Video Editing">Video Editing</button>
+              <button type="button" class="filter-pill" data-cat="Photo Editing">Photo Editing</button>
+            </div>
+
+            <div class="projects-list" id="projectsList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: CONTACT DETAILS, NOTIFICATIONS & INBOX -->
+      <section class="tab-panel" id="panel-contact" role="tabpanel" hidden>
+        <div class="panel-grid">
+          <div class="stack-col">
+            <div class="admin-card">
+              <h2 class="card-title">Contact Details</h2>
+              <p class="card-desc">Updates Phone &amp; Instagram links displayed on the live site.</p>
+
+              <form class="admin-form" id="contactForm" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="editPhone">Phone Number</label>
+                  <input type="text" id="editPhone" class="field-input" placeholder="+91 98765 43210" autocomplete="off" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="editInstagram">Instagram ID or URL</label>
+                  <input type="text" id="editInstagram" class="field-input" placeholder="@arivexstudio" autocomplete="off" />
+                </div>
+                <p class="form-msg" id="contactMsg" role="status"></p>
+                <button type="submit" class="btn btn-gold">Save Contact Details</button>
+              </form>
+            </div>
+
+            <div class="admin-card">
+              <h2 class="card-title">Notification Settings</h2>
+              <p class="card-desc">Configure your studio notification email preference.</p>
+
+              <form class="admin-form" id="notifyForm" novalidate>
+                <div class="field-group">
+                  <label class="field-label" for="notifyEmail">Notification Email</label>
+                  <input type="email" id="notifyEmail" class="field-input" placeholder="arivexstudio@gmail.com" autocomplete="off" />
+                </div>
+                <div class="info-note">
+                  Live Contact form submissions on <code>index.html</code> are delivered via <strong>Web3Forms</strong> and backed up locally inside the Client Inquiries inbox.
+                </div>
+                <p class="form-msg" id="notifyMsg" role="status"></p>
+                <button type="submit" class="btn btn-outline">Save Notification Email</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-title">Client Inquiries</h2>
+                <p class="card-desc">Local log of inquiries submitted in this browser.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-xs" id="markAllReadBtn" hidden>Mark all read</button>
+            </div>
+            <div class="inbox-list" id="inboxList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SECURITY & PASSCODE -->
+      <section class="tab-panel" id="panel-security" role="tabpanel" hidden>
+        <div class="panel-grid panel-grid-narrow">
+          <div class="admin-card">
+            <h2 class="card-title">Change Admin Passcode</h2>
+            <p class="card-desc">Update the passcode required to access this Founder Portal (minimum 4 characters).</p>
+
+            <form class="admin-form" id="passForm" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="currentPassInput">Current Passcode</label>
+                <div class="pass-wrap">
+                  <input type="password" id="currentPassInput" class="field-input" placeholder="Enter current passcode" autocomplete="current-password" required />
+                  <button type="button" class="eye-btn" data-toggle-pass="currentPassInput" aria-label="Show passcode" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="newPassInput">New Passcode</label>
+                <div class="pass-wrap">
+                  <input type="password" id="newPassInput" class="field-input" placeholder="Enter new passcode" autocomplete="new-password" required />
+                  <button type="button" class="eye-btn" data-toggle-pass="newPassInput" aria-label="Show passcode" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="confirmPassInput">Confirm New Passcode</label>
+                <div class="pass-wrap">
+                  <input type="password" id="confirmPassInput" class="field-input" placeholder="Confirm new passcode" autocomplete="new-password" required />
+                  <button type="button" class="eye-btn" data-toggle-pass="confirmPassInput" aria-label="Show passcode" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <p class="form-msg" id="passMsg" role="status"></p>
+
+              <button type="submit" class="btn btn-gold">Update Passcode</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="admin-toast" id="adminToast" role="alert" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

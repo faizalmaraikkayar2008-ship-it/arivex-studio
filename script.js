@@ -1,8 +1,8 @@
 /**
- * Arivex Studio — Mobile-App Luxury Multi-View Controller
+ * Arivex Studio — Public User-Only Multi-View Controller
  * - Zero WhatsApp: Phone (tel:) + Instagram ONLY
  * - Web3Forms direct email notifications (zero-backend FormData API)
- * - Secret Admin-Only Mode (passcode: arivex2026) hides Edit / Add / Delete controls from visitors
+ * - Read-only portfolio & contact synced with standalone admin.html portal
  * - Full English / Tamil (தமிழ்) switcher
  */
 
@@ -55,15 +55,12 @@ const VIEW_STORAGE_KEY = "arivex_active_view";
 const CONTACT_STORAGE_KEY = "arivex_contact_info";
 const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const LANG_STORAGE_KEY = "arivex_lang";
-const ADMIN_SESSION_KEY = "arivex_admin_mode";
-const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
 const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
 const sessionMediaCache = {};
 
 let activeView = "home";
 let viewLeaveTimer = null;
 let currentLang = "en";
-let isAdmin = false;
 
 /* ============================================================
    FULL ENGLISH / TAMIL (தமிழ்) TRANSLATION DICTIONARY
@@ -85,25 +82,8 @@ const I18N = {
     visionText: "To empower businesses, creators, and students with next-generation websites, apps, and AI-powered visual storytelling",
     missionLabel: "Mission",
     missionText: "Delivering innovative, high-converting digital products, software solutions, and creative media under one roof",
-    unlockingAdmin: "Unlocking Admin Mode...",
     qrTitle: "Website QR Code",
     downloadQr: "Download QR",
-    adminAccess: "Admin Access",
-    adminActive: "Admin Mode Active",
-    notifyEmailLabel: "Admin Notification Email",
-    clientInquiriesLabel: "Client Inquiries",
-    markReadBtn: "Mark read",
-    noInquiries: "No inquiries yet.",
-    changePassLabel: "Change Admin Passcode",
-    updatePassBtn: "Save New Passcode",
-    passUpdated: "Passcode updated!",
-    passTooShort: "Use at least 4 characters.",
-    unlockBtn: "Unlock",
-    saveEmailBtn: "Save Email",
-    exitAdmin: "Exit Admin Mode",
-    wrongPasscode: "Incorrect passcode.",
-    emailSaved: "Notification email saved.",
-    invalidEmail: "Enter a valid email address.",
     exploreServices: "Explore Services",
     servicesHeading: 'Our <span class="gold-gradient-text">Services</span>',
     portfolioHeading: 'Selected <span class="gold-gradient-text">Work</span>',
@@ -291,25 +271,8 @@ const I18N = {
     visionText: "நிறுவனங்கள், படைப்பாளர்கள் மற்றும் மாணவர்களுக்கு நவீன இணையதளங்கள், செயலிகள் மற்றும் AI காட்சி கதைசொல்லல் மூலம் வலுச்சேர்ப்பது",
     missionLabel: "பணி (Mission)",
     missionText: "புதுமையான, அதிக மாற்றம் தரும் டிஜிட்டல் தயாரிப்புகள், மென்பொருள் தீர்வுகள் மற்றும் படைப்பாற்றல் ஊடகங்களை ஒரே கூரையின் கீழ் வழங்குவது",
-    unlockingAdmin: "நிர்வாக முறை திறக்கிறது...",
     qrTitle: "இணையதள QR குறியீடு",
     downloadQr: "QR பதிவிறக்கு",
-    adminAccess: "நிர்வாக அணுகல்",
-    adminActive: "நிர்வாக முறை இயக்கத்தில்",
-    notifyEmailLabel: "அறிவிப்பு மின்னஞ்சல்",
-    clientInquiriesLabel: "வாடிக்கையாளர் கோரிக்கைகள்",
-    markReadBtn: "படித்ததாக குறி",
-    noInquiries: "இன்னும் கோரிக்கைகள் இல்லை.",
-    changePassLabel: "நிர்வாக கடவுச்சொல் மாற்றம்",
-    updatePassBtn: "புதிய கடவுச்சொல்லைச் சேமி",
-    passUpdated: "கடவுச்சொல் மாற்றப்பட்டது!",
-    passTooShort: "குறைந்தது 4 எழுத்துகள் வேண்டும்.",
-    unlockBtn: "திற",
-    saveEmailBtn: "மின்னஞ்சலைச் சேமி",
-    exitAdmin: "நிர்வாக முறையிலிருந்து வெளியேறு",
-    wrongPasscode: "தவறான கடவுச்சொல்.",
-    emailSaved: "அறிவிப்பு மின்னஞ்சல் சேமிக்கப்பட்டது.",
-    invalidEmail: "சரியான மின்னஞ்சலை உள்ளிடவும்.",
     exploreServices: "சேவைகளைப் பார்க்க",
     servicesHeading: 'எங்கள் <span class="gold-gradient-text">சேவைகள்</span>',
     portfolioHeading: 'தேர்ந்தெடுத்த <span class="gold-gradient-text">படைப்புகள்</span>',
@@ -449,32 +412,7 @@ function getCategoryLabel(cat) {
 }
 
 /* ============================================================
-   SECRET ADMIN-ONLY MODE (Passcode Saved in localStorage)
-   ============================================================ */
-function getAdminPasscode() {
-  try {
-    return localStorage.getItem(ADMIN_PASS_STORAGE_KEY) || ADMIN_PASSCODE;
-  } catch {
-    return ADMIN_PASSCODE;
-  }
-}
-
-function saveAdminPasscode(newPass) {
-  try {
-    localStorage.setItem(ADMIN_PASS_STORAGE_KEY, newPass);
-  } catch { /* ignore */ }
-}
-
-function readAdminSession() {
-  try {
-    return sessionStorage.getItem(ADMIN_SESSION_KEY) === "true";
-  } catch {
-    return false;
-  }
-}
-
-/* ============================================================
-   ADMIN CLIENT INQUIRIES INBOX (localStorage + Unread Badge)
+   LOCAL INQUIRY LOG (Read on standalone Founder Portal)
    ============================================================ */
 function loadInquiries() {
   try {
@@ -510,198 +448,6 @@ function addInquiryToInbox(data) {
     read: false
   });
   saveInquiries(list);
-  renderAdminInbox();
-}
-
-function escapeHtml(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-function renderAdminInbox() {
-  const navBadge = document.getElementById("navUnreadBadge");
-  const mobileBadge = document.getElementById("mobileUnreadBadge");
-  const inboxCount = document.getElementById("inboxUnreadCount");
-  const markBtn = document.getElementById("markAllReadBtn");
-  const listEl = document.getElementById("adminInboxList");
-
-  const items = loadInquiries();
-  const unread = items.filter((i) => !i.read).length;
-
-  // Unread badges are strictly visible ONLY when Admin Mode is unlocked
-  const badgeText = unread > 99 ? "99+" : String(unread);
-  if (navBadge) {
-    navBadge.textContent = badgeText;
-    navBadge.hidden = !isAdmin || unread === 0;
-  }
-  if (mobileBadge) {
-    mobileBadge.textContent = badgeText;
-    mobileBadge.hidden = !isAdmin || unread === 0;
-  }
-  if (inboxCount) {
-    inboxCount.textContent = String(unread);
-    inboxCount.hidden = !isAdmin || unread === 0;
-  }
-  if (markBtn) {
-    markBtn.hidden = !isAdmin || unread === 0;
-  }
-
-  if (!listEl) return;
-  if (!isAdmin) {
-    listEl.innerHTML = "";
-    return;
-  }
-
-  if (!items.length) {
-    listEl.innerHTML = `<div class="inbox-empty">${t("noInquiries")}</div>`;
-    return;
-  }
-
-  listEl.innerHTML = items
-    .map(
-      (inq) => `
-      <div class="inbox-item${inq.read ? "" : " unread"}">
-        <button type="button" class="inbox-del-btn" data-inq-del="${inq.id}" aria-label="Delete inquiry">&times;</button>
-        <div class="inbox-item-top">
-          <span class="inbox-name">${escapeHtml(inq.name)}</span>
-          <span class="inbox-time">${escapeHtml(inq.timestamp)}</span>
-        </div>
-        <span class="inbox-service">${escapeHtml(inq.service)}</span>
-        <p class="inbox-msg">${escapeHtml(inq.details)}</p>
-        <a href="mailto:${encodeURIComponent(inq.email)}" class="inbox-email">${escapeHtml(inq.email)}</a>
-      </div>`
-    )
-    .join("");
-
-  listEl.querySelectorAll("[data-inq-del]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!isAdmin) return;
-      const id = btn.getAttribute("data-inq-del");
-      saveInquiries(loadInquiries().filter((item) => item.id !== id));
-      renderAdminInbox();
-    });
-  });
-}
-
-function setAdminMode(enabled) {
-  isAdmin = Boolean(enabled);
-  try {
-    if (isAdmin) sessionStorage.setItem(ADMIN_SESSION_KEY, "true");
-    else sessionStorage.removeItem(ADMIN_SESSION_KEY);
-  } catch { /* ignore */ }
-
-  const lockBox = document.getElementById("adminLockBox");
-  const activeBox = document.getElementById("adminActiveBox");
-  const editToggle = document.getElementById("editContactToggle");
-  const editor = document.getElementById("contactEditor");
-  const displayList = document.getElementById("contactDisplayList");
-  const emailInput = document.getElementById("adminNotifyEmail");
-
-  if (lockBox) lockBox.hidden = isAdmin;
-  if (activeBox) activeBox.hidden = !isAdmin;
-  if (editToggle) editToggle.hidden = !isAdmin;
-
-  if (isAdmin && emailInput) {
-    emailInput.value = loadContactInfo().notifyEmail;
-  }
-
-  if (!isAdmin) {
-    if (editor) editor.hidden = true;
-    if (displayList) displayList.hidden = false;
-    if (editToggle) editToggle.setAttribute("aria-expanded", "false");
-    closeAddProjectModal();
-  }
-
-  // Re-render Portfolio & Admin Inbox so badges/controls strictly obey Admin Mode
-  renderPortfolioContent();
-  renderAdminInbox();
-}
-
-function initAdminAccess() {
-  const unlockForm = document.getElementById("adminUnlockForm");
-  const passInput = document.getElementById("adminPasscodeInput");
-  const errorEl = document.getElementById("adminError");
-  const emailForm = document.getElementById("adminEmailForm");
-  const emailInput = document.getElementById("adminNotifyEmail");
-  const emailStatus = document.getElementById("adminEmailStatus");
-  const passForm = document.getElementById("adminPassForm");
-  const newPassInput = document.getElementById("newPasscodeInput");
-  const passStatus = document.getElementById("adminPassStatus");
-  const markReadBtn = document.getElementById("markAllReadBtn");
-  const exitBtn = document.getElementById("exitAdminBtn");
-
-  markReadBtn?.addEventListener("click", () => {
-    if (!isAdmin) return;
-    const updated = loadInquiries().map((item) => ({ ...item, read: true }));
-    saveInquiries(updated);
-    renderAdminInbox();
-  });
-
-  unlockForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const entered = (passInput?.value || "").trim();
-    if (entered === getAdminPasscode()) {
-      if (errorEl) errorEl.textContent = "";
-      if (passInput) passInput.value = "";
-      // Smooth 1-second refresh/transition animation before unlocking Admin Mode
-      const overlay = document.getElementById("adminTransitionOverlay");
-      if (overlay) {
-        overlay.hidden = false;
-        overlay.setAttribute("aria-hidden", "false");
-        setTimeout(() => {
-          overlay.hidden = true;
-          overlay.setAttribute("aria-hidden", "true");
-          setAdminMode(true);
-        }, 1000);
-      } else {
-        setAdminMode(true);
-      }
-    } else {
-      if (errorEl) errorEl.textContent = t("wrongPasscode");
-      if (passInput) passInput.value = "";
-    }
-  });
-
-  passForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!isAdmin) return;
-    const nextPass = (newPassInput?.value || "").trim();
-    if (nextPass.length < 4) {
-      if (passStatus) passStatus.textContent = t("passTooShort");
-      return;
-    }
-    saveAdminPasscode(nextPass);
-    if (newPassInput) newPassInput.value = "";
-    if (passStatus) {
-      passStatus.textContent = t("passUpdated");
-      setTimeout(() => { passStatus.textContent = ""; }, 3000);
-    }
-  });
-
-  emailForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = (emailInput?.value || "").trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
-      if (emailStatus) emailStatus.textContent = t("invalidEmail");
-      return;
-    }
-    const info = loadContactInfo();
-    info.notifyEmail = val;
-    saveContactInfo(info);
-    if (emailStatus) {
-      emailStatus.textContent = t("emailSaved");
-      setTimeout(() => { emailStatus.textContent = ""; }, 3000);
-    }
-  });
-
-  exitBtn?.addEventListener("click", () => {
-    setAdminMode(false);
-  });
-
-  setAdminMode(readAdminSession());
 }
 
 /* ============================================================
@@ -766,75 +512,9 @@ function applyContactLinks() {
   setText("currentYear", new Date().getFullYear());
 }
 
-function initContactEditor() {
-  const toggleBtn = document.getElementById("editContactToggle");
-  const toggleLabel = document.getElementById("editToggleLabel");
-  const displayList = document.getElementById("contactDisplayList");
-  const editor = document.getElementById("contactEditor");
-  const cancelBtn = document.getElementById("cancelEditContact");
-  const status = document.getElementById("contactSaveStatus");
-
-  const inputPhone = document.getElementById("editPhone");
-  const inputIg = document.getElementById("editInstagram");
-  if (!toggleBtn || !editor || !displayList) return;
-
-  const setEditing = (isEditing) => {
-    displayList.hidden = isEditing;
-    editor.hidden = !isEditing;
-    toggleBtn.setAttribute("aria-expanded", String(isEditing));
-    if (toggleLabel) toggleLabel.textContent = isEditing ? t("closeEditor") : t("editBtn");
-    if (isEditing) {
-      const info = loadContactInfo();
-      inputPhone.value = info.phone;
-      inputIg.value = info.instagram;
-      if (status) status.textContent = "";
-    }
-  };
-
-  setEditing(false);
-
-  toggleBtn.addEventListener("click", () => {
-    if (!isAdmin) return;
-    setEditing(editor.hidden);
-  });
-  cancelBtn?.addEventListener("click", () => setEditing(false));
-
-  editor.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!isAdmin) return;
-    const current = loadContactInfo();
-    const updated = {
-      phone: inputPhone.value.trim() || "+91 00000 00000",
-      instagram: inputIg.value.trim() || "@your_instagram_id",
-      notifyEmail: current.notifyEmail
-    };
-    saveContactInfo(updated);
-    applyContactLinks();
-    setEditing(false);
-    if (status) {
-      status.textContent = t("savedStatus");
-      setTimeout(() => { status.textContent = ""; }, 3200);
-    }
-  });
-}
-
 /* ============================================================
-   PASSWORD SHOW / HIDE EYE TOGGLE & LUXURY TOAST
+   LUXURY TOAST CONFIRMATION ALERT
    ============================================================ */
-function initPasswordEyeToggles() {
-  document.querySelectorAll("[data-toggle-pass]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetId = btn.getAttribute("data-toggle-pass");
-      const input = document.getElementById(targetId);
-      if (!input) return;
-      const showing = input.type === "text";
-      input.type = showing ? "password" : "text";
-      btn.setAttribute("aria-pressed", String(!showing));
-      btn.setAttribute("aria-label", showing ? "Show password" : "Hide password");
-      btn.innerHTML = showing ? ICONS.eye : ICONS["eye-off"];
-    });
-  });
-}
 
 let toastTimer = null;
 function showInquiryToast(message, isError = false) {
@@ -979,7 +659,6 @@ function applyLanguage(lang) {
   renderFilterTabs();
   renderPortfolioContent();
   renderTeam();
-  renderAdminInbox();
 }
 
 /* ============================================================
@@ -1842,28 +1521,7 @@ function setActiveCategory(category) {
 
 function renderPortfolioContent() {
   const container = document.getElementById("portfolioContent");
-  const actionBar = document.getElementById("categoryActionBar");
   if (!container) return;
-
-  // '+ Add Project' bar appears ONLY inside specific category tabs AND ONLY in Admin Mode
-  if (actionBar) {
-    if (!isAdmin || activeCategory === "All") {
-      actionBar.hidden = true;
-      actionBar.innerHTML = "";
-    } else {
-      actionBar.hidden = false;
-      actionBar.innerHTML = `
-        <span class="category-action-label">${getCategoryLabel(activeCategory)}</span>
-        <button type="button" class="btn btn-gold btn-sm ripple-btn" id="categoryAddBtn">
-          <span class="btn-icon" aria-hidden="true">${ICONS.plus}</span>
-          <span>${t("addProject")}</span>
-        </button>`;
-      actionBar.querySelector("#categoryAddBtn")?.addEventListener("click", () => {
-        openAddProjectModal(activeCategory);
-      });
-      bindClickRipples(actionBar);
-    }
-  }
 
   const allItems = getAllPortfolioItems();
   const filtered =
@@ -1902,11 +1560,6 @@ function renderPortfolioContent() {
             <div class="portfolio-media">
               ${mediaHtml}
               <span class="demo-pill">${getCategoryLabel(item.category)}</span>
-              ${
-                isAdmin && item.isUserProject
-                  ? `<button type="button" class="project-delete-btn" data-delete-id="${item.id}" aria-label="Delete project">${ICONS.trash}</button>`
-                  : ""
-              }
             </div>
             <div class="portfolio-body">
               <div class="portfolio-meta">
@@ -1943,181 +1596,7 @@ function renderPortfolioContent() {
     });
   });
 
-  container.querySelectorAll("[data-delete-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      if (!isAdmin) return;
-      const id = btn.getAttribute("data-delete-id");
-      const remaining = loadUserProjects().filter((p) => p.id !== id);
-      if (sessionMediaCache[id]) {
-        URL.revokeObjectURL(sessionMediaCache[id]);
-        delete sessionMediaCache[id];
-      }
-      saveUserProjects(remaining);
-      renderPortfolioContent();
-    });
-  });
-
   bindClickRipples(container);
-}
-
-/* ============================================================
-   ADD PROJECT MODAL (Admin Only)
-   ============================================================ */
-let pendingUpload = null;
-
-function openAddProjectModal(preselectedCategory) {
-  if (!isAdmin) return;
-  const modal = document.getElementById("addProjectModal");
-  if (!modal) return;
-  const catSelect = document.getElementById("projCategory");
-  const chosen = preselectedCategory && preselectedCategory !== "All" ? preselectedCategory : activeCategory;
-  if (catSelect && chosen !== "All") catSelect.value = chosen;
-  document.getElementById("addProjectFeedback").textContent = "";
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
-}
-
-function closeAddProjectModal() {
-  const modal = document.getElementById("addProjectModal");
-  if (!modal) return;
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
-}
-
-function compressImageToDataUrl(file) {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const maxW = 1000;
-        const scale = img.width > maxW ? maxW / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.78));
-      };
-      img.onerror = () => resolve(reader.result);
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function initAddProjectModal() {
-  const closeBtn = document.getElementById("closeAddProjectBtn");
-  const cancelBtn = document.getElementById("cancelAddProjectBtn");
-  const backdrop = document.getElementById("addProjectBackdrop");
-  const form = document.getElementById("addProjectForm");
-  const fileInput = document.getElementById("projFile");
-  const fileLabel = document.getElementById("fileDropLabel");
-  const preview = document.getElementById("uploadPreview");
-  const feedback = document.getElementById("addProjectFeedback");
-  if (!form) return;
-
-  const resetUpload = () => {
-    pendingUpload = null;
-    if (fileInput) fileInput.value = "";
-    if (fileLabel) fileLabel.textContent = t("chooseFile");
-    if (preview) {
-      preview.hidden = true;
-      preview.innerHTML = "";
-    }
-  };
-
-  closeBtn?.addEventListener("click", closeAddProjectModal);
-  cancelBtn?.addEventListener("click", closeAddProjectModal);
-  backdrop?.addEventListener("click", closeAddProjectModal);
-
-  fileInput?.addEventListener("change", async () => {
-    const file = fileInput.files?.[0];
-    if (!file) { resetUpload(); return; }
-
-    if (fileLabel) fileLabel.textContent = file.name;
-    feedback.classList.remove("error");
-
-    if (file.type.startsWith("image/")) {
-      const dataUrl = await compressImageToDataUrl(file);
-      pendingUpload = { type: "image", dataUrl };
-      preview.hidden = false;
-      preview.innerHTML = `<img src="${dataUrl}" alt="Preview" />`;
-    } else if (file.type.startsWith("video/")) {
-      const objUrl = URL.createObjectURL(file);
-      preview.hidden = false;
-      preview.innerHTML = `<video src="${objUrl}" controls muted playsinline></video>`;
-      if (file.size <= 2 * 1024 * 1024) {
-        const dataUrl = await readFileAsDataUrl(file);
-        pendingUpload = { type: "video", dataUrl };
-        feedback.textContent = "";
-      } else {
-        pendingUpload = { type: "session-video", objectUrl: objUrl };
-        feedback.textContent = "Large video attached for this session. Use a video link for permanent playback.";
-      }
-    }
-  });
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!isAdmin) return;
-    const title = document.getElementById("projTitle").value.trim();
-    const category = document.getElementById("projCategory").value;
-    const description = document.getElementById("projDesc").value.trim();
-    let liveUrl = document.getElementById("projUrl").value.trim();
-
-    feedback.classList.remove("error");
-    if (!title || !description) {
-      feedback.classList.add("error");
-      feedback.textContent = "Please enter both a Project Title and Description.";
-      return;
-    }
-
-    if (liveUrl && !/^https?:\/\//i.test(liveUrl)) liveUrl = `https://${liveUrl}`;
-
-    const id = `proj-${Date.now()}`;
-    const newProject = {
-      id,
-      title,
-      category,
-      tag: category,
-      client: "Arivex Studio",
-      year: String(new Date().getFullYear()),
-      description,
-      overview: description,
-      liveUrl,
-      isUserProject: true,
-      mediaType: pendingUpload ? pendingUpload.type : "none",
-      mediaData: pendingUpload && pendingUpload.dataUrl ? pendingUpload.dataUrl : ""
-    };
-
-    if (pendingUpload?.type === "session-video" && pendingUpload.objectUrl) {
-      sessionMediaCache[id] = pendingUpload.objectUrl;
-    }
-
-    const list = loadUserProjects();
-    list.unshift(newProject);
-    if (!saveUserProjects(list)) {
-      feedback.classList.add("error");
-      feedback.textContent = "Storage limit reached. Try a smaller image or live URL.";
-      return;
-    }
-
-    if (activeCategory !== "All" && activeCategory !== category) setActiveCategory(category);
-    else renderPortfolioContent();
-
-    form.reset();
-    resetUpload();
-    closeAddProjectModal();
-  });
 }
 
 /* ============================================================
@@ -2695,7 +2174,6 @@ function initModalEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeProjectModal();
-      closeAddProjectModal();
     }
   });
 }
@@ -2741,7 +2219,7 @@ function initContactForm() {
       return;
     }
 
-    // Always store inquiry locally in Admin Client Inquiries inbox
+    // Silently store inquiry copy in localStorage for Founder Portal inbox
     addInquiryToInbox(data);
 
     const btnTextSpan = submitBtn?.querySelector("span[data-i18n]");
@@ -2813,21 +2291,24 @@ document.addEventListener("DOMContentLoaded", () => {
   renderTeam();
   initViewSwitcher();
   initModalEvents();
-  initAddProjectModal();
-  initContactEditor();
   initContactForm();
   initSettingsMenu();
   initThemeSwitcher();
   initAboutAccordion();
   initZoomLock();
-  initPasswordEyeToggles();
   initWebsiteQrCode();
-  initAdminAccess();
   initHomeLiquidShader();
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
   registerServiceWorker();
+
+  // Live-sync changes made inside standalone Founder Portal (admin.html)
+  window.addEventListener("storage", (e) => {
+    if (e.key === CONTACT_STORAGE_KEY) applyContactLinks();
+    if (e.key === PROJECTS_STORAGE_KEY) renderPortfolioContent();
+    if (e.key === THEME_STORAGE_KEY && e.newValue) applyTheme(e.newValue);
+  });
 });
 
 /* ============================================================

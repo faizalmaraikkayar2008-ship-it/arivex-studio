@@ -60,7 +60,6 @@
         <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
         <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
           <span data-i18n="settingsTitle">Settings</span>
-          <span class="tab-unread-badge" id="navUnreadBadge" hidden>0</span>
         </a>
       </nav>
     </div>
@@ -151,11 +150,8 @@
             </div>
           </div>
 
-          <!-- Category-specific action bar (hidden on 'All' tab) -->
-          <div class="category-action-bar" id="categoryActionBar" hidden></div>
-
           <div class="portfolio-content" id="portfolioContent">
-            <!-- Populated dynamically: empty ready-to-upload container OR real projects from data.js -->
+            <!-- Populated dynamically: clean empty state OR projects added via Founder Portal -->
           </div>
         </div>
       </div>
@@ -207,17 +203,6 @@
                     Let’s Create <span class="gold-gradient-text">Together</span>
                   </h2>
                 </div>
-                <button
-                  type="button"
-                  class="subtle-edit-btn ripple-btn"
-                  id="editContactToggle"
-                  aria-expanded="false"
-                  aria-controls="contactEditor"
-                  hidden
-                >
-                  <span class="btn-icon" data-icon="edit" aria-hidden="true"></span>
-                  <span id="editToggleLabel" data-i18n="editBtn">Edit</span>
-                </button>
               </div>
 
               <!-- Display Mode: Unified Black & Gold (Phone & Instagram ONLY) -->
@@ -248,38 +233,6 @@
                   <span class="channel-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
                 </a>
               </div>
-
-              <!-- Hidden by Default Editable Contact Panel (Admin Only, saved via localStorage) -->
-              <form class="contact-editor" id="contactEditor" hidden novalidate>
-                <div class="form-group">
-                  <label for="editPhone" data-i18n="labelPhoneNumber">Phone Number</label>
-                  <input
-                    type="text"
-                    id="editPhone"
-                    placeholder="e.g. +91 98765 43210"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="form-group">
-                  <label for="editInstagram" data-i18n="labelInstagramInput">Instagram ID or URL</label>
-                  <input
-                    type="text"
-                    id="editInstagram"
-                    placeholder="e.g. @arivexstudio"
-                    autocomplete="off"
-                  />
-                </div>
-                <div class="editor-actions">
-                  <button type="submit" class="btn btn-gold btn-sm ripple-btn">
-                    <span data-i18n="saveBtn">Save</span>
-                  </button>
-                  <button type="button" class="btn btn-outline btn-sm ripple-btn" id="cancelEditContact">
-                    <span data-i18n="cancelBtn">Cancel</span>
-                  </button>
-                </div>
-              </form>
-
-              <div class="contact-save-status" id="contactSaveStatus" role="status" aria-live="polite"></div>
             </div>
 
             <div class="contact-form-wrap">
@@ -450,7 +403,7 @@
               </div>
             </div>
 
-            <!-- Middle Column: Scannable Website QR Code -->
+            <!-- Right Column: Scannable Website QR Code -->
             <div class="settings-card settings-group qr-section">
               <span class="settings-label" data-i18n="qrTitle">Website QR Code</span>
               <div class="qr-card qr-card-lg" id="qrContainer" aria-label="Website QR Code"></div>
@@ -459,95 +412,6 @@
                 <span class="btn-icon" data-icon="download" aria-hidden="true"></span>
                 <span data-i18n="downloadQr">Download QR</span>
               </button>
-            </div>
-
-            <!-- Right Column: Secret Admin Access & Controls -->
-            <div class="settings-card">
-              <div class="settings-group" id="adminLockBox">
-                <span class="settings-label" data-i18n="adminAccess">Admin Access</span>
-                <form class="admin-unlock-form" id="adminUnlockForm" novalidate>
-                  <div class="pass-field-wrap">
-                    <input
-                      type="password"
-                      id="adminPasscodeInput"
-                      placeholder="Passcode"
-                      autocomplete="off"
-                    />
-                    <button
-                      type="button"
-                      class="pass-eye-btn"
-                      data-toggle-pass="adminPasscodeInput"
-                      aria-label="Show password"
-                      aria-pressed="false"
-                    >
-                      <span data-icon="eye" aria-hidden="true"></span>
-                    </button>
-                  </div>
-                  <button type="submit" class="btn btn-gold btn-sm ripple-btn">
-                    <span data-i18n="unlockBtn">Unlock</span>
-                  </button>
-                </form>
-                <span class="admin-error" id="adminError" role="alert"></span>
-              </div>
-
-              <!-- Unlocked Admin Controls (Hidden from Public Visitors) -->
-              <div class="settings-group" id="adminActiveBox" hidden>
-                <span class="settings-label admin-badge" data-i18n="adminActive">Admin Mode Active</span>
-
-                <form class="admin-email-form" id="adminEmailForm" novalidate>
-                  <label class="settings-label" for="adminNotifyEmail" data-i18n="notifyEmailLabel">Admin Notification Email</label>
-                  <input
-                    type="email"
-                    id="adminNotifyEmail"
-                    placeholder="your-email@gmail.com"
-                    autocomplete="off"
-                  />
-                  <button type="submit" class="btn btn-gold btn-xs ripple-btn">
-                    <span data-i18n="saveEmailBtn">Save Email</span>
-                  </button>
-                  <span class="admin-status" id="adminEmailStatus" role="status"></span>
-                </form>
-
-                <div class="admin-inbox-section">
-                  <div class="admin-inbox-head">
-                    <span class="settings-label">
-                      <span data-i18n="clientInquiriesLabel">Client Inquiries</span>
-                      <span class="inbox-count-pill" id="inboxUnreadCount" hidden>0</span>
-                    </span>
-                    <button type="button" class="inbox-text-btn" id="markAllReadBtn" data-i18n="markReadBtn" hidden>Mark read</button>
-                  </div>
-                  <div class="admin-inbox-list" id="adminInboxList"></div>
-                </div>
-
-                <form class="admin-pass-form" id="adminPassForm" novalidate>
-                  <label class="settings-label" for="newPasscodeInput" data-i18n="changePassLabel">Change Admin Passcode</label>
-                  <div class="pass-field-wrap">
-                    <input
-                      type="password"
-                      id="newPasscodeInput"
-                      placeholder="New Passcode"
-                      autocomplete="off"
-                    />
-                    <button
-                      type="button"
-                      class="pass-eye-btn"
-                      data-toggle-pass="newPasscodeInput"
-                      aria-label="Show password"
-                      aria-pressed="false"
-                    >
-                      <span data-icon="eye" aria-hidden="true"></span>
-                    </button>
-                  </div>
-                  <button type="submit" class="btn btn-outline btn-xs ripple-btn">
-                    <span data-i18n="updatePassBtn">Save New Passcode</span>
-                  </button>
-                  <span class="admin-status" id="adminPassStatus" role="status"></span>
-                </form>
-
-                <button type="button" class="btn btn-outline btn-xs ripple-btn admin-exit-btn" id="exitAdminBtn">
-                  <span data-i18n="exitAdmin">Exit Admin Mode</span>
-                </button>
-              </div>
             </div>
           </div>
         </div>
@@ -597,90 +461,6 @@
     </div>
   </div>
 
-  <!-- Add Project Modal (Saves locally via localStorage) -->
-  <div class="modal" id="addProjectModal" role="dialog" aria-modal="true" aria-labelledby="addProjectTitle" aria-hidden="true">
-    <div class="modal-backdrop" id="addProjectBackdrop"></div>
-    <div class="modal-dialog modal-dialog-sm">
-      <button class="modal-close ripple-btn" id="closeAddProjectBtn" aria-label="Close add project form">
-        <span data-icon="close" aria-hidden="true"></span>
-      </button>
-
-      <div class="modal-body">
-        <span class="eyebrow">Arivex Studio</span>
-        <h3 class="modal-title" id="addProjectTitle" data-i18n="addProjectTitle">Add New Project</h3>
-
-        <form class="contact-form add-project-form" id="addProjectForm" novalidate>
-          <div class="form-row">
-            <div class="form-group">
-              <label for="projTitle" data-i18n="projTitleLabel">Project Title</label>
-              <input
-                type="text"
-                id="projTitle"
-                placeholder="e.g. Luxury Brand Launch"
-                required
-              />
-            </div>
-
-            <div class="form-group">
-              <label for="projCategory" data-i18n="projCategoryLabel">Category</label>
-              <select id="projCategory" required>
-                <option value="Websites & Apps" data-i18n="catWeb">Websites &amp; Apps</option>
-                <option value="AI Videos" data-i18n="catAi">AI Videos</option>
-                <option value="Video Editing" data-i18n="catEdit">Video Editing</option>
-                <option value="Photo Editing" data-i18n="catPhoto">Photo Editing</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="projDesc" data-i18n="projDescLabel">Description</label>
-            <textarea
-              id="projDesc"
-              rows="3"
-              placeholder="Briefly describe what you built or created..."
-              required
-            ></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="projUrl" data-i18n="projUrlLabel">Website URL / Video Link (Optional)</label>
-            <input
-              type="url"
-              id="projUrl"
-              placeholder="https://..."
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="projFile" data-i18n="projFileLabel">Upload Image or Video Preview (Optional)</label>
-            <label class="file-drop" for="projFile">
-              <span class="btn-icon" data-icon="folder" aria-hidden="true"></span>
-              <span id="fileDropLabel" data-i18n="chooseFile">Choose an image or video file...</span>
-              <input
-                type="file"
-                id="projFile"
-                accept="image/*,video/*"
-                hidden
-              />
-            </label>
-            <div class="upload-preview" id="uploadPreview" hidden></div>
-          </div>
-
-          <div class="form-feedback" id="addProjectFeedback" role="status" aria-live="polite"></div>
-
-          <div class="form-actions">
-            <button type="submit" class="btn btn-gold btn-lg ripple-btn form-submit">
-              <span data-i18n="saveProjectBtn">Save Project</span>
-            </button>
-            <button type="button" class="btn btn-outline btn-lg ripple-btn" id="cancelAddProjectBtn">
-              <span data-i18n="cancelBtn">Cancel</span>
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div>
-
   <!-- Fixed Bottom Mobile-App Navigation Bar (Centered App Frame) -->
   <nav class="app-bottom-nav" id="bottomNav" aria-label="App Navigation">
     <a href="#home" class="app-tab active" data-view-target="home">
@@ -706,17 +486,8 @@
     <a href="#settings" class="app-tab" data-view-target="settings">
       <span class="app-tab-icon" data-icon="settings" aria-hidden="true"></span>
       <span class="app-tab-label" data-i18n="settingsTitle">Settings</span>
-      <span class="tab-unread-badge tab-unread-mobile" id="mobileUnreadBadge" hidden>0</span>
     </a>
   </nav>
-
-  <!-- Smooth 1-Second Admin Unlock Transition Overlay -->
-  <div class="admin-transition-overlay" id="adminTransitionOverlay" aria-hidden="true" hidden>
-    <div class="admin-transition-box">
-      <div class="admin-transition-ring"></div>
-      <span class="admin-transition-text" data-i18n="unlockingAdmin">Unlocking Admin Mode...</span>
-    </div>
-  </div>
 
   <!-- Luxury Toast Confirmation Alert (Inquiry Sent / Status) -->
   <div class="inquiry-toast" id="inquiryToast" role="alert" aria-live="assertive" hidden>

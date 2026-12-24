@@ -544,8 +544,11 @@ html[data-theme="light"] .brand-logo-img,
 
 .settings-page-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  max-width: 880px;
+  width: 100%;
+  margin-inline: auto;
   align-items: start;
 }
 

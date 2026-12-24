@@ -2,7 +2,7 @@
  * Arivex Studio — Offline-Ready Service Worker (PWABuilder Compliant)
  */
 
-const CACHE_NAME = "arivex-studio-v8";
+const CACHE_NAME = "arivex-studio-v9";
 const QRCODE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 const PRECACHE_ASSETS = [
   "./",
@@ -10,6 +10,9 @@ const PRECACHE_ASSETS = [
   "./styles.css",
   "./data.js",
   "./script.js",
+  "./admin.html",
+  "./admin.css",
+  "./admin.js",
   "./manifest.json",
   "./logo.png",
   "./logo-dark.png",
