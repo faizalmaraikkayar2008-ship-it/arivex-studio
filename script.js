@@ -111,7 +111,7 @@ const I18N = {
     founderBadge: "Founder",
     contactHeading: 'Let’s Create <span class="gold-gradient-text">Together</span>',
     settingsHeading: '<span class="gold-gradient-text">Settings</span>',
-    exploreCategory: "Explore Category",
+    exploreCategory: "Explore Service",
     addProject: "Add Project",
     addProjectTitle: "Add New Project",
     projTitleLabel: "Project Title",
@@ -138,53 +138,103 @@ const I18N = {
     services: {
       "web-app": {
         title: "Web & App Development",
-        desc: "Bespoke websites, dashboards, and iOS/Android apps built for speed, clarity, and lasting performance.",
-        highlights: ["Responsive Websites", "Mobile Apps", "Custom Dashboards"]
+        desc: "Bespoke websites, dashboards, and mobile apps engineered for speed, clarity, and lasting performance.",
+        highlights: [
+          "Custom Web Applications",
+          "Mobile App iOS & Android",
+          "UI/UX Design",
+          "API & Cloud Setup"
+        ]
       },
       "ai-video": {
         title: "AI Video Generation",
-        desc: "Cinematic commercial films and product reveals directed end-to-end with Google Flow.",
-        highlights: ["Google Flow Cinema", "Product Reveals", "Brand Teasers"]
+        desc: "Cinematic AI-directed ad films and visual storytelling crafted to captivate audiences across every screen.",
+        highlights: [
+          "AI Ad Videos",
+          "Cinematic AI Storytelling",
+          "Custom AI Avatars",
+          "Brand Promo Visuals"
+        ]
       },
       "video-editing": {
-        title: "Video Editing",
-        desc: "Precision cutting, filmic color grading, sound design, and high-retention social edits.",
-        highlights: ["Color Grading", "Reels & Ads", "Sound Design"]
+        title: "Creative Video Editing",
+        desc: "High-retention cuts, dynamic motion graphics, and filmic color grading tailored for creators and brands.",
+        highlights: [
+          "Instagram Reels & Shorts",
+          "YouTube Long-Form",
+          "Motion Graphics & VFX",
+          "Color Grading & Sound"
+        ]
       },
       "photo-editing": {
-        title: "Photo Editing",
-        desc: "Editorial retouching, luxury product compositing, and studio-grade color finishing.",
-        highlights: ["Portrait Retouching", "Product Compositing", "Tone Grading"]
+        title: "Photo Editing & Retouching",
+        desc: "Studio-grade editorial retouching, product enhancement, and balanced color finishing for crisp visuals.",
+        highlights: [
+          "High-End Portrait Retouching",
+          "Product Photo Enhancement",
+          "Background & Object Removal",
+          "Color Correction"
+        ]
       },
       "thumbnail-design": {
         title: "Thumbnail Design",
-        desc: "Scroll-stopping YouTube and social thumbnails crafted for maximum click-through rate and visual punch.",
-        highlights: ["YouTube Thumbnails", "A/B Concepts", "High-CTR Visuals"]
+        desc: "Scroll-stopping YouTube and social thumbnails designed with bold typography and proven click appeal.",
+        highlights: [
+          "High-CTR YouTube Thumbnails",
+          "Custom Typography & Glow",
+          "Gaming & Tech Thumbnails",
+          "A/B Test Variants"
+        ]
       },
       "landing-pages": {
         title: "Landing Pages",
-        desc: "Sleek, fast-loading campaign and product pages engineered to convert visitors into paying clients.",
-        highlights: ["High-Converting Layouts", "Speed Optimized", "Lead Capture Flows"]
+        desc: "Fast-loading campaign and sales pages engineered with clear hierarchy to turn visitors into leads.",
+        highlights: [
+          "High-Converting Sales Pages",
+          "Fast Responsive Layouts",
+          "Lead Capture Integration",
+          "SEO & Speed Optimized"
+        ]
       },
       "website-redesign": {
         title: "Website Redesign",
-        desc: "Transforming outdated websites into modern, luxury, mobile-responsive digital experiences.",
-        highlights: ["UI/UX Modernization", "Mobile Upgrade", "Performance Boost"]
+        desc: "Transforming dated websites into modern, mobile-responsive digital experiences built for today's buyers.",
+        highlights: [
+          "Modern UI/UX Overhaul",
+          "Mobile Responsiveness Fix",
+          "Dark/Light Theme Upgrade",
+          "Performance Boost"
+        ]
       },
       "pitch-decks": {
         title: "PPT & Pitch Decks",
-        desc: "Investor-ready presentations and business decks with sharp storytelling, charts, and cohesive branding.",
-        highlights: ["Investor Pitch Decks", "Academic & Corporate PPT", "Custom Slide Systems"]
+        desc: "Investor-ready startup decks and corporate presentations with sharp narrative structure and custom visuals.",
+        highlights: [
+          "Startup Investor Pitch Decks",
+          "Corporate Presentations",
+          "Custom Infographics & Charts",
+          "Clean Animated Slides"
+        ]
       },
       "hackathon-projects": {
         title: "Hackathon Projects",
-        desc: "Complete software and app prototypes built rapidly for hackathons, demos, and student showcases.",
-        highlights: ["Software & App Solutions", "Live Working Demos", "Demo Pitch Support"]
+        desc: "Rapidly built full-stack prototypes and working app MVPs ready for live judging demos and showcases.",
+        highlights: [
+          "Full-Stack Software Prototypes",
+          "AI & Web App MVPs",
+          "Live Demo Deployment",
+          "Technical Documentation"
+        ]
       },
       "logo-design": {
         title: "Logo Design",
-        desc: "Memorable, scalable brand marks and visual identities designed to stand out across digital and print.",
-        highlights: ["Custom Brand Marks", "Dark & Light Variants", "Vector & PNG Files"]
+        desc: "Memorable, scalable brand marks crafted with balanced geometry for both dark and light environments.",
+        highlights: [
+          "Luxury Brand Identity",
+          "Dark & Light Logo Variants",
+          "Vector & High-Res Files",
+          "Social Media Kit"
+        ]
       }
     },
     roles: {
@@ -267,7 +317,7 @@ const I18N = {
     founderBadge: "நிறுவனர்",
     contactHeading: 'இணைந்து <span class="gold-gradient-text">உருவாக்குவோம்</span>',
     settingsHeading: '<span class="gold-gradient-text">அமைப்புகள்</span>',
-    exploreCategory: "பிரிவைப் பார்க்க",
+    exploreCategory: "சேவையைத் தேர்வு செய்க",
     addProject: "திட்டத்தைச் சேர்க்க",
     addProjectTitle: "புதிய திட்டத்தைச் சேர்க்கவும்",
     projTitleLabel: "திட்டத்தின் பெயர்",
@@ -294,53 +344,53 @@ const I18N = {
     services: {
       "web-app": {
         title: "இணையதளம் & செயலி உருவாக்கம்",
-        desc: "வேகமான, நவீன இணையதளங்கள், டாஷ்போர்டுகள் மற்றும் iOS/Android செயலிகளை வடிவமைத்து உருவாக்குகிறோம்.",
-        highlights: ["பதிலளிக்கக்கூடிய இணையதளங்கள்", "மொபைல் செயலிகள்", "தனிப்பயன் டாஷ்போர்டுகள்"]
+        desc: "வேகமான, நவீன இணையதளங்கள், டாஷ்போர்டுகள் மற்றும் மொபைல் செயலிகளை வடிவமைத்து உருவாக்குகிறோம்.",
+        highlights: ["தனிப்பயன் இணைய செயலிகள்", "மொபைல் ஆப் (iOS & Android)", "UI/UX வடிவமைப்பு", "API & கிளவுட் அமைப்பு"]
       },
       "ai-video": {
         title: "AI வீடியோ உருவாக்கம்",
-        desc: "Google Flow மூலம் சினிமா தர விளம்பரப் படங்கள் மற்றும் தயாரிப்பு அறிமுக வீடியோக்களை உருவாக்குகிறோம்.",
-        highlights: ["Google Flow சினிமா", "தயாரிப்பு அறிமுகம்", "பிராண்ட் டீசர்கள்"]
+        desc: "பார்வையாளர்களைக் கவரும் சினிமா தர AI விளம்பரப் படங்கள் மற்றும் காட்சி கதைசொல்லல் வீடியோக்கள்.",
+        highlights: ["AI விளம்பர வீடியோக்கள்", "சினிமாட்டிக் AI கதைசொல்லல்", "தனிப்பயன் AI அவதார்கள்", "பிராண்ட் ப்ரோமோ காட்சிகள்"]
       },
       "video-editing": {
-        title: "வீடியோ எடிட்டிங்",
-        desc: "துல்லியமான கட்டிங், சினிமா வண்ணத் திருத்தம், ஒலி வடிவமைப்பு மற்றும் கவரும் சமூக ஊடக எடிட்கள்.",
-        highlights: ["வண்ணத் திருத்தம்", "ரீல்ஸ் & விளம்பரங்கள்", "ஒலி வடிவமைப்பு"]
+        title: "படைப்பாற்றல் வீடியோ எடிட்டிங்",
+        desc: "துல்லியமான கட்டிங், மோஷன் கிராபிக்ஸ் மற்றும் சினிமா கலர் கிரேடிங் கொண்ட உயர்-தர எடிட்கள்.",
+        highlights: ["Instagram ரீல்ஸ் & ஷார்ட்ஸ்", "YouTube முழு வீடியோக்கள்", "மோஷன் கிராபிக்ஸ் & VFX", "கலர் கிரேடிங் & ஒலி"]
       },
       "photo-editing": {
-        title: "ஃபோட்டோ எடிட்டிங்",
-        desc: "தொழில்முறை புகைப்படச் சீரமைப்பு, தயாரிப்பு வடிவமைப்பு மற்றும் ஸ்டுடியோ தர வண்ண மெருகூட்டல்.",
-        highlights: ["போர்ட்ரெய்ட் ரீடச்சிங்", "தயாரிப்பு வடிவமைப்பு", "வண்ண மெருகூட்டல்"]
+        title: "ஃபோட்டோ எடிட்டிங் & ரீடச்சிங்",
+        desc: "ஸ்டுடியோ தர போர்ட்ரெய்ட் ரீடச்சிங், தயாரிப்பு புகைப்பட மேம்பாடு மற்றும் வண்ண மெருகூட்டல்.",
+        highlights: ["போர்ட்ரெய்ட் ரீடச்சிங்", "தயாரிப்பு புகைப்பட மேம்பாடு", "பின்னணி & பொருள் நீக்கம்", "வண்ணத் திருத்தம்"]
       },
       "thumbnail-design": {
         title: "தம்ப்நெயில் வடிவமைப்பு",
         desc: "அதிக கிளிக்குகளைப் பெறும் YouTube மற்றும் சமூக ஊடக தம்ப்நெயில் வடிவமைப்புகள்.",
-        highlights: ["YouTube தம்ப்நெயில்", "A/B வடிவமைப்பு", "உயர் CTR காட்சிகள்"]
+        highlights: ["உயர்-CTR YouTube தம்ப்நெயில்", "தனிப்பயன் எழுத்துரு & ஒளிர்வு", "கேமிங் & டெக் தம்ப்நெயில்", "A/B சோதனை வடிவங்கள்"]
       },
       "landing-pages": {
         title: "லேண்டிங் பக்கங்கள்",
-        desc: "பார்வையாளர்களை வாடிக்கையாளர்களாக மாற்றும் வேகமான, நவீன பிரச்சார இணையப் பக்கங்கள்.",
-        highlights: ["உயர் மாற்ற வடிவமைப்பு", "வேகமான செயல்திறன்", "லீட் சேகரிப்பு"]
+        desc: "பார்வையாளர்களை வாடிக்கையாளர்களாக மாற்றும் வேகமான, நவீன விற்பனை இணையப் பக்கங்கள்.",
+        highlights: ["உயர் மாற்ற விற்பனை பக்கங்கள்", "வேகமான ரெஸ்பான்சிவ் வடிவம்", "லீட் சேகரிப்பு இணைப்பு", "SEO & வேக மேம்பாடு"]
       },
       "website-redesign": {
         title: "இணையதள மறுவடிவமைப்பு",
         desc: "பழைய இணையதளங்களை நவீன, மொபைல்-நட்பு ஆடம்பர அனுபவங்களாக மாற்றுகிறோம்.",
-        highlights: ["UI/UX புதுப்பிப்பு", "மொபைல் மேம்பாடு", "வேக மேம்பாடு"]
+        highlights: ["நவீன UI/UX புதுப்பிப்பு", "மொபைல் சீரமைப்பு", "டார்க்/லைட் தீம் மேம்பாடு", "செயல்திறன் உயர்வு"]
       },
       "pitch-decks": {
         title: "PPT & பிட்ச் டெக்",
         desc: "முதலீட்டாளர் மற்றும் வணிக விளக்கக்காட்சிகளைத் தெளிவான கதைசொல்லலுடன் வடிவமைக்கிறோம்.",
-        highlights: ["பிட்ச் டெக்குகள்", "நிறுவன PPT", "தனிப்பயன் ஸ்லைடுகள்"]
+        highlights: ["ஸ்டார்ட்அப் பிட்ச் டெக்", "நிறுவன விளக்கக்காட்சிகள்", "இன்போகிராபிக்ஸ் & வரைபடம்", "அனிமேட்டட் ஸ்லைடுகள்"]
       },
       "hackathon-projects": {
         title: "ஹேக்கத்தான் திட்டங்கள்",
-        desc: "ஹேக்கத்தான் மற்றும் மாணவர் காட்சிகளுக்கான முழுமையான மென்பொருள் & செயலி தீர்வுகள்.",
-        highlights: ["மென்பொருள் & செயலி தீர்வுகள்", "நேரடி டெமோக்கள்", "பிட்ச் ஆதரவு"]
+        desc: "நேரடி டெமோ மற்றும் காட்சிகளுக்கான முழுமையான மென்பொருள் & செயலி புரோட்டோடைப்கள்.",
+        highlights: ["ஃபுல்-ஸ்டாக் புரோட்டோடைப்", "AI & இணைய ஆப் MVP", "நேரடி டெமோ வெளியீடு", "தொழில்நுட்ப ஆவணம்"]
       },
       "logo-design": {
         title: "லோகோ வடிவமைப்பு",
-        desc: "டிஜிட்டல் மற்றும் அச்சு ஊடகங்களில் தனித்து நிற்கும் நினைவுகூரக்கூடிய பிராண்ட் சின்னங்கள்.",
-        highlights: ["தனிப்பயன் லோகோ", "டார்க் & லைட் பதிப்புகள்", "வெக்டர் & PNG"]
+        desc: "டார்க் மற்றும் லைட் சூழல்களில் தனித்து நிற்கும் நினைவுகூரக்கூடிய பிராண்ட் சின்னங்கள்.",
+        highlights: ["ஆடம்பர பிராண்ட் அடையாளம்", "டார்க் & லைட் லோகோக்கள்", "வெக்டர் & உயர்-தர கோப்புகள்", "சமூக ஊடக தொகுப்பு"]
       }
     },
     roles: {
@@ -1188,8 +1238,492 @@ function initViewSwitcher() {
 }
 
 /* ============================================================
-   SERVICES
+   SERVICES — Wide Horizontal Split Cards + Isometric 3D Graphics
    ============================================================ */
+const SERVICE_ILLUSTRATIONS = {
+  "web-app": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-wa-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+        <linearGradient id="ill-wa-royal" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-royal)"/><stop offset="100%" stop-color="var(--ill-gold)"/></linearGradient>
+      </defs>
+      <ellipse cx="184" cy="202" rx="134" ry="18" fill="var(--ill-shadow)"/>
+      <polygon points="184,126 308,164 184,202 60,164" fill="var(--ill-base)" stroke="var(--ill-border)" stroke-width="1.2"/>
+      <!-- Isometric Browser Dashboard -->
+      <g transform="translate(52,32)">
+        <rect x="0" y="0" width="210" height="134" rx="14" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.5"/>
+        <path d="M0 14C0 6.27 6.27 0 14 0H196C203.73 0 210 6.27 210 14V26H0V14Z" fill="var(--ill-surface-2)"/>
+        <circle cx="16" cy="13" r="3.5" fill="var(--ill-gold)"/>
+        <circle cx="28" cy="13" r="3.5" fill="var(--ill-royal)" opacity="0.8"/>
+        <circle cx="40" cy="13" r="3.5" fill="var(--ill-muted)" opacity="0.5"/>
+        <rect x="58" y="9" width="96" height="8" rx="4" fill="var(--ill-line)"/>
+        <!-- Sidebar + Main Dashboard -->
+        <rect x="14" y="38" width="44" height="82" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="21" y="48" width="30" height="6" rx="3" fill="url(#ill-wa-gold)"/>
+        <rect x="21" y="61" width="24" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <rect x="21" y="73" width="28" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <rect x="21" y="85" width="20" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <!-- Main Charts -->
+        <rect x="68" y="38" width="128" height="44" rx="8" fill="var(--ill-surface-2)"/>
+        <path d="M78 72 L98 62 L118 66 L142 49 L164 55 L186 44" stroke="url(#ill-wa-gold)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="142" cy="49" r="3.5" fill="var(--ill-gold)"/>
+        <circle cx="186" cy="44" r="3.5" fill="var(--ill-royal)"/>
+        <rect x="68" y="90" width="60" height="30" rx="7" fill="var(--ill-surface-2)"/>
+        <rect x="78" y="99" width="24" height="5" rx="2.5" fill="var(--ill-gold)"/>
+        <rect x="78" y="109" width="40" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="136" y="90" width="60" height="30" rx="7" fill="var(--ill-surface-2)"/>
+        <rect x="146" y="106" width="7" height="9" rx="2" fill="var(--ill-line)"/>
+        <rect x="157" y="101" width="7" height="14" rx="2" fill="var(--ill-royal)" opacity="0.8"/>
+        <rect x="168" y="96" width="7" height="19" rx="2" fill="url(#ill-wa-gold)"/>
+        <rect x="179" y="103" width="7" height="12" rx="2" fill="var(--ill-gold)" opacity="0.6"/>
+      </g>
+      <!-- Floating Mobile Phone -->
+      <g transform="translate(232,68) rotate(5)">
+        <rect x="0" y="0" width="68" height="114" rx="14" fill="var(--ill-card)" stroke="url(#ill-wa-gold)" stroke-width="2"/>
+        <rect x="22" y="6" width="24" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="9" y="18" width="50" height="30" rx="7" fill="url(#ill-wa-royal)" opacity="0.9"/>
+        <rect x="16" y="28" width="26" height="4" rx="2" fill="#FFFFFF" opacity="0.9"/>
+        <rect x="16" y="36" width="18" height="3" rx="1.5" fill="#FFFFFF" opacity="0.6"/>
+        <rect x="9" y="55" width="50" height="18" rx="5" fill="var(--ill-surface-2)"/>
+        <rect x="15" y="62" width="28" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="9" y="79" width="50" height="18" rx="5" fill="var(--ill-surface-2)"/>
+        <rect x="15" y="86" width="22" height="4" rx="2" fill="var(--ill-gold)"/>
+      </g>
+      <!-- Floating Cloud API Chip -->
+      <g transform="translate(22,124)">
+        <rect x="0" y="0" width="64" height="34" rx="10" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.3"/>
+        <path d="M18 22H31C33.5 22 35.5 20.1 35.5 17.8C35.5 15.7 33.9 13.9 31.8 13.6C31 10.6 28.2 8.5 25 8.5C21.1 8.5 18 11.4 17.8 15.1C15.6 15.4 14 17.2 14 19.3C14 20.9 15.7 22 18 22Z" fill="url(#ill-wa-gold)" transform="translate(7,2) scale(0.85)"/>
+      </g>
+      <!-- Code Bracket Badge -->
+      <g transform="translate(242,22)">
+        <rect x="0" y="0" width="58" height="32" rx="10" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.3"/>
+        <path d="M21 11L15 16L21 21M37 11L43 16L37 21M31 9L27 23" stroke="var(--ill-gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>`,
+
+  "ai-video": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-av-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+        <radialGradient id="ill-av-orb" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="var(--ill-gold)" stop-opacity="0.75"/><stop offset="60%" stop-color="var(--ill-royal)" stop-opacity="0.28"/><stop offset="100%" stop-color="var(--ill-royal)" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="180" cy="202" rx="128" ry="17" fill="var(--ill-shadow)"/>
+      <circle cx="180" cy="110" r="88" fill="url(#ill-av-orb)"/>
+      <!-- Angled Film Strip Background -->
+      <g transform="translate(36,112) rotate(-14)">
+        <rect x="0" y="0" width="124" height="46" rx="8" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.2"/>
+        <rect x="10" y="8" width="28" height="30" rx="4" fill="var(--ill-surface-2)"/>
+        <rect x="46" y="8" width="28" height="30" rx="4" fill="var(--ill-royal)" opacity="0.35"/>
+        <rect x="82" y="8" width="28" height="30" rx="4" fill="url(#ill-av-gold)" opacity="0.45"/>
+      </g>
+      <!-- Center Cinema Frame -->
+      <g transform="translate(88,44)">
+        <rect x="0" y="0" width="184" height="122" rx="16" fill="var(--ill-card)" stroke="url(#ill-av-gold)" stroke-width="2"/>
+        <rect x="12" y="12" width="160" height="82" rx="10" fill="var(--ill-surface-2)"/>
+        <!-- Abstract Mountain + Sun Cinema Scene -->
+        <circle cx="128" cy="36" r="14" fill="url(#ill-av-gold)" opacity="0.85"/>
+        <path d="M12 86 L58 46 L96 74 L126 52 L172 86 Z" fill="var(--ill-royal)" opacity="0.38"/>
+        <path d="M12 94 L72 58 L120 94 Z" fill="url(#ill-av-gold)" opacity="0.3"/>
+        <!-- Play Orb -->
+        <circle cx="92" cy="53" r="21" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.8"/>
+        <polygon points="87,43 103,53 87,63" fill="url(#ill-av-gold)"/>
+        <!-- Progress Bar -->
+        <rect x="14" y="104" width="156" height="6" rx="3" fill="var(--ill-line)"/>
+        <rect x="14" y="104" width="98" height="6" rx="3" fill="url(#ill-av-gold)"/>
+        <circle cx="112" cy="107" r="5" fill="var(--ill-gold)"/>
+      </g>
+      <!-- AI Sparkle Core Badge -->
+      <g transform="translate(248,26)">
+        <rect x="0" y="0" width="66" height="66" rx="18" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <path d="M33 13L37.5 27.5L52 32L37.5 36.5L33 51L28.5 36.5L14 32L28.5 27.5L33 13Z" fill="url(#ill-av-gold)"/>
+        <circle cx="49" cy="17" r="3" fill="var(--ill-royal)"/>
+      </g>
+      <!-- Floating AI Avatar Chip -->
+      <g transform="translate(226,144)">
+        <rect x="0" y="0" width="96" height="36" rx="12" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.3"/>
+        <circle cx="20" cy="18" r="10" fill="var(--ill-royal)" opacity="0.32" stroke="var(--ill-gold)" stroke-width="1.2"/>
+        <circle cx="20" cy="15.5" r="3.2" fill="var(--ill-gold)"/>
+        <path d="M13.5 24C14.8 21.2 17.2 20 20 20C22.8 20 25.2 21.2 26.5 24" stroke="var(--ill-gold)" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="38" y="12" width="44" height="5" rx="2.5" fill="var(--ill-gold)"/>
+        <rect x="38" y="21" width="30" height="4" rx="2" fill="var(--ill-line)"/>
+      </g>
+      <!-- 4K AI Badge -->
+      <g transform="translate(46,42)">
+        <rect x="0" y="0" width="52" height="28" rx="9" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.3"/>
+        <text x="26" y="18" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="var(--ill-gold)">AI 4K</text>
+      </g>
+    </svg>`,
+
+  "video-editing": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-ve-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="134" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Main Editor Deck -->
+      <g transform="translate(46,32)">
+        <rect x="0" y="0" width="268" height="160" rx="16" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.5"/>
+        <!-- Preview Window -->
+        <rect x="14" y="14" width="166" height="72" rx="10" fill="var(--ill-surface-2)" stroke="var(--ill-line)" stroke-width="1"/>
+        <circle cx="97" cy="50" r="18" fill="var(--ill-card)" stroke="url(#ill-ve-gold)" stroke-width="1.8"/>
+        <polygon points="92,41 107,50 92,59" fill="url(#ill-ve-gold)"/>
+        <!-- Side Color Scopes -->
+        <rect x="192" y="14" width="62" height="72" rx="10" fill="var(--ill-surface-2)"/>
+        <circle cx="223" cy="40" r="16" stroke="url(#ill-ve-gold)" stroke-width="4" stroke-dasharray="28 14"/>
+        <circle cx="223" cy="40" r="16" stroke="var(--ill-royal)" stroke-width="4" stroke-dasharray="18 32" stroke-dashoffset="-32"/>
+        <rect x="204" y="66" width="38" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="204" y="74" width="26" height="4" rx="2" fill="var(--ill-gold)"/>
+        <!-- Multi-track NLE Timeline -->
+        <rect x="14" y="96" width="240" height="50" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="22" y="103" width="64" height="10" rx="3" fill="url(#ill-ve-gold)" opacity="0.9"/>
+        <rect x="92" y="103" width="84" height="10" rx="3" fill="var(--ill-royal)" opacity="0.72"/>
+        <rect x="182" y="103" width="62" height="10" rx="3" fill="var(--ill-gold)" opacity="0.58"/>
+        <rect x="34" y="118" width="96" height="9" rx="3" fill="var(--ill-royal)" opacity="0.46"/>
+        <rect x="136" y="118" width="108" height="9" rx="3" fill="url(#ill-ve-gold)" opacity="0.75"/>
+        <!-- Audio Waveform -->
+        <g stroke="var(--ill-gold)" stroke-width="2" stroke-linecap="round" opacity="0.85">
+          <line x1="26" y1="134" x2="26" y2="140"/><line x1="34" y1="132" x2="34" y2="142"/>
+          <line x1="42" y1="135" x2="42" y2="139"/><line x1="50" y1="131" x2="50" y2="142"/>
+          <line x1="58" y1="133" x2="58" y2="141"/><line x1="66" y1="134" x2="66" y2="140"/>
+          <line x1="74" y1="131" x2="74" y2="142"/><line x1="82" y1="133" x2="82" y2="140"/>
+          <line x1="120" y1="133" x2="120" y2="141"/><line x1="128" y1="131" x2="128" y2="142"/>
+          <line x1="136" y1="134" x2="136" y2="140"/><line x1="144" y1="131" x2="144" y2="142"/>
+          <line x1="152" y1="132" x2="152" y2="141"/><line x1="160" y1="135" x2="160" y2="139"/>
+          <line x1="186" y1="132" x2="186" y2="142"/><line x1="194" y1="134" x2="194" y2="140"/>
+          <line x1="202" y1="131" x2="202" y2="142"/><line x1="210" y1="133" x2="210" y2="140"/>
+          <line x1="218" y1="135" x2="218" y2="139"/><line x1="226" y1="132" x2="226" y2="142"/>
+        </g>
+        <!-- Playhead Line -->
+        <line x1="112" y1="92" x2="112" y2="148" stroke="var(--ill-gold)" stroke-width="2"/>
+        <polygon points="107,90 117,90 112,97" fill="var(--ill-gold)"/>
+      </g>
+      <!-- Floating Clapperboard Badge -->
+      <g transform="translate(22,18) rotate(-8)">
+        <rect x="0" y="0" width="56" height="44" rx="10" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.5"/>
+        <rect x="0" y="0" width="56" height="14" rx="6" fill="url(#ill-ve-gold)"/>
+        <line x1="14" y1="0" x2="8" y2="14" stroke="var(--ill-card)" stroke-width="3"/>
+        <line x1="30" y1="0" x2="24" y2="14" stroke="var(--ill-card)" stroke-width="3"/>
+        <line x1="46" y1="0" x2="40" y2="14" stroke="var(--ill-card)" stroke-width="3"/>
+        <rect x="10" y="24" width="36" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="10" y="32" width="22" height="4" rx="2" fill="var(--ill-gold)"/>
+      </g>
+      <!-- Reels Ratio Pill -->
+      <g transform="translate(274,14)">
+        <rect x="0" y="0" width="60" height="30" rx="9" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.3"/>
+        <text x="30" y="19" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="var(--ill-gold)">9:16 • 60</text>
+      </g>
+    </svg>`,
+
+  "photo-editing": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-pe-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="126" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Back Layer Plate -->
+      <g transform="translate(56,28) rotate(-6)">
+        <rect x="0" y="0" width="150" height="154" rx="16" fill="var(--ill-surface-2)" stroke="var(--ill-border)" stroke-width="1.2"/>
+      </g>
+      <!-- Main Studio Photo Frame -->
+      <g transform="translate(76,34)">
+        <rect x="0" y="0" width="164" height="152" rx="16" fill="var(--ill-card)" stroke="url(#ill-pe-gold)" stroke-width="2"/>
+        <rect x="12" y="12" width="140" height="104" rx="10" fill="var(--ill-surface-2)"/>
+        <!-- Portrait Silhouette Composition -->
+        <circle cx="82" cy="50" r="21" fill="url(#ill-pe-gold)" opacity="0.28"/>
+        <circle cx="82" cy="48" r="14" fill="var(--ill-gold)" opacity="0.82"/>
+        <path d="M44 108C50 82 65 72 82 72C99 72 114 82 120 108Z" fill="var(--ill-royal)" opacity="0.48"/>
+        <!-- Before/After Split Line -->
+        <line x1="82" y1="12" x2="82" y2="116" stroke="var(--ill-gold)" stroke-width="1.8" stroke-dasharray="4 3"/>
+        <circle cx="82" cy="64" r="9" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <path d="M79 64H85M82 61V67" stroke="var(--ill-gold)" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Bottom Caption Bars -->
+        <rect x="14" y="126" width="84" height="6" rx="3" fill="var(--ill-gold)"/>
+        <rect x="14" y="137" width="54" height="4" rx="2" fill="var(--ill-line)"/>
+        <circle cx="142" cy="133" r="8" fill="var(--ill-royal)" opacity="0.4"/>
+      </g>
+      <!-- Floating Tone Curve & Sliders Panel -->
+      <g transform="translate(216,54)">
+        <rect x="0" y="0" width="108" height="118" rx="14" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.4"/>
+        <rect x="12" y="12" width="84" height="46" rx="8" fill="var(--ill-surface-2)"/>
+        <path d="M16 54 C38 50 56 26 92 18" stroke="url(#ill-pe-gold)" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="48" cy="38" r="3.5" fill="var(--ill-gold)"/>
+        <circle cx="76" cy="24" r="3.5" fill="var(--ill-royal)"/>
+        <!-- Sliders -->
+        <rect x="12" y="70" width="84" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="12" y="70" width="56" height="4" rx="2" fill="url(#ill-pe-gold)"/>
+        <circle cx="68" cy="72" r="4.5" fill="var(--ill-gold)"/>
+        <rect x="12" y="86" width="84" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="12" y="86" width="40" height="4" rx="2" fill="var(--ill-royal)"/>
+        <circle cx="52" cy="88" r="4.5" fill="var(--ill-royal)"/>
+        <rect x="12" y="102" width="84" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="12" y="102" width="70" height="4" rx="2" fill="var(--ill-gold)"/>
+        <circle cx="82" cy="104" r="4.5" fill="var(--ill-gold)"/>
+      </g>
+      <!-- Aperture Emblem -->
+      <g transform="translate(26,118)">
+        <circle cx="28" cy="28" r="26" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.5"/>
+        <circle cx="28" cy="28" r="14" stroke="url(#ill-pe-gold)" stroke-width="1.8"/>
+        <line x1="28" y1="14" x2="38" y2="28" stroke="var(--ill-royal)" stroke-width="1.5"/>
+        <line x1="40" y1="35" x2="22" y2="35" stroke="var(--ill-gold)" stroke-width="1.5"/>
+        <line x1="16" y1="21" x2="28" y2="14" stroke="var(--ill-gold)" stroke-width="1.5"/>
+      </g>
+    </svg>`,
+
+  "thumbnail-design": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-td-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="130" ry="15" fill="var(--ill-shadow)"/>
+      <!-- Variant B Shadow Card -->
+      <g transform="translate(76,30) rotate(5)">
+        <rect x="0" y="0" width="218" height="126" rx="16" fill="var(--ill-surface-2)" stroke="var(--ill-border)" stroke-width="1.3"/>
+      </g>
+      <!-- Variant A Main Thumbnail Card -->
+      <g transform="translate(50,48) rotate(-3)">
+        <rect x="0" y="0" width="228" height="132" rx="16" fill="var(--ill-card)" stroke="url(#ill-td-gold)" stroke-width="2.2"/>
+        <rect x="12" y="12" width="204" height="108" rx="10" fill="var(--ill-surface-2)"/>
+        <!-- Dramatic Diagonal Glow -->
+        <polygon points="12,120 124,12 216,12 104,120" fill="var(--ill-royal)" opacity="0.22"/>
+        <!-- Bold Typography Bars -->
+        <rect x="26" y="34" width="108" height="16" rx="5" fill="url(#ill-td-gold)"/>
+        <rect x="26" y="58" width="84" height="12" rx="4" fill="var(--ill-ink)" opacity="0.88"/>
+        <rect x="26" y="78" width="60" height="8" rx="4" fill="var(--ill-royal)" opacity="0.78"/>
+        <!-- Play Focal Subject -->
+        <circle cx="170" cy="66" r="28" fill="var(--ill-card)" stroke="url(#ill-td-gold)" stroke-width="2"/>
+        <polygon points="163,54 184,66 163,78" fill="url(#ill-td-gold)"/>
+      </g>
+      <!-- High CTR Pill -->
+      <g transform="translate(226,20)">
+        <rect x="0" y="0" width="102" height="36" rx="12" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.5"/>
+        <path d="M16 24L24 16L30 20L40 10" stroke="url(#ill-td-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="70" y="22" text-anchor="middle" font-family="Sora, sans-serif" font-size="11.5" font-weight="700" fill="var(--ill-gold)">+CTR</text>
+      </g>
+      <!-- A/B Variant Tag -->
+      <g transform="translate(26,154)">
+        <rect x="0" y="0" width="76" height="32" rx="10" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.4"/>
+        <text x="38" y="20" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="var(--ill-ink)">A / B TEST</text>
+      </g>
+    </svg>`,
+
+  "landing-pages": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-lp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="205" rx="130" ry="15" fill="var(--ill-shadow)"/>
+      <!-- Main Sales Page Frame -->
+      <g transform="translate(64,22)">
+        <rect x="0" y="0" width="212" height="174" rx="16" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.6"/>
+        <path d="M0 16C0 7.16 7.16 0 16 0H196C204.84 0 212 7.16 212 16V26H0V16Z" fill="var(--ill-surface-2)"/>
+        <circle cx="16" cy="13" r="3.2" fill="var(--ill-gold)"/>
+        <circle cx="28" cy="13" r="3.2" fill="var(--ill-royal)"/>
+        <rect x="52" y="9" width="108" height="8" rx="4" fill="var(--ill-line)"/>
+        <!-- Hero Block -->
+        <rect x="16" y="38" width="180" height="62" rx="10" fill="var(--ill-surface-2)"/>
+        <rect x="28" y="50" width="96" height="9" rx="4.5" fill="var(--ill-ink)" opacity="0.9"/>
+        <rect x="28" y="65" width="76" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <rect x="28" y="77" width="66" height="16" rx="8" fill="url(#ill-lp-gold)"/>
+        <rect x="136" y="48" width="48" height="42" rx="8" fill="var(--ill-royal)" opacity="0.32" stroke="var(--ill-gold)" stroke-width="1"/>
+        <!-- 3 Feature Cards -->
+        <rect x="16" y="110" width="54" height="50" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="24" y="120" width="18" height="18" rx="5" fill="url(#ill-lp-gold)" opacity="0.8"/>
+        <rect x="24" y="144" width="38" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="79" y="110" width="54" height="50" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="87" y="120" width="18" height="18" rx="5" fill="var(--ill-royal)" opacity="0.72"/>
+        <rect x="87" y="144" width="38" height="4" rx="2" fill="var(--ill-line)"/>
+        <rect x="142" y="110" width="54" height="50" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="150" y="120" width="18" height="18" rx="5" fill="var(--ill-gold)" opacity="0.65"/>
+        <rect x="150" y="144" width="38" height="4" rx="2" fill="var(--ill-line)"/>
+      </g>
+      <!-- Floating Speed Gauge -->
+      <g transform="translate(242,46)">
+        <rect x="0" y="0" width="90" height="72" rx="14" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <path d="M18 52 A27 27 0 0 1 72 52" stroke="var(--ill-line)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M18 52 A27 27 0 0 1 68 35" stroke="url(#ill-lp-gold)" stroke-width="7" stroke-linecap="round"/>
+        <text x="45" y="53" text-anchor="middle" font-family="Sora, sans-serif" font-size="12" font-weight="700" fill="var(--ill-ink)">99</text>
+        <text x="45" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" fill="var(--ill-gold)">SPEED</text>
+      </g>
+      <!-- Lead Captured Badge -->
+      <g transform="translate(24,116)">
+        <rect x="0" y="0" width="84" height="36" rx="11" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.4"/>
+        <circle cx="18" cy="18" r="8" fill="url(#ill-lp-gold)"/>
+        <path d="M14.5 18L17 20.5L21.5 15.5" stroke="#0B0A08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="32" y="13" width="40" height="4.5" rx="2.2" fill="var(--ill-ink)" opacity="0.85"/>
+        <rect x="32" y="21" width="26" height="3.5" rx="1.7" fill="var(--ill-line)"/>
+      </g>
+    </svg>`,
+
+  "website-redesign": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-wr-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="134" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Old Wireframe Window (Left Back) -->
+      <g transform="translate(30,52) rotate(-5)">
+        <rect x="0" y="0" width="144" height="114" rx="12" fill="var(--ill-surface-2)" stroke="var(--ill-line)" stroke-width="1.4" stroke-dasharray="5 3"/>
+        <rect x="12" y="14" width="120" height="10" rx="4" fill="var(--ill-line)"/>
+        <rect x="12" y="34" width="54" height="66" rx="6" fill="var(--ill-line)" opacity="0.65"/>
+        <rect x="76" y="34" width="56" height="18" rx="4" fill="var(--ill-line)" opacity="0.65"/>
+        <rect x="76" y="60" width="56" height="18" rx="4" fill="var(--ill-line)" opacity="0.5"/>
+        <rect x="76" y="86" width="38" height="14" rx="4" fill="var(--ill-line)" opacity="0.5"/>
+      </g>
+      <!-- Modern Redesigned Window (Right Front) -->
+      <g transform="translate(152,32)">
+        <rect x="0" y="0" width="174" height="142" rx="16" fill="var(--ill-card)" stroke="url(#ill-wr-gold)" stroke-width="2"/>
+        <path d="M0 16C0 7.16 7.16 0 16 0H158C166.84 0 174 7.16 174 16V26H0V16Z" fill="var(--ill-surface-2)"/>
+        <circle cx="16" cy="13" r="3" fill="var(--ill-gold)"/>
+        <circle cx="27" cy="13" r="3" fill="var(--ill-royal)"/>
+        <!-- Dark/Light Theme Pill -->
+        <rect x="122" y="6" width="38" height="14" rx="7" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1"/>
+        <circle cx="151" cy="13" r="4.5" fill="url(#ill-wr-gold)"/>
+        <!-- Upgraded Content -->
+        <rect x="14" y="38" width="146" height="50" rx="10" fill="var(--ill-royal)" opacity="0.22" stroke="var(--ill-border)" stroke-width="1"/>
+        <rect x="24" y="50" width="76" height="8" rx="4" fill="var(--ill-ink)"/>
+        <rect x="24" y="64" width="54" height="13" rx="6.5" fill="url(#ill-wr-gold)"/>
+        <rect x="14" y="98" width="68" height="30" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="24" y="109" width="44" height="6" rx="3" fill="var(--ill-gold)"/>
+        <rect x="92" y="98" width="68" height="30" rx="8" fill="var(--ill-surface-2)"/>
+        <rect x="102" y="109" width="44" height="6" rx="3" fill="var(--ill-royal)"/>
+      </g>
+      <!-- Refresh / Upgrade Arrow Badge -->
+      <g transform="translate(116,138)">
+        <circle cx="24" cy="24" r="24" fill="var(--ill-card)" stroke="url(#ill-wr-gold)" stroke-width="2"/>
+        <path d="M16 24A8 8 0 1 1 24 32" stroke="var(--ill-gold)" stroke-width="2.2" stroke-linecap="round"/>
+        <polyline points="12,24 16,28 20,24" stroke="var(--ill-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>`,
+
+  "pitch-decks": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-pd-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="134" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Back Deck Slide -->
+      <g transform="translate(76,22) rotate(7)">
+        <rect x="0" y="0" width="212" height="128" rx="14" fill="var(--ill-surface-2)" stroke="var(--ill-border)" stroke-width="1.2"/>
+      </g>
+      <!-- Middle Deck Slide -->
+      <g transform="translate(52,38) rotate(-5)">
+        <rect x="0" y="0" width="212" height="128" rx="14" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.3"/>
+      </g>
+      <!-- Front Investor Slide -->
+      <g transform="translate(62,48)">
+        <rect x="0" y="0" width="236" height="140" rx="16" fill="var(--ill-card)" stroke="url(#ill-pd-gold)" stroke-width="2"/>
+        <rect x="18" y="18" width="90" height="8" rx="4" fill="var(--ill-gold)"/>
+        <rect x="18" y="32" width="128" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <!-- Rising Bar Chart -->
+        <rect x="18" y="54" width="118" height="68" rx="10" fill="var(--ill-surface-2)"/>
+        <rect x="30" y="96" width="16" height="18" rx="4" fill="var(--ill-line)"/>
+        <rect x="54" y="84" width="16" height="30" rx="4" fill="var(--ill-royal)" opacity="0.76"/>
+        <rect x="78" y="72" width="16" height="42" rx="4" fill="var(--ill-gold)" opacity="0.72"/>
+        <rect x="102" y="60" width="16" height="54" rx="4" fill="url(#ill-pd-gold)"/>
+        <!-- Donut Chart -->
+        <rect x="148" y="54" width="70" height="68" rx="10" fill="var(--ill-surface-2)"/>
+        <circle cx="183" cy="88" r="21" stroke="var(--ill-line)" stroke-width="8"/>
+        <circle cx="183" cy="88" r="21" stroke="url(#ill-pd-gold)" stroke-width="8" stroke-dasharray="76 60" stroke-linecap="round"/>
+        <circle cx="183" cy="88" r="21" stroke="var(--ill-royal)" stroke-width="8" stroke-dasharray="32 104" stroke-dashoffset="-80" stroke-linecap="round"/>
+      </g>
+      <!-- Deck Arrow Growth Pill -->
+      <g transform="translate(248,16)">
+        <rect x="0" y="0" width="84" height="32" rx="10" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.4"/>
+        <text x="42" y="20" text-anchor="middle" font-family="Sora, sans-serif" font-size="11" font-weight="700" fill="var(--ill-gold)">+240% ROI</text>
+      </g>
+    </svg>`,
+
+  "hackathon-projects": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-hp-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="134" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Connected Node Lines -->
+      <g stroke="var(--ill-gold)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.72">
+        <line x1="78" y1="62" x2="132" y2="86"/>
+        <line x1="286" y1="58" x2="228" y2="86"/>
+        <line x1="274" y1="158" x2="228" y2="142"/>
+      </g>
+      <!-- Laptop Base & Screen -->
+      <g transform="translate(76,46)">
+        <rect x="18" y="0" width="172" height="114" rx="14" fill="var(--ill-card)" stroke="url(#ill-hp-gold)" stroke-width="2"/>
+        <rect x="30" y="12" width="148" height="86" rx="8" fill="var(--ill-surface-2)"/>
+        <!-- Code Syntax Lines -->
+        <rect x="42" y="24" width="46" height="5" rx="2.5" fill="var(--ill-gold)"/>
+        <rect x="94" y="24" width="38" height="5" rx="2.5" fill="var(--ill-royal)"/>
+        <rect x="52" y="38" width="84" height="5" rx="2.5" fill="var(--ill-ink)" opacity="0.78"/>
+        <rect x="52" y="52" width="64" height="5" rx="2.5" fill="var(--ill-gold)" opacity="0.78"/>
+        <rect x="52" y="66" width="96" height="5" rx="2.5" fill="var(--ill-line)"/>
+        <rect x="42" y="80" width="42" height="5" rx="2.5" fill="var(--ill-royal)"/>
+        <!-- Laptop Deck -->
+        <path d="M0 120H208L194 134H14L0 120Z" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.4"/>
+      </g>
+      <!-- Trophy Badge -->
+      <g transform="translate(28,36)">
+        <rect x="0" y="0" width="56" height="56" rx="16" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <path d="M20 18H36V25C36 29.4 32.4 33 28 33C23.6 33 20 29.4 20 25V18Z" stroke="url(#ill-hp-gold)" stroke-width="2"/>
+        <path d="M20 20H16C16 24 18 26 20 26M36 20H40C40 24 38 26 36 26" stroke="var(--ill-gold)" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="28" y1="33" x2="28" y2="39" stroke="var(--ill-gold)" stroke-width="2"/>
+        <line x1="21" y1="39" x2="35" y2="39" stroke="var(--ill-gold)" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <!-- AI Node Hexagon -->
+      <g transform="translate(274,30)">
+        <polygon points="28,0 54,15 54,45 28,60 2,45 2,15" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.6"/>
+        <text x="28" y="34" text-anchor="middle" font-family="Sora, sans-serif" font-size="12" font-weight="700" fill="var(--ill-gold)">AI</text>
+      </g>
+      <!-- Live Deploy Pill -->
+      <g transform="translate(242,146)">
+        <rect x="0" y="0" width="90" height="34" rx="11" fill="var(--ill-card)" stroke="var(--ill-gold)" stroke-width="1.4"/>
+        <circle cx="17" cy="17" r="5" fill="#22C55E"/>
+        <text x="54" y="21" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="var(--ill-ink)">LIVE MVP</text>
+      </g>
+    </svg>`,
+
+  "logo-design": `
+    <svg class="svc-iso-svg" viewBox="0 0 360 230" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="ill-ld-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="var(--ill-gold)"/><stop offset="100%" stop-color="var(--ill-gold-deep)"/></linearGradient>
+      </defs>
+      <ellipse cx="180" cy="204" rx="128" ry="16" fill="var(--ill-shadow)"/>
+      <!-- Drafting Canvas -->
+      <g transform="translate(64,26)">
+        <rect x="0" y="0" width="232" height="162" rx="18" fill="var(--ill-card)" stroke="var(--ill-border)" stroke-width="1.5"/>
+        <!-- Subtle Construction Grid -->
+        <g stroke="var(--ill-line)" stroke-width="1" opacity="0.55">
+          <line x1="116" y1="14" x2="116" y2="148"/>
+          <line x1="20" y1="81" x2="212" y2="81"/>
+          <circle cx="116" cy="81" r="56" stroke-dasharray="4 4"/>
+          <circle cx="116" cy="81" r="34"/>
+        </g>
+        <!-- Luxury Geometric Brand Mark -->
+        <polygon points="116,32 158,81 116,130 74,81" fill="none" stroke="url(#ill-ld-gold)" stroke-width="3.2"/>
+        <path d="M116 48L138 106H124L116 82L108 106H94L116 48Z" fill="url(#ill-ld-gold)"/>
+        <!-- Bezier Control Handles -->
+        <line x1="60" y1="32" x2="172" y2="32" stroke="var(--ill-royal)" stroke-width="1.4"/>
+        <circle cx="60" cy="32" r="4.5" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.8"/>
+        <circle cx="172" cy="32" r="4.5" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.8"/>
+        <rect x="111.5" y="27.5" width="9" height="9" rx="2" fill="var(--ill-gold)"/>
+      </g>
+      <!-- Dark & Light Logo Variant Swatches -->
+      <g transform="translate(22,126)">
+        <rect x="0" y="0" width="54" height="54" rx="14" fill="#0B0A08" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <polygon points="27,12 40,27 27,42 14,27" stroke="#F4D47C" stroke-width="2" fill="none"/>
+        <circle cx="27" cy="27" r="4" fill="#F4D47C"/>
+      </g>
+      <g transform="translate(284,48)">
+        <rect x="0" y="0" width="54" height="54" rx="14" fill="#FFFFFF" stroke="var(--ill-gold)" stroke-width="1.6"/>
+        <polygon points="27,12 40,27 27,42 14,27" stroke="#B68618" stroke-width="2" fill="none"/>
+        <circle cx="27" cy="27" r="4" fill="#B68618"/>
+      </g>
+      <!-- SVG / PNG Kit Pill -->
+      <g transform="translate(262,158)">
+        <rect x="0" y="0" width="76" height="30" rx="10" fill="var(--ill-card)" stroke="var(--ill-royal)" stroke-width="1.3"/>
+        <text x="38" y="19" text-anchor="middle" font-family="Sora, sans-serif" font-size="10.5" font-weight="700" fill="var(--ill-gold)">SVG • PNG</text>
+      </g>
+    </svg>`
+};
+
 function renderServices() {
   const grid = document.getElementById("servicesGrid");
   if (!grid) return;
@@ -1199,26 +1733,42 @@ function renderServices() {
     const title = loc ? loc.title : service.title;
     const desc = loc ? loc.desc : service.description;
     const highlights = loc ? loc.highlights : service.highlights;
+    const illustration = SERVICE_ILLUSTRATIONS[service.id] || "";
     return `
-    <article class="service-card" style="--d: ${60 + idx * 90}ms">
-      <div class="service-icon" aria-hidden="true">${ICONS[service.icon] || ICONS.sparkles}</div>
-      <h3 class="service-title">${title}</h3>
-      <p class="service-desc">${desc}</p>
-      <ul class="service-list">
-        ${highlights.map((item) => `<li>${item}</li>`).join("")}
-      </ul>
-      <button type="button" class="service-link" data-filter-jump="${service.category}">
-        <span>${t("exploreCategory")}</span>
-        ${ICONS["arrow-right"]}
-      </button>
+    <article class="service-card" style="--d: ${50 + idx * 55}ms">
+      <div class="service-content">
+        <div class="service-head-row">
+          <div class="service-icon" aria-hidden="true">${ICONS[service.icon] || ICONS.sparkles}</div>
+          <h3 class="service-title">${title}</h3>
+        </div>
+        <p class="service-desc">${desc}</p>
+        <ul class="service-list">
+          ${highlights.map((item) => `<li>${item}</li>`).join("")}
+        </ul>
+        <div class="service-actions">
+          <button type="button" class="service-link ripple-btn" data-service-select="${service.title}">
+            <span>${t("exploreCategory")}</span>
+            ${ICONS["arrow-right"]}
+          </button>
+        </div>
+      </div>
+      <div class="service-visual" aria-hidden="true">
+        ${illustration}
+      </div>
     </article>`;
   }).join("");
 
-  grid.querySelectorAll("[data-filter-jump]").forEach((btn) => {
+  bindClickRipples(grid);
+
+  grid.querySelectorAll("[data-service-select]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const cat = btn.getAttribute("data-filter-jump");
-      if (cat) setActiveCategory(cat);
-      switchView("portfolio");
+      const svcTitle = btn.getAttribute("data-service-select");
+      switchView("contact");
+      const select = document.getElementById("serviceSelect");
+      if (select && svcTitle) {
+        select.value = svcTitle;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      }
     });
   });
 }

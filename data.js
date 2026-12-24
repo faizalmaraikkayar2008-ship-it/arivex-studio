@@ -30,8 +30,13 @@ const SERVICES = [
     title: "Web & App Development",
     category: "Websites & Apps",
     description:
-      "Bespoke websites, dashboards, and iOS/Android apps built for speed, clarity, and lasting performance.",
-    highlights: ["Responsive Websites", "Mobile Apps", "Custom Dashboards"],
+      "Bespoke websites, dashboards, and mobile apps engineered for speed, clarity, and lasting performance.",
+    highlights: [
+      "Custom Web Applications",
+      "Mobile App iOS & Android",
+      "UI/UX Design",
+      "API & Cloud Setup"
+    ],
     icon: "code"
   },
   {
@@ -39,26 +44,41 @@ const SERVICES = [
     title: "AI Video Generation",
     category: "AI Videos",
     description:
-      "Cinematic commercial films and product reveals directed end-to-end with Google Flow.",
-    highlights: ["Google Flow Cinema", "Product Reveals", "Brand Teasers"],
+      "Cinematic AI-directed ad films and visual storytelling crafted to captivate audiences across every screen.",
+    highlights: [
+      "AI Ad Videos",
+      "Cinematic AI Storytelling",
+      "Custom AI Avatars",
+      "Brand Promo Visuals"
+    ],
     icon: "sparkles"
   },
   {
     id: "video-editing",
-    title: "Video Editing",
+    title: "Creative Video Editing",
     category: "Video Editing",
     description:
-      "Precision cutting, filmic color grading, sound design, and high-retention social edits.",
-    highlights: ["Color Grading", "Reels & Ads", "Sound Design"],
+      "High-retention cuts, dynamic motion graphics, and filmic color grading tailored for creators and brands.",
+    highlights: [
+      "Instagram Reels & Shorts",
+      "YouTube Long-Form",
+      "Motion Graphics & VFX",
+      "Color Grading & Sound"
+    ],
     icon: "film"
   },
   {
     id: "photo-editing",
-    title: "Photo Editing",
+    title: "Photo Editing & Retouching",
     category: "Photo Editing",
     description:
-      "Editorial retouching, luxury product compositing, and studio-grade color finishing.",
-    highlights: ["Portrait Retouching", "Product Compositing", "Tone Grading"],
+      "Studio-grade editorial retouching, product enhancement, and balanced color finishing for crisp visuals.",
+    highlights: [
+      "High-End Portrait Retouching",
+      "Product Photo Enhancement",
+      "Background & Object Removal",
+      "Color Correction"
+    ],
     icon: "aperture"
   },
   {
@@ -66,8 +86,13 @@ const SERVICES = [
     title: "Thumbnail Design",
     category: "Photo Editing",
     description:
-      "Scroll-stopping YouTube and social thumbnails crafted for maximum click-through rate and visual punch.",
-    highlights: ["YouTube Thumbnails", "A/B Concepts", "High-CTR Visuals"],
+      "Scroll-stopping YouTube and social thumbnails designed with bold typography and proven click appeal.",
+    highlights: [
+      "High-CTR YouTube Thumbnails",
+      "Custom Typography & Glow",
+      "Gaming & Tech Thumbnails",
+      "A/B Test Variants"
+    ],
     icon: "image"
   },
   {
@@ -75,8 +100,13 @@ const SERVICES = [
     title: "Landing Pages",
     category: "Websites & Apps",
     description:
-      "Sleek, fast-loading campaign and product pages engineered to convert visitors into paying clients.",
-    highlights: ["High-Converting Layouts", "Speed Optimized", "Lead Capture Flows"],
+      "Fast-loading campaign and sales pages engineered with clear hierarchy to turn visitors into leads.",
+    highlights: [
+      "High-Converting Sales Pages",
+      "Fast Responsive Layouts",
+      "Lead Capture Integration",
+      "SEO & Speed Optimized"
+    ],
     icon: "layout"
   },
   {
@@ -84,8 +114,13 @@ const SERVICES = [
     title: "Website Redesign",
     category: "Websites & Apps",
     description:
-      "Transforming outdated websites into modern, luxury, mobile-responsive digital experiences.",
-    highlights: ["UI/UX Modernization", "Mobile Upgrade", "Performance Boost"],
+      "Transforming dated websites into modern, mobile-responsive digital experiences built for today's buyers.",
+    highlights: [
+      "Modern UI/UX Overhaul",
+      "Mobile Responsiveness Fix",
+      "Dark/Light Theme Upgrade",
+      "Performance Boost"
+    ],
     icon: "refresh"
   },
   {
@@ -93,8 +128,13 @@ const SERVICES = [
     title: "PPT & Pitch Decks",
     category: "Websites & Apps",
     description:
-      "Investor-ready presentations and business decks with sharp storytelling, charts, and cohesive branding.",
-    highlights: ["Investor Pitch Decks", "Academic & Corporate PPT", "Custom Slide Systems"],
+      "Investor-ready startup decks and corporate presentations with sharp narrative structure and custom visuals.",
+    highlights: [
+      "Startup Investor Pitch Decks",
+      "Corporate Presentations",
+      "Custom Infographics & Charts",
+      "Clean Animated Slides"
+    ],
     icon: "presentation"
   },
   {
@@ -102,8 +142,13 @@ const SERVICES = [
     title: "Hackathon Projects",
     category: "Websites & Apps",
     description:
-      "Complete software and app prototypes built rapidly for hackathons, demos, and student showcases.",
-    highlights: ["Software & App Solutions", "Live Working Demos", "Demo Pitch Support"],
+      "Rapidly built full-stack prototypes and working app MVPs ready for live judging demos and showcases.",
+    highlights: [
+      "Full-Stack Software Prototypes",
+      "AI & Web App MVPs",
+      "Live Demo Deployment",
+      "Technical Documentation"
+    ],
     icon: "trophy"
   },
   {
@@ -111,8 +156,13 @@ const SERVICES = [
     title: "Logo Design",
     category: "Photo Editing",
     description:
-      "Memorable, scalable brand marks and visual identities designed to stand out across digital and print.",
-    highlights: ["Custom Brand Marks", "Dark & Light Variants", "Vector & PNG Files"],
+      "Memorable, scalable brand marks crafted with balanced geometry for both dark and light environments.",
+    highlights: [
+      "Luxury Brand Identity",
+      "Dark & Light Logo Variants",
+      "Vector & High-Res Files",
+      "Social Media Kit"
+    ],
     icon: "pen"
   }
 ];
