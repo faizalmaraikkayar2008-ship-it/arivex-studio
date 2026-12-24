@@ -51,17 +51,27 @@
         <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
       </a>
 
-      <!-- Desktop Inline Navigation Tabs -->
-      <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
-        <a href="#home" class="desktop-nav-link active" data-view-target="home" data-i18n="navHome">Home</a>
-        <a href="#services" class="desktop-nav-link" data-view-target="services" data-i18n="navServices">Services</a>
-        <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
-        <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
-        <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
-        <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
-          <span data-i18n="settingsTitle">Settings</span>
-        </a>
-      </nav>
+      <!-- Desktop Inline Navigation Tabs + Private Founder Return Pill -->
+      <div class="topbar-right">
+        <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
+          <a href="#home" class="desktop-nav-link active" data-view-target="home" data-i18n="navHome">Home</a>
+          <a href="#services" class="desktop-nav-link" data-view-target="services" data-i18n="navServices">Services</a>
+          <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
+          <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
+          <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
+          <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
+            <span data-i18n="settingsTitle">Settings</span>
+          </a>
+        </nav>
+
+        <a
+          href="./admin.html"
+          class="back-admin-pill ripple-btn"
+          id="backToAdminBtn"
+          hidden
+          aria-label="Back to Founder Admin Portal"
+        >&larr; Admin</a>
+      </div>
     </div>
   </header>
 

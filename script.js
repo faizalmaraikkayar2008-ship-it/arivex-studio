@@ -2311,11 +2311,24 @@ function initContactForm() {
   });
 }
 
+function initBackToAdminPill() {
+  const btn = document.getElementById("backToAdminBtn");
+  if (!btn) return;
+  const sync = () => {
+    let active = false;
+    try { active = sessionStorage.getItem("arivex_admin_active") === "true"; } catch { /* ignore */ }
+    btn.hidden = !active;
+  };
+  sync();
+  window.addEventListener("pageshow", sync);
+}
+
 /* ============================================================
    INIT
    ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
   initAntiCopyProtection();
+  initBackToAdminPill();
   hydrateIcons();
   applyContactLinks();
   renderServices();

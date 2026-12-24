@@ -4,7 +4,7 @@
  * with the public site (index.html) via shared localStorage keys.
  */
 
-const ADMIN_SESSION_KEY = "arivex_admin_mode";
+const ADMIN_SESSION_KEY = "arivex_admin_active";
 const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
 const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const CATEGORIES_STORAGE_KEY = "arivex_custom_categories";
