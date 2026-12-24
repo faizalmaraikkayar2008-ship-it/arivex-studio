@@ -53,7 +53,6 @@ const THEME_STORAGE_KEY = "arivex_theme";
 const VIEW_ORDER = ["home", "services", "portfolio", "team", "contact", "settings"];
 const VIEW_STORAGE_KEY = "arivex_active_view";
 const CONTACT_STORAGE_KEY = "arivex_contact_info";
-const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const LANG_STORAGE_KEY = "arivex_lang";
 const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
 const sessionMediaCache = {};
@@ -1519,7 +1518,7 @@ function getMediaSrc(item) {
   if (item.mediaType === "session-video" && sessionMediaCache[item.id]) {
     return sessionMediaCache[item.id];
   }
-  return item.mediaData || item.image || "";
+  return item.image || item.mediaData || "";
 }
 
 function renderFilterTabs() {
@@ -2357,7 +2356,6 @@ document.addEventListener("DOMContentLoaded", () => {
   // Live-sync changes made inside standalone Founder Portal (admin.html)
   window.addEventListener("storage", (e) => {
     if (e.key === CONTACT_STORAGE_KEY) applyContactLinks();
-    if (e.key === PROJECTS_STORAGE_KEY) renderPortfolioContent();
     if (e.key === CATEGORIES_STORAGE_KEY) { renderFilterTabs(); renderPortfolioContent(); }
     if (e.key === THEME_STORAGE_KEY && e.newValue) applyTheme(e.newValue);
   });

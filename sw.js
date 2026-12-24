@@ -2,13 +2,14 @@
  * Arivex Studio — Offline-Ready Service Worker (PWABuilder Compliant)
  */
 
-const CACHE_NAME = "arivex-studio-v12";
+const CACHE_NAME = "arivex-studio-v14";
 const QRCODE_CDN_URL = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./firebase-db.js",
   "./script.js",
   "./admin.html",
   "./admin.css",
@@ -58,7 +59,11 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (url.hostname.includes("web3forms.com")) return;
+  if (
+    url.hostname.includes("web3forms.com") ||
+    url.hostname.includes("googleapis.com") ||
+    url.hostname.includes("firebaseio.com")
+  ) return;
 
   // Cache-first for qrcodejs CDN script so QR code works offline & never turns blank
   if (url.href === QRCODE_CDN_URL) {
