@@ -400,15 +400,45 @@ function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
 }
 
+const CATEGORIES_STORAGE_KEY = "arivex_custom_categories";
+
+function loadCustomCategories() {
+  try {
+    const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((c) => typeof c === "string" && c.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function getAllPortfolioCategories() {
+  const seen = new Set(PORTFOLIO_CATEGORIES.map((c) => c.toLowerCase()));
+  const merged = [...PORTFOLIO_CATEGORIES];
+  loadCustomCategories().forEach((cat) => {
+    const clean = cat.trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      merged.push(clean);
+    }
+  });
+  return merged;
+}
+
 function getCategoryLabel(cat) {
-  const map = {
-    "All": "catAll",
+  if (cat === "All") return t("catAll");
+  const svc = SERVICES.find((s) => s.title === cat);
+  if (svc && I18N[currentLang] && I18N[currentLang].services[svc.id]) {
+    return I18N[currentLang].services[svc.id].title;
+  }
+  const legacyMap = {
     "Websites & Apps": "catWeb",
     "AI Videos": "catAi",
     "Video Editing": "catEdit",
     "Photo Editing": "catPhoto"
   };
-  return t(map[cat] || cat);
+  return legacyMap[cat] ? t(legacyMap[cat]) : cat;
 }
 
 /* ============================================================
@@ -1492,7 +1522,10 @@ function renderFilterTabs() {
   const tabsEl = document.getElementById("filterTabs");
   if (!tabsEl) return;
 
-  tabsEl.innerHTML = PORTFOLIO_CATEGORIES.map((category) => {
+  const categories = getAllPortfolioCategories();
+  if (!categories.includes(activeCategory)) activeCategory = "All";
+
+  tabsEl.innerHTML = categories.map((category) => {
     const isActive = category === activeCategory;
     return `
       <button
@@ -2307,6 +2340,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("storage", (e) => {
     if (e.key === CONTACT_STORAGE_KEY) applyContactLinks();
     if (e.key === PROJECTS_STORAGE_KEY) renderPortfolioContent();
+    if (e.key === CATEGORIES_STORAGE_KEY) { renderFilterTabs(); renderPortfolioContent(); }
     if (e.key === THEME_STORAGE_KEY && e.newValue) applyTheme(e.newValue);
   });
 });

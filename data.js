@@ -169,10 +169,16 @@ const SERVICES = [
 
 const PORTFOLIO_CATEGORIES = [
   "All",
-  "Websites & Apps",
-  "AI Videos",
-  "Video Editing",
-  "Photo Editing"
+  "Web & App Development",
+  "AI Video Generation",
+  "Creative Video Editing",
+  "Photo Editing & Retouching",
+  "Thumbnail Design",
+  "Landing Pages",
+  "Website Redesign",
+  "PPT & Pitch Decks",
+  "Hackathon Projects",
+  "Logo Design"
 ];
 
 /**

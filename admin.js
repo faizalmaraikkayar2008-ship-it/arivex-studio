@@ -7,6 +7,7 @@
 const ADMIN_SESSION_KEY = "arivex_admin_mode";
 const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
 const PROJECTS_STORAGE_KEY = "arivex_user_projects";
+const CATEGORIES_STORAGE_KEY = "arivex_custom_categories";
 const CONTACT_STORAGE_KEY = "arivex_contact_info";
 const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
 
@@ -64,6 +65,106 @@ function setSession(active) {
 /* ============================================================
    SHARED DATA HELPERS (Synced with index.html)
    ============================================================ */
+function loadCustomCategories() {
+  try {
+    const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+    if (!raw) return [];
+    const list = JSON.parse(raw);
+    return Array.isArray(list) ? list.filter((c) => typeof c === "string" && c.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomCategories(list) {
+  try { localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(list)); } catch { /* ignore */ }
+}
+
+function getAllCategories() {
+  const base = typeof PORTFOLIO_CATEGORIES !== "undefined" ? PORTFOLIO_CATEGORIES : ["All"];
+  const seen = new Set(base.map((c) => c.toLowerCase()));
+  const merged = [...base];
+  loadCustomCategories().forEach((cat) => {
+    const clean = cat.trim();
+    if (clean && !seen.has(clean.toLowerCase())) {
+      seen.add(clean.toLowerCase());
+      merged.push(clean);
+    }
+  });
+  return merged;
+}
+
+function renderCategoryPills() {
+  const pillsEl = document.getElementById("projectFilterPills");
+  if (!pillsEl) return;
+
+  const customSet = new Set(loadCustomCategories().map((c) => c.toLowerCase()));
+  const cats = getAllCategories();
+  if (!cats.includes(activeFilter)) activeFilter = "All";
+
+  pillsEl.innerHTML = cats
+    .map((cat) => {
+      const isCustom = customSet.has(cat.toLowerCase());
+      const activeCls = cat === activeFilter ? " active" : "";
+      const rmBtn = isCustom
+        ? `<button type="button" class="pill-remove-btn" data-remove-cat="${escapeHtml(cat)}" aria-label="Remove ${escapeHtml(cat)}">&times;</button>`
+        : "";
+      return `<span class="filter-pill-wrap${activeCls}">
+        <button type="button" class="filter-pill${activeCls}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+        ${rmBtn}
+      </span>`;
+    })
+    .join("");
+
+  pillsEl.querySelectorAll(".filter-pill").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      activeFilter = pill.getAttribute("data-cat") || "All";
+      renderCategoryPills();
+      updateUploadVisibility();
+      renderProjects();
+    });
+  });
+
+  pillsEl.querySelectorAll("[data-remove-cat]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const target = btn.getAttribute("data-remove-cat");
+      const remaining = loadCustomCategories().filter((c) => c.toLowerCase() !== target.toLowerCase());
+      saveCustomCategories(remaining);
+      if (activeFilter.toLowerCase() === target.toLowerCase()) activeFilter = "All";
+      renderCategoryPills();
+      updateUploadVisibility();
+      renderProjects();
+      showToast(`Removed category "${target}".`);
+    });
+  });
+}
+
+function updateUploadVisibility() {
+  const uploadCard = document.getElementById("addProjectCard");
+  const grid = document.getElementById("portfolioManagerGrid");
+  const badge = document.getElementById("uploadCategoryBadge");
+  const nameEl = document.getElementById("uploadCategoryName");
+  const heading = document.getElementById("publishedHeading");
+  const sub = document.getElementById("publishedSub");
+
+  const isAll = activeFilter === "All";
+  if (uploadCard) uploadCard.hidden = isAll;
+  if (grid) grid.classList.toggle("is-all-view", isAll);
+
+  if (!isAll) {
+    if (badge) badge.textContent = activeFilter;
+    if (nameEl) nameEl.textContent = activeFilter;
+  }
+
+  if (heading) heading.textContent = isAll ? "All Uploaded Projects" : `${activeFilter} Projects`;
+  if (sub) {
+    sub.textContent = isAll
+      ? "Showing uploaded projects across all categories. Pick a specific category above to add new work."
+      : `Manage or delete projects published under ${activeFilter}.`;
+  }
+}
+
 function loadProjects() {
   try {
     const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
@@ -281,6 +382,8 @@ function showDashboard() {
   document.getElementById("dashboard").hidden = false;
   renderFounders();
   populateContactForms();
+  renderCategoryPills();
+  updateUploadVisibility();
   renderProjects();
   renderInbox();
   renderStats();
@@ -343,16 +446,6 @@ function initTabs() {
         p.classList.toggle("active", active);
         p.hidden = !active;
       });
-    });
-  });
-
-  document.querySelectorAll("#projectFilterPills .filter-pill").forEach((pill) => {
-    pill.addEventListener("click", () => {
-      activeFilter = pill.getAttribute("data-cat") || "All";
-      document.querySelectorAll("#projectFilterPills .filter-pill").forEach((p) => {
-        p.classList.toggle("active", p === pill);
-      });
-      renderProjects();
     });
   });
 }
@@ -438,11 +531,54 @@ function initForms() {
     }
   });
 
-  // Add Project
+  // Add Custom Category (saved in localStorage & synced with index.html)
+  document.getElementById("addCategoryForm")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = document.getElementById("newCategoryInput");
+    const catMsg = document.getElementById("categoryMsg");
+    const name = (input?.value || "").trim().replace(/\s+/g, " ");
+    if (catMsg) catMsg.classList.remove("error", "success");
+
+    if (!name || name.length < 2) {
+      if (catMsg) { catMsg.classList.add("error"); catMsg.textContent = "Enter a valid category name (at least 2 characters)."; }
+      return;
+    }
+
+    const existing = getAllCategories().some((c) => c.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      if (catMsg) { catMsg.classList.add("error"); catMsg.textContent = `"${name}" already exists.`; }
+      return;
+    }
+
+    const custom = loadCustomCategories();
+    custom.push(name);
+    saveCustomCategories(custom);
+    activeFilter = name;
+    if (input) input.value = "";
+    renderCategoryPills();
+    updateUploadVisibility();
+    renderProjects();
+    if (catMsg) {
+      catMsg.classList.add("success");
+      catMsg.textContent = `Category "${name}" added and synced to the live site!`;
+      setTimeout(() => { catMsg.textContent = ""; }, 3200);
+    }
+    showToast(`Added category "${name}"`);
+  });
+
+  // Add Project (Strictly assigned to the active specific category tab)
   document.getElementById("addProjectForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (activeFilter === "All") {
+      if (projMsg) {
+        projMsg.classList.remove("success");
+        projMsg.classList.add("error");
+        projMsg.textContent = "Select a specific category tab before uploading a project.";
+      }
+      return;
+    }
     const title = document.getElementById("projTitle").value.trim();
-    const category = document.getElementById("projCategory").value;
+    const category = activeFilter;
     const description = document.getElementById("projDesc").value.trim();
     let liveUrl = document.getElementById("projUrl").value.trim();
 
@@ -584,6 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!isLoggedIn()) return;
     if (e.key === INQUIRIES_STORAGE_KEY) { renderInbox(); renderStats(); }
     if (e.key === PROJECTS_STORAGE_KEY) { renderProjects(); renderStats(); }
+    if (e.key === CATEGORIES_STORAGE_KEY) { renderCategoryPills(); updateUploadVisibility(); renderProjects(); }
     if (e.key === CONTACT_STORAGE_KEY) { populateContactForms(); renderStats(); }
   });
 });

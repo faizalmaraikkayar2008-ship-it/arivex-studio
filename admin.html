@@ -145,6 +145,7 @@
       <!-- Dashboard Navigation Tabs -->
       <nav class="dash-tabs" role="tablist" aria-label="Admin sections">
         <button type="button" class="dash-tab active" data-tab="portfolio" role="tab" aria-selected="true">Portfolio Manager</button>
+        <button type="button" class="dash-tab" data-tab="about" role="tab" aria-selected="false">About &amp; Founders</button>
         <button type="button" class="dash-tab" data-tab="contact" role="tab" aria-selected="false">
           Contact &amp; Notifications
           <span class="tab-badge" id="tabUnreadBadge" hidden>0</span>
@@ -154,26 +155,45 @@
 
       <!-- TAB 1: PORTFOLIO PROJECTS MANAGER -->
       <section class="tab-panel active" id="panel-portfolio" role="tabpanel">
-        <div class="panel-grid">
-          <div class="admin-card">
-            <h2 class="card-title">Add Portfolio Project</h2>
-            <p class="card-desc">Published projects sync immediately to the live user site.</p>
+        <!-- Category Filter Tabs + Custom '+ Add Category' Bar -->
+        <div class="admin-card portfolio-toolbar-card">
+          <div class="card-head-row portfolio-toolbar-head">
+            <div>
+              <h2 class="card-title">Portfolio Categories</h2>
+              <p class="card-desc">Select a specific category to upload a project, or browse everything under <strong>All</strong>.</p>
+            </div>
+            <form class="add-category-form" id="addCategoryForm" novalidate>
+              <input
+                type="text"
+                id="newCategoryInput"
+                class="field-input add-cat-input"
+                placeholder="New category name..."
+                maxlength="42"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-gold btn-sm">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Add Category</span>
+              </button>
+            </form>
+          </div>
+          <p class="form-msg category-msg" id="categoryMsg" role="status"></p>
+          <div class="filter-pills" id="projectFilterPills"></div>
+        </div>
+
+        <div class="panel-grid portfolio-manager-grid" id="portfolioManagerGrid">
+          <!-- Upload Form: STRICTLY HIDDEN on 'All' tab; shown ONLY on a specific category -->
+          <div class="admin-card" id="addProjectCard" hidden>
+            <div class="upload-card-head">
+              <span class="active-cat-pill" id="uploadCategoryBadge">Category</span>
+              <h2 class="card-title">Add / Upload Project</h2>
+              <p class="card-desc">Projects uploaded here are automatically assigned to <strong id="uploadCategoryName">this category</strong> and synced with the live site.</p>
+            </div>
 
             <form class="admin-form" id="addProjectForm" novalidate>
-              <div class="form-row">
-                <div class="field-group">
-                  <label class="field-label" for="projTitle">Project Title</label>
-                  <input type="text" id="projTitle" class="field-input" placeholder="e.g. Luxury Watch Brand Film" required />
-                </div>
-                <div class="field-group">
-                  <label class="field-label" for="projCategory">Category</label>
-                  <select id="projCategory" class="field-input" required>
-                    <option value="Websites & Apps">Websites &amp; Apps</option>
-                    <option value="AI Videos">AI Videos</option>
-                    <option value="Video Editing">Video Editing</option>
-                    <option value="Photo Editing">Photo Editing</option>
-                  </select>
-                </div>
+              <div class="field-group">
+                <label class="field-label" for="projTitle">Project Title</label>
+                <input type="text" id="projTitle" class="field-input" placeholder="e.g. Luxury Watch Brand Film" required />
               </div>
 
               <div class="field-group">
@@ -205,24 +225,99 @@
             </form>
           </div>
 
-          <div class="admin-card">
+          <div class="admin-card" id="publishedProjectsCard">
             <div class="card-head-row">
               <div>
-                <h2 class="card-title">Published Projects</h2>
-                <p class="card-desc">Filter and manage projects visible on your portfolio.</p>
+                <h2 class="card-title" id="publishedHeading">All Uploaded Projects</h2>
+                <p class="card-desc" id="publishedSub">Showing projects across all categories.</p>
               </div>
-            </div>
-
-            <div class="filter-pills" id="projectFilterPills">
-              <button type="button" class="filter-pill active" data-cat="All">All</button>
-              <button type="button" class="filter-pill" data-cat="Websites & Apps">Websites &amp; Apps</button>
-              <button type="button" class="filter-pill" data-cat="AI Videos">AI Videos</button>
-              <button type="button" class="filter-pill" data-cat="Video Editing">Video Editing</button>
-              <button type="button" class="filter-pill" data-cat="Photo Editing">Photo Editing</button>
             </div>
 
             <div class="projects-list" id="projectsList"></div>
           </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ABOUT & FOUNDERS -->
+      <section class="tab-panel" id="panel-about" role="tabpanel" hidden>
+        <div class="about-overview-card admin-card">
+          <div class="about-overview-head">
+            <img src="./logo-dark.png" alt="Arivex Studio Logo" class="about-logo" width="56" height="56" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}" />
+            <div>
+              <span class="eyebrow">Studio Overview</span>
+              <h2 class="card-title about-studio-title">Arivex <span class="gold-text">Studio</span></h2>
+            </div>
+          </div>
+          <p class="about-summary">
+            A 5-founder digital creative &amp; technology studio delivering modern websites, mobile apps, AI-powered commercial visuals, video editing, photo retouching, pitch decks, and brand identities under one roof.
+          </p>
+          <div class="about-vm-grid">
+            <div class="about-vm-box">
+              <span class="strip-label">Vision</span>
+              <p>To empower businesses, creators, and students with next-generation websites, apps, and AI-powered visual storytelling.</p>
+            </div>
+            <div class="about-vm-box">
+              <span class="strip-label">Mission</span>
+              <p>Delivering innovative, high-converting digital products, software solutions, and creative media under one roof.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="founders-grid">
+          <article class="founder-detail-card">
+            <div class="founder-detail-top">
+              <span class="founder-monogram">MF</span>
+              <div>
+                <h3 class="founder-name">Mohammed Faizal</h3>
+                <span class="founder-role">Web &amp; App Development</span>
+              </div>
+            </div>
+            <p class="founder-resp">Architecting custom websites, scalable web applications, and mobile apps.</p>
+          </article>
+
+          <article class="founder-detail-card">
+            <div class="founder-detail-top">
+              <span class="founder-monogram">JP</span>
+              <div>
+                <h3 class="founder-name">Jayapal</h3>
+                <span class="founder-role">Web &amp; App Development</span>
+              </div>
+            </div>
+            <p class="founder-resp">Building modern, high-speed user interfaces and full-stack web &amp; app solutions.</p>
+          </article>
+
+          <article class="founder-detail-card">
+            <div class="founder-detail-top">
+              <span class="founder-monogram">RS</span>
+              <div>
+                <h3 class="founder-name">Rajashekar</h3>
+                <span class="founder-role">AI Video Generation &amp; AI Ad Videos</span>
+              </div>
+            </div>
+            <p class="founder-resp">Producing next-gen AI commercial ads, brand promos, and cinematic AI visuals.</p>
+          </article>
+
+          <article class="founder-detail-card">
+            <div class="founder-detail-top">
+              <span class="founder-monogram">LW</span>
+              <div>
+                <h3 class="founder-name">Lingeshwaran</h3>
+                <span class="founder-role">Creative Video Editing</span>
+              </div>
+            </div>
+            <p class="founder-resp">Editing high-impact Instagram Reels, YouTube videos, motion graphics, and color grading.</p>
+          </article>
+
+          <article class="founder-detail-card">
+            <div class="founder-detail-top">
+              <span class="founder-monogram">MT</span>
+              <div>
+                <h3 class="founder-name">Mothi</h3>
+                <span class="founder-role">Photo Editing &amp; Visual Retouching</span>
+              </div>
+            </div>
+            <p class="founder-resp">Crafting professional photo retouching, product visuals, thumbnails, and graphic designs.</p>
+          </article>
         </div>
       </section>
 
