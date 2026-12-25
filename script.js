@@ -28,6 +28,7 @@ const firebaseConfig = {
 const firebaseApp = initializeApp(firebaseConfig);
 const db = getFirestore(firebaseApp);
 const projectsCol = collection(db, "projects");
+const contactDocRef = doc(db, "settings", "contact");
 
 function toTimestampMs(val) {
   if (!val) return 0;
@@ -561,25 +562,42 @@ function addInquiryToInbox(data) {
 /* ============================================================
    CONTACT INFO — Phone (tel:) & Instagram + Notification Email
    ============================================================ */
+let cloudContact = null;
+let contactUnsubscribe = null;
+
 function loadContactInfo() {
   const defaults = {
     phone1: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
     phone2: AGENCY_CONFIG.phoneDisplay2 || AGENCY_CONFIG.phoneNumber2 || "+91 00000 00001",
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
-    notifyEmail: AGENCY_CONFIG.notifyEmail || "your-email@gmail.com"
+    notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
+  return {
+    phone1: (cloudContact && cloudContact.phone1) || defaults.phone1,
+    phone2: (cloudContact && cloudContact.phone2) || defaults.phone2,
+    instagram: (cloudContact && cloudContact.instagram) || defaults.instagram,
+    notifyEmail: defaults.notifyEmail
+  };
+}
+
+function initCloudContact() {
+  if (contactUnsubscribe) return;
   try {
-    const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
-    return {
-      phone1: parsed.phone1 || parsed.phone || defaults.phone1,
-      phone2: parsed.phone2 || defaults.phone2,
-      instagram: parsed.instagram || defaults.instagram,
-      notifyEmail: parsed.notifyEmail || defaults.notifyEmail
-    };
-  } catch {
-    return defaults;
+    contactUnsubscribe = onSnapshot(
+      contactDocRef,
+      (snap) => {
+        if (snap.exists()) {
+          cloudContact = snap.data() || {};
+          console.info("[Arivex Studio] Loaded contact details from Firestore.");
+          applyContactLinks();
+        }
+      },
+      (err) => {
+        console.warn("[Arivex Studio] Firestore contact sync error:", err);
+      }
+    );
+  } catch (err) {
+    console.warn("[Arivex Studio] Firestore contact listener exception:", err);
   }
 }
 
@@ -2506,6 +2524,7 @@ function initApp() {
   initBackToAdminPill();
   hydrateIcons();
   applyContactLinks();
+  initCloudContact();
   renderServices();
   renderFilterTabs();
   renderPortfolioContent();
