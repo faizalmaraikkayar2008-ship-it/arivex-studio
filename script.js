@@ -10,6 +10,8 @@ import {
   getFirestore,
   collection,
   addDoc,
+  deleteDoc,
+  doc,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -70,7 +72,8 @@ function mapCloudProject(docSnap) {
 
 window.ArivexUserCloud = {
   db,
-  addProject: (data) => addDoc(projectsCol, { ...data, createdAt: Date.now() })
+  addProject: (data) => addDoc(projectsCol, { ...data, createdAt: Date.now() }),
+  deleteProject: (id) => deleteDoc(doc(db, "projects", id))
 };
 
 const ICONS = {
@@ -482,8 +485,13 @@ function loadCustomCategories() {
 function getAllPortfolioCategories() {
   const seen = new Set(PORTFOLIO_CATEGORIES.map((c) => c.toLowerCase()));
   const merged = [...PORTFOLIO_CATEGORIES];
-  loadCustomCategories().forEach((cat) => {
-    const clean = cat.trim();
+  // Include any custom category saved locally AND any category discovered on Firestore cloud projects
+  const extra = [
+    ...loadCustomCategories(),
+    ...cloudProjects.map((p) => p.category).filter(Boolean)
+  ];
+  extra.forEach((cat) => {
+    const clean = String(cat).trim();
     if (clean && !seen.has(clean.toLowerCase())) {
       seen.add(clean.toLowerCase());
       merged.push(clean);
@@ -1580,6 +1588,7 @@ function initCloudPortfolio() {
         cloudLoaded = true;
         cloudError = "";
         console.info(`[Arivex Studio] Loaded ${items.length} project(s) from Firestore.`);
+        renderFilterTabs();
         renderPortfolioContent();
       },
       (err) => {

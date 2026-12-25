@@ -6,7 +6,6 @@
 
 const ADMIN_SESSION_KEY = "arivex_admin_active";
 const ADMIN_PASS_STORAGE_KEY = "arivex_admin_passcode";
-const PROJECTS_STORAGE_KEY = "arivex_user_projects";
 const CATEGORIES_STORAGE_KEY = "arivex_custom_categories";
 const CONTACT_STORAGE_KEY = "arivex_contact_info";
 const INQUIRIES_STORAGE_KEY = "arivex_inquiries";
@@ -19,6 +18,9 @@ const MAX_PORTFOLIO_ITEMS = 20;
 let activeFilter = "All";
 let pendingUploads = [];
 let toastTimer = null;
+let cloudProjects = [];
+let cloudUnsubscribe = null;
+let cloudSyncReady = false;
 
 function escapeHtml(str) {
   return String(str || "")
@@ -86,8 +88,12 @@ function getAllCategories() {
   const base = typeof PORTFOLIO_CATEGORIES !== "undefined" ? PORTFOLIO_CATEGORIES : ["All"];
   const seen = new Set(base.map((c) => c.toLowerCase()));
   const merged = [...base];
-  loadCustomCategories().forEach((cat) => {
-    const clean = cat.trim();
+  const extra = [
+    ...loadCustomCategories(),
+    ...cloudProjects.map((p) => p.category).filter(Boolean)
+  ];
+  extra.forEach((cat) => {
+    const clean = String(cat).trim();
     if (clean && !seen.has(clean.toLowerCase())) {
       seen.add(clean.toLowerCase());
       merged.push(clean);
@@ -168,22 +174,54 @@ function updateUploadVisibility() {
 }
 
 function loadProjects() {
-  try {
-    const raw = localStorage.getItem(PROJECTS_STORAGE_KEY);
-    if (!raw) return [];
-    const list = JSON.parse(raw);
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
+  return cloudProjects;
 }
 
-function saveProjects(list) {
-  try {
-    localStorage.setItem(PROJECTS_STORAGE_KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
+function setCloudStatus(text, state = "loading") {
+  const pill = document.getElementById("cloudStatusPill");
+  if (!pill) return;
+  pill.textContent = text;
+  pill.classList.remove("is-ok", "is-err");
+  if (state === "ok") pill.classList.add("is-ok");
+  if (state === "err") pill.classList.add("is-err");
+}
+
+function initCloudProjects() {
+  if (window.location.protocol === "file:") {
+    setCloudStatus("Open via http/https (file:// blocks Firebase)", "err");
+    return;
+  }
+
+  const connect = () => {
+    if (!window.ArivexCloud || cloudUnsubscribe) return;
+    setCloudStatus("Cloud: Syncing...", "loading");
+    cloudUnsubscribe = window.ArivexCloud.subscribeProjects(
+      (items) => {
+        cloudProjects = items;
+        cloudSyncReady = true;
+        setCloudStatus("Firebase Connected ✓", "ok");
+        renderCategoryPills();
+        renderProjects();
+        renderStats();
+      },
+      (err) => {
+        const code = err && err.code ? `[${err.code}] ` : "";
+        const msg = `${code}${(err && err.message) || "Check Firestore Database & Rules."}`;
+        setCloudStatus(`Firebase Error: ${err?.code || "blocked"}`, "err");
+        console.warn("Firestore admin sync error:", err);
+        showToast(`Firebase error: ${msg}`, true);
+        alert(`Firebase Sync Error: ${msg}`);
+      }
+    );
+  };
+  if (window.ArivexCloud) connect();
+  else {
+    window.addEventListener("arivex:firebase-ready", connect, { once: true });
+    setTimeout(() => {
+      if (!window.ArivexCloud) {
+        setCloudStatus("Firebase CDN blocked or offline", "err");
+      }
+    }, 5000);
   }
 }
 
@@ -304,10 +342,12 @@ function renderProjects() {
 
   listEl.innerHTML = filtered
     .map((item) => {
-      const thumbHtml = item.mediaData
+      const imgSrc = item.image || item.mediaData || "";
+      const linkHref = item.link || item.liveUrl || "";
+      const thumbHtml = imgSrc
         ? item.mediaType === "video"
-          ? `<video src="${item.mediaData}" muted playsinline preload="metadata"></video>`
-          : `<img src="${item.mediaData}" alt="${escapeHtml(item.title)}" />`
+          ? `<video src="${imgSrc}" muted playsinline preload="metadata"></video>`
+          : `<img src="${imgSrc}" alt="${escapeHtml(item.title)}" />`
         : `<span>${escapeHtml(item.category)}</span>`;
 
       return `
@@ -319,8 +359,8 @@ function renderProjects() {
           <p class="proj-desc">${escapeHtml(item.description)}</p>
           <div class="proj-actions">
             ${
-              item.liveUrl
-                ? `<a href="${escapeHtml(item.liveUrl)}" class="btn btn-outline btn-xs" target="_blank" rel="noopener noreferrer">Open Link</a>`
+              linkHref
+                ? `<a href="${escapeHtml(linkHref)}" class="btn btn-outline btn-xs" target="_blank" rel="noopener noreferrer">Open Link</a>`
                 : ""
             }
             <button type="button" class="btn btn-danger btn-xs" data-del-proj="${escapeHtml(item.id)}">Delete</button>
@@ -331,13 +371,22 @@ function renderProjects() {
     .join("");
 
   listEl.querySelectorAll("[data-del-proj]").forEach((btn) => {
-    btn.addEventListener("click", () => {
+    btn.addEventListener("click", async () => {
       const id = btn.getAttribute("data-del-proj");
-      const updated = loadProjects().filter((p) => p.id !== id);
-      saveProjects(updated);
-      renderProjects();
-      renderStats();
-      showToast("Project deleted.");
+      if (!window.ArivexCloud) {
+        showToast("Cloud database is still loading. Please try again.", true);
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Deleting...";
+      try {
+        await window.ArivexCloud.deleteProject(id);
+        showToast("Project deleted from cloud.");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Delete";
+        showToast(`Delete failed: ${(err && err.message) || "Check Firestore rules."}`, true);
+      }
     });
   });
 }
@@ -403,6 +452,7 @@ function showDashboard() {
   renderProjects();
   renderInbox();
   renderStats();
+  initCloudProjects();
 }
 
 function showLogin() {
@@ -576,10 +626,10 @@ function initForms() {
         const dataUrl = await compressImage(file);
         results.push({ type: "image", dataUrl, name: file.name });
       } else if (file.type.startsWith("video/")) {
-        if (file.size > 2 * 1024 * 1024) {
+        if (file.size > 700 * 1024) {
           if (projMsg) {
             projMsg.classList.add("error");
-            projMsg.textContent = "Video exceeds 2MB browser storage limit. Paste a video link instead.";
+            projMsg.textContent = "Video exceeds Firestore 1MB doc limit (~700KB raw). Paste a YouTube/Drive link instead.";
           }
           continue;
         }
@@ -652,14 +702,24 @@ function initForms() {
     showToast(`Added category "${name}"`);
   });
 
-  // Add Project (Strictly assigned to the active specific category tab)
-  document.getElementById("addProjectForm")?.addEventListener("submit", (e) => {
+  // Add Project (Saves directly to Cloud Firestore "projects" collection)
+  document.getElementById("addProjectForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (activeFilter === "All") {
       if (projMsg) {
         projMsg.classList.remove("success");
         projMsg.classList.add("error");
         projMsg.textContent = "Select a specific category tab before uploading a project.";
+      }
+      return;
+    }
+    if (!window.ArivexCloud) {
+      if (projMsg) {
+        projMsg.classList.remove("success");
+        projMsg.classList.add("error");
+        projMsg.textContent = window.location.protocol === "file:"
+          ? "Browsers block Firebase ES modules on file://. Open via https://arivex-studio.vercel.app/admin.html (or a local HTTP server)."
+          : "Firebase module failed to load. Check internet/adblocker and refresh (Ctrl + F5).";
       }
       return;
     }
@@ -691,66 +751,80 @@ function initForms() {
     if (liveUrl && !/^https?:\/\//i.test(liveUrl)) liveUrl = `https://${liveUrl}`;
 
     const year = String(new Date().getFullYear());
-    const now = Date.now();
-    const newItems = pendingUploads.length
-      ? pendingUploads.slice(0, remaining).map((upload, idx) => {
-          const itemTitle = isBatch
+    const itemsToSave = pendingUploads.length
+      ? pendingUploads.slice(0, remaining).map((upload, idx) => ({
+          title: isBatch
             ? (title ? `${title} (${idx + 1})` : titleFromFilename(upload.name))
-            : title;
-          const itemDesc = description || `Portfolio showcase in ${category}.`;
-          return {
-            id: `proj-${now}-${idx}`,
-            title: itemTitle,
-            category,
-            tag: category,
-            client: "Arivex Studio",
-            year,
-            description: itemDesc,
-            overview: itemDesc,
-            liveUrl,
-            isUserProject: true,
-            mediaType: upload.type,
-            mediaData: upload.dataUrl
-          };
-        })
+            : title,
+          category,
+          client: "Arivex Studio",
+          year,
+          description: description || `Portfolio showcase in ${category}.`,
+          link: liveUrl,
+          image: upload.dataUrl,
+          mediaType: upload.type,
+          createdAt: Date.now()
+        }))
       : [
           {
-            id: `proj-${now}`,
             title,
             category,
-            tag: category,
             client: "Arivex Studio",
             year,
             description,
-            overview: description,
-            liveUrl,
-            isUserProject: true,
+            link: liveUrl,
+            image: "",
             mediaType: "none",
-            mediaData: ""
+            createdAt: Date.now()
           }
         ];
 
-    const updatedList = [...newItems.reverse(), ...existingList];
-    if (!saveProjects(updatedList)) {
+    const submitBtn = document.getElementById("addProjectSubmitBtn");
+    const btnSpan = submitBtn?.querySelector("span");
+    if (submitBtn) submitBtn.disabled = true;
+    if (btnSpan) btnSpan.textContent = "Saving to Firebase...";
+
+    const withTimeout = (promise, ms = 15000) =>
+      Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Request timed out (15s). Confirm Cloud Firestore is created and Rules allow write.")),
+            ms
+          )
+        )
+      ]);
+
+    try {
+      for (const item of itemsToSave) {
+        await withTimeout(window.ArivexCloud.addProject(item));
+      }
+
+      e.target.reset();
+      resetUpload();
+      const publishedMsg = itemsToSave.length === 1
+        ? "Uploaded to Cloud! ✓"
+        : `Uploaded to Cloud! ✓ (${itemsToSave.length} photos)`;
+      if (projMsg) {
+        projMsg.classList.add("success");
+        projMsg.textContent = publishedMsg;
+      }
+      showToast(publishedMsg);
+      alert(publishedMsg);
+    } catch (err) {
+      const code = err && err.code ? `[${err.code}] ` : "";
+      const detail = `${code}${(err && err.message) || "Failed to save project to Firestore."}`;
+      console.error("[ArivexAdmin] Firestore save failed:", err);
       if (projMsg) {
         projMsg.classList.add("error");
-        projMsg.textContent = "Browser storage is full. Delete older large items or use smaller photos / live URLs.";
+        projMsg.textContent = `Firebase Error: ${detail}`;
       }
-      return;
+      showToast(`Firebase Error: ${detail}`, true);
+      alert(`Firebase Error: ${detail}`);
+    } finally {
+      if (btnSpan) btnSpan.textContent = "Add Project";
+      renderStats();
     }
-
-    e.target.reset();
-    resetUpload();
-    renderProjects();
-    renderStats();
-    const publishedMsg = newItems.length === 1
-      ? "Project published to live site!"
-      : `${newItems.length} photos published to ${category}!`;
-    if (projMsg) {
-      projMsg.classList.add("success");
-      projMsg.textContent = publishedMsg;
-    }
-    showToast(publishedMsg);
   });
 
   // Contact Details
@@ -844,7 +918,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("storage", (e) => {
     if (!isLoggedIn()) return;
     if (e.key === INQUIRIES_STORAGE_KEY) { renderInbox(); renderStats(); }
-    if (e.key === PROJECTS_STORAGE_KEY) { renderProjects(); renderStats(); }
     if (e.key === CATEGORIES_STORAGE_KEY) { renderCategoryPills(); updateUploadVisibility(); renderProjects(); }
     if (e.key === CONTACT_STORAGE_KEY) { populateContactForms(); renderStats(); }
   });

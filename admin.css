@@ -692,6 +692,31 @@ select.field-input option { background: #121218; color: var(--text); }
   border-color: rgba(248, 113, 113, 0.55);
 }
 
+.cloud-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cloud-status-pill.is-ok {
+  color: var(--success);
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(110, 231, 183, 0.45);
+}
+
+.cloud-status-pill.is-err {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(248, 113, 113, 0.55);
+}
+
 .limit-warning-banner {
   padding: 10px 14px;
   border-radius: 12px;

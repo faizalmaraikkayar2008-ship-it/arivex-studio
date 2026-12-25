@@ -162,6 +162,7 @@
               <div class="toolbar-title-row">
                 <h2 class="card-title">Portfolio Categories</h2>
                 <span class="limit-counter-pill" id="portfolioLimitCounter">Uploaded: 0 / 20</span>
+                <span class="cloud-status-pill" id="cloudStatusPill">Cloud: Connecting...</span>
               </div>
               <p class="card-desc">Select a specific category to upload a project, or browse everything under <strong>All</strong>.</p>
             </div>
@@ -432,6 +433,7 @@
   <div class="admin-toast" id="adminToast" role="alert" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
-  <script src="admin.js"></script>
+  <script type="module" src="./firebase-db.js?v=6"></script>
+  <script src="./admin.js?v=6"></script>
 </body>
 </html>
