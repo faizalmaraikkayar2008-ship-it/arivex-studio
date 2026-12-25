@@ -606,21 +606,37 @@ function initCloudContact() {
       contactDocRef,
       (snap) => {
         if (snap.exists()) {
-          cloudContact = snap.data() || {};
-          console.info("[Arivex Studio] Loaded contact details from Firestore:", cloudContact);
+          const data = snap.data() || {};
+          cloudContact = data;
+          console.info("[Arivex Studio] Loaded contact details from Firestore:", data);
           applyContactLinks();
 
-          // Explicitly update Phone 3 card text & tel: link directly from Firestore data
-          const p3 = String(cloudContact.phone3 || cloudContact.phoneNumber3 || "").trim();
-          const p3Text = document.getElementById("publicPhone3");
-          const p3Link = document.getElementById("publicPhone3Link");
-          const p3Footer = document.getElementById("footerPhone3");
-          const p3Tel = p3 ? `tel:${p3.replace(/[^\d+]/g, "")}` : "";
-          if (p3Text) p3Text.textContent = p3;
-          if (p3Footer) p3Footer.textContent = p3;
-          if (p3Link) {
-            if (p3) p3Link.setAttribute("href", p3Tel);
-            p3Link.hidden = !p3;
+          // Explicitly render Phone 1, Phone 2, Phone 3 & Instagram into their exact cards
+          const renderPhoneCard = (cardId, textId, footerId, rawVal) => {
+            const val = String(rawVal || "").trim();
+            const card = document.getElementById(cardId);
+            const textEl = document.getElementById(textId);
+            const footerEl = document.getElementById(footerId);
+            const telHref = val ? `tel:${val.replace(/[^\d+]/g, "")}` : "";
+            if (textEl) textEl.textContent = val;
+            if (footerEl) footerEl.textContent = val;
+            if (card) {
+              if (val) card.setAttribute("href", telHref);
+              card.hidden = !val;
+            }
+          };
+
+          renderPhoneCard("contactPhone1", "phone1Display", "footerPhone1", data.phone1 || data.phone);
+          renderPhoneCard("contactPhone2", "phone2Display", "footerPhone2", data.phone2);
+          renderPhoneCard("contactPhone3", "publicPhone3", "footerPhone3", data.phone3 || data.phoneNumber3);
+
+          const igVal = String(data.instagram || data.instagramId || data.insta || "").trim();
+          const igCard = document.getElementById("contactInsta");
+          if (igCard && igVal) {
+            const ig = normalizeInstagram(igVal);
+            igCard.setAttribute("href", ig.url);
+            const igText = document.getElementById("instagramHandle");
+            if (igText) igText.textContent = ig.handle;
           }
         }
       },
