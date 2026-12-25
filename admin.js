@@ -822,7 +822,7 @@ function initForms() {
       showToast(`Firebase Error: ${detail}`, true);
       alert(`Firebase Error: ${detail}`);
     } finally {
-      if (btnSpan) btnSpan.textContent = "Add Project";
+      if (btnSpan) btnSpan.textContent = "Save & Publish to Cloud";
       renderStats();
     }
   });

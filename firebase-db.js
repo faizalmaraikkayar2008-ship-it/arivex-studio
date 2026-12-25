@@ -21,7 +21,7 @@ const firebaseConfig = {
   storageBucket: "arivex-studio.firebasestorage.app",
   messagingSenderId: "859916200360",
   appId: "1:859916200360:web:12031eea2ee4635ded959d",
-  measurementId: "G-D2QNKVHXRH"
+  measurementId: "G-DZQNKVHXRH"
 };
 
 const app = initializeApp(firebaseConfig);

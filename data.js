@@ -193,36 +193,51 @@ const TEAM_MEMBERS = [
   {
     name: "Mohammed Faizal",
     monogram: "MF",
+    badge: "Co-Founder",
     role: "Web & App Development",
     focus: "Full-Stack Web & UI Systems",
+    bio: "Architecting custom websites, full-stack web applications, and high-performance Android & iOS mobile apps tailored for modern businesses.",
+    expertise: ["Custom Websites", "Full-Stack Web Apps", "Android & iOS Apps", "Scalable Architecture"],
     icon: "code-globe"
   },
   {
     name: "Jayapal",
     monogram: "JP",
+    badge: "Co-Founder",
     role: "Web & App Development",
     focus: "Mobile Apps & Interactive Layers",
+    bio: "Crafting sleek user interfaces, responsive web platforms, and scalable full-stack software solutions with seamless user experience.",
+    expertise: ["UI Engineering", "Responsive Platforms", "Full-Stack Software", "UX Optimization"],
     icon: "mobile-layers"
   },
   {
     name: "Rajashekar",
     monogram: "RS",
+    badge: "Co-Founder",
     role: "AI Video Generation & AI Ad Videos",
     focus: "Cinematic AI Storytelling & Ads",
+    bio: "Producing next-generation AI commercial ads, cinematic storytelling, and high-converting brand promo visuals powered by advanced AI workflows.",
+    expertise: ["AI Commercial Ads", "Cinematic Storytelling", "Brand Promo Visuals", "AI Video Workflows"],
     icon: "ai-reel"
   },
   {
     name: "Lingeshwaran",
     monogram: "LW",
+    badge: "Co-Founder",
     role: "Creative Video Editing",
     focus: "Pacing, VFX & Color Grading",
+    bio: "Delivering high-retention Instagram Reels, YouTube videos, dynamic motion graphics, VFX, and cinematic color grading.",
+    expertise: ["Instagram Reels", "YouTube Edits", "Motion Graphics & VFX", "Color Grading"],
     icon: "clapperboard"
   },
   {
     name: "Mothi",
     monogram: "MT",
+    badge: "Co-Founder",
     role: "Photo Editing & Visual Retouching",
     focus: "Editorial Retouching & Finishing",
+    bio: "Specializing in studio-grade photo retouching, product visual enhancements, high-CTR thumbnails, and luxury brand designs.",
+    expertise: ["Portrait Retouching", "Product Visuals", "High-CTR Thumbnails", "Luxury Brand Design"],
     icon: "aperture"
   }
 ];

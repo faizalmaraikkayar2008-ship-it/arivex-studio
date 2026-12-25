@@ -1749,7 +1749,14 @@ function renderTeam() {
     const roleLabel = (I18N[currentLang] && I18N[currentLang].roles[member.role]) || member.role;
     const focusLabel = (I18N[currentLang] && I18N[currentLang].focuses[member.focus]) || member.focus;
     return `
-    <article class="team-card" style="--d: ${60 + idx * 85}ms">
+    <article
+      class="team-card"
+      style="--d: ${60 + idx * 85}ms"
+      role="button"
+      tabindex="0"
+      data-founder-idx="${idx}"
+      aria-label="View details for ${member.name}"
+    >
       <div class="team-card-inner">
         <div class="team-crest" aria-hidden="true">
           <span class="team-monogram">${member.monogram}</span>
@@ -1763,6 +1770,55 @@ function renderTeam() {
       </div>
     </article>`;
   }).join("");
+
+  grid.querySelectorAll("[data-founder-idx]").forEach((card) => {
+    const open = () => {
+      const member = TEAM_MEMBERS[Number(card.getAttribute("data-founder-idx"))];
+      if (member) openFounderModal(member);
+    };
+    card.addEventListener("click", open);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+function openFounderModal(member) {
+  const modal = document.getElementById("founderModal");
+  if (!modal || !member) return;
+
+  const setText = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  };
+
+  setText("founderModalMonogram", member.monogram || "");
+  setText("founderModalBadge", member.badge || "Co-Founder");
+  setText("founderModalName", member.name || "");
+  setText("founderModalRole", `${member.badge || "Co-Founder"} — ${member.role || ""}`);
+  setText("founderModalBio", member.bio || member.focus || "");
+
+  const iconEl = document.getElementById("founderModalIcon");
+  if (iconEl) iconEl.innerHTML = ICONS[member.icon] || ICONS.sparkles;
+
+  const expEl = document.getElementById("founderModalExpertise");
+  if (expEl) {
+    const items = Array.isArray(member.expertise) ? member.expertise : [];
+    expEl.innerHTML = items.map((tag) => `<span class="founder-exp-chip">${tag}</span>`).join("");
+  }
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+}
+
+function closeFounderModal() {
+  const modal = document.getElementById("founderModal");
+  if (!modal) return;
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
 }
 
 /* ============================================================
@@ -2306,6 +2362,8 @@ function closeProjectModal() {
 function initModalEvents() {
   document.getElementById("modalClose")?.addEventListener("click", closeProjectModal);
   document.getElementById("modalBackdrop")?.addEventListener("click", closeProjectModal);
+  document.getElementById("founderModalClose")?.addEventListener("click", closeFounderModal);
+  document.getElementById("founderModalBackdrop")?.addEventListener("click", closeFounderModal);
   document.getElementById("modalInquireBtn")?.addEventListener("click", () => {
     closeProjectModal();
     switchView("contact");
@@ -2313,6 +2371,7 @@ function initModalEvents() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeProjectModal();
+      closeFounderModal();
     }
   });
 }

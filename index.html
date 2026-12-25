@@ -471,6 +471,34 @@
     </div>
   </div>
 
+  <!-- Founder Detail 3D Scale-Zoom Modal -->
+  <div class="modal founder-modal" id="founderModal" role="dialog" aria-modal="true" aria-labelledby="founderModalName" aria-hidden="true">
+    <div class="modal-backdrop founder-modal-backdrop" id="founderModalBackdrop"></div>
+    <div class="modal-dialog founder-modal-dialog">
+      <button type="button" class="modal-close ripple-btn" id="founderModalClose" aria-label="Close founder details">
+        <span data-icon="close" aria-hidden="true"></span>
+      </button>
+
+      <div class="founder-modal-body">
+        <div class="team-crest founder-modal-crest" aria-hidden="true">
+          <span class="team-monogram" id="founderModalMonogram">MF</span>
+          <span class="team-crest-icon founder-modal-icon" id="founderModalIcon"></span>
+        </div>
+
+        <span class="founder-pill" id="founderModalBadge">Co-Founder</span>
+        <h3 class="founder-modal-name" id="founderModalName">Founder Name</h3>
+        <span class="team-role-pill founder-modal-role" id="founderModalRole">Specialty</span>
+        <div class="founder-modal-divider" aria-hidden="true"></div>
+        <p class="founder-modal-bio" id="founderModalBio"></p>
+
+        <div class="founder-expertise-wrap">
+          <span class="founder-expertise-label">Core Expertise</span>
+          <div class="founder-expertise-list" id="founderModalExpertise"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Fixed Bottom Mobile-App Navigation Bar (Centered App Frame) -->
   <nav class="app-bottom-nav" id="bottomNav" aria-label="App Navigation">
     <a href="#home" class="app-tab active" data-view-target="home">
@@ -506,6 +534,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=7"></script>
+  <script type="module" src="./script.js?v=8"></script>
 </body>
 </html>

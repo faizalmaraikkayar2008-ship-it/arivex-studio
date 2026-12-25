@@ -3287,6 +3287,190 @@ html[data-theme="light"] .file-drop {
   color: #7c5607;
 }
 
+/* ============================================================
+   FOUNDER DETAIL 3D SCALE-ZOOM MODAL (Dark & Light Mode)
+   ============================================================ */
+.team-card {
+  cursor: pointer;
+}
+
+.team-card:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+}
+
+.founder-modal .founder-modal-backdrop {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  background: rgba(4, 4, 7, 0.78);
+}
+
+.founder-modal-dialog {
+  width: min(100%, 540px);
+  padding: 40px 34px 36px;
+  border-radius: 28px;
+  background: linear-gradient(155deg, #17151f 0%, #0a090d 100%);
+  border: 1.5px solid rgba(244, 212, 124, 0.52);
+  box-shadow:
+    0 34px 80px -24px rgba(0, 0, 0, 0.94),
+    0 0 44px -18px rgba(212, 175, 55, 0.36);
+  transform: perspective(1200px) scale(0.76) rotateX(10deg) translateY(26px);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.founder-modal.open .founder-modal-dialog {
+  transform: perspective(1200px) scale(1) rotateX(0deg) translateY(0);
+  opacity: 1;
+}
+
+.founder-modal-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.founder-modal-crest {
+  width: 92px;
+  height: 92px;
+  border-radius: 26px;
+  margin-bottom: 4px;
+}
+
+.founder-modal-crest .team-monogram {
+  font-size: 1.85rem;
+}
+
+.founder-modal-icon {
+  width: 38px;
+  height: 38px;
+  right: -10px;
+  bottom: -10px;
+}
+
+.founder-modal-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.founder-modal-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 3vw, 2rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.founder-modal-role {
+  font-size: 0.78rem;
+  padding: 7px 16px;
+}
+
+.founder-modal-divider {
+  width: 68px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--gold-gradient);
+  margin: 4px 0;
+}
+
+.founder-modal-bio {
+  max-width: 46ch;
+  font-size: 0.96rem;
+  line-height: 1.68;
+  color: #dcd6cb;
+}
+
+.founder-expertise-wrap {
+  width: 100%;
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+
+.founder-expertise-label {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.founder-expertise-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.founder-exp-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--gold-light);
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(212, 175, 55, 0.36);
+}
+
+/* Light Mode — Crisp White/Ivory High-Contrast Modal */
+html[data-theme="light"] .founder-modal .founder-modal-backdrop {
+  background: rgba(20, 18, 14, 0.42);
+}
+
+html[data-theme="light"] .founder-modal-dialog {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FAF7F0 100%) !important;
+  border: 1.5px solid #C59B27 !important;
+  box-shadow:
+    0 30px 72px -22px rgba(17, 24, 39, 0.28),
+    0 0 32px -14px rgba(197, 155, 39, 0.28) !important;
+}
+
+html[data-theme="light"] .founder-modal-name {
+  color: #111827;
+}
+
+html[data-theme="light"] .founder-modal-bio {
+  color: #374151;
+}
+
+html[data-theme="light"] .founder-expertise-wrap {
+  border-top-color: rgba(197, 155, 39, 0.28);
+}
+
+html[data-theme="light"] .founder-expertise-label {
+  color: #8C6209;
+}
+
+html[data-theme="light"] .founder-exp-chip {
+  background: #FFF9EB;
+  border-color: rgba(176, 128, 22, 0.48);
+  color: #7C5607;
+}
+
+html[data-theme="light"] .founder-modal .modal-close {
+  background: #FFFFFF;
+  border-color: rgba(176, 128, 22, 0.45);
+  color: #111827;
+}
+
+@media (max-width: 520px) {
+  .founder-modal-dialog {
+    padding: 32px 22px 28px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
