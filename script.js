@@ -82,6 +82,7 @@ window.ArivexUserCloud = {
       {
         phone1: data.phone1 || "",
         phone2: data.phone2 || "",
+        phone3: data.phone3 || "",
         instagram: data.instagram || "",
         updatedAt: Date.now()
       },
@@ -315,6 +316,7 @@ const I18N = {
     labelPhone: "Phone",
     labelPhone1: "Phone 1",
     labelPhone2: "Phone 2",
+    labelPhone3: "Phone 3",
     labelInstagram: "Instagram",
     labelPhoneNumber: "Phone Number",
     labelInstagramInput: "Instagram ID or URL",
@@ -456,6 +458,7 @@ const I18N = {
     labelPhone: "தொலைபேசி",
     labelPhone1: "தொலைபேசி 1",
     labelPhone2: "தொலைபேசி 2",
+    labelPhone3: "தொலைபேசி 3",
     labelInstagram: "இன்ஸ்டாகிராம்",
     labelPhoneNumber: "தொலைபேசி எண்",
     labelInstagramInput: "இன்ஸ்டாகிராம் ID அல்லது இணைப்பு",
@@ -581,12 +584,14 @@ function loadContactInfo() {
   const defaults = {
     phone1: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
     phone2: AGENCY_CONFIG.phoneDisplay2 || AGENCY_CONFIG.phoneNumber2 || "+91 00000 00001",
+    phone3: AGENCY_CONFIG.phoneDisplay3 || AGENCY_CONFIG.phoneNumber3 || "+91 00000 00002",
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
     notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
   return {
     phone1: (cloudContact && (cloudContact.phone1 || cloudContact.phone)) || defaults.phone1,
     phone2: cloudContact && cloudContact.phone2 !== undefined ? cloudContact.phone2 : defaults.phone2,
+    phone3: cloudContact && cloudContact.phone3 !== undefined ? cloudContact.phone3 : defaults.phone3,
     instagram: (cloudContact && (cloudContact.instagram || cloudContact.instagramId || cloudContact.insta)) || defaults.instagram,
     notifyEmail: defaults.notifyEmail
   };
@@ -634,6 +639,7 @@ function applyContactLinks() {
   const ig = normalizeInstagram(info.instagram);
   const telHref1 = `tel:${(info.phone1 || "").replace(/[^\d+]/g, "")}`;
   const telHref2 = `tel:${(info.phone2 || "").replace(/[^\d+]/g, "")}`;
+  const telHref3 = `tel:${(info.phone3 || "").replace(/[^\d+]/g, "")}`;
 
   document.querySelectorAll(".js-phone1-link").forEach((a) => {
     a.setAttribute("href", telHref1);
@@ -642,6 +648,10 @@ function applyContactLinks() {
   document.querySelectorAll(".js-phone2-link").forEach((a) => {
     a.setAttribute("href", telHref2);
     a.hidden = !info.phone2;
+  });
+  document.querySelectorAll(".js-phone3-link").forEach((a) => {
+    a.setAttribute("href", telHref3);
+    a.hidden = !info.phone3;
   });
   document.querySelectorAll(".js-instagram-link").forEach((a) => a.setAttribute("href", ig.url));
 
@@ -652,8 +662,10 @@ function applyContactLinks() {
 
   setText("phone1Display", info.phone1);
   setText("phone2Display", info.phone2);
+  setText("phone3Display", info.phone3);
   setText("footerPhone1", info.phone1);
   setText("footerPhone2", info.phone2);
+  setText("footerPhone3", info.phone3);
   setText("instagramHandle", ig.handle);
   setText("footerInstagram", ig.handle);
   setText("currentYear", new Date().getFullYear());
