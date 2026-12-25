@@ -10,6 +10,7 @@ import {
   getFirestore,
   collection,
   addDoc,
+  setDoc,
   deleteDoc,
   doc,
   onSnapshot
@@ -74,7 +75,18 @@ function mapCloudProject(docSnap) {
 window.ArivexUserCloud = {
   db,
   addProject: (data) => addDoc(projectsCol, { ...data, createdAt: Date.now() }),
-  deleteProject: (id) => deleteDoc(doc(db, "projects", id))
+  deleteProject: (id) => deleteDoc(doc(db, "projects", id)),
+  saveContact: (data) =>
+    setDoc(
+      contactDocRef,
+      {
+        phone1: data.phone1 || "",
+        phone2: data.phone2 || "",
+        instagram: data.instagram || "",
+        updatedAt: Date.now()
+      },
+      { merge: true }
+    )
 };
 
 const ICONS = {
@@ -573,7 +585,7 @@ function loadContactInfo() {
     notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
   return {
-    phone1: (cloudContact && cloudContact.phone1) || defaults.phone1,
+    phone1: (cloudContact && (cloudContact.phone1 || cloudContact.phone)) || defaults.phone1,
     phone2: (cloudContact && cloudContact.phone2) || defaults.phone2,
     instagram: (cloudContact && cloudContact.instagram) || defaults.instagram,
     notifyEmail: defaults.notifyEmail
@@ -588,23 +600,18 @@ function initCloudContact() {
       (snap) => {
         if (snap.exists()) {
           cloudContact = snap.data() || {};
-          console.info("[Arivex Studio] Loaded contact details from Firestore.");
+          console.info("[Arivex Studio] Loaded contact details from Firestore:", cloudContact);
           applyContactLinks();
         }
       },
       (err) => {
-        console.warn("[Arivex Studio] Firestore contact sync error:", err);
+        const code = err && err.code ? `[${err.code}] ` : "";
+        console.error("[Arivex Studio] Firestore contact sync error:", `${code}${(err && err.message) || ""}`, err);
       }
     );
   } catch (err) {
-    console.warn("[Arivex Studio] Firestore contact listener exception:", err);
+    console.error("[Arivex Studio] Firestore contact listener exception:", err);
   }
-}
-
-function saveContactInfo(info) {
-  try {
-    localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(info));
-  } catch { /* ignore */ }
 }
 
 function normalizeInstagram(input) {
@@ -2544,9 +2551,8 @@ function initApp() {
   bindClickRipples(document);
   registerServiceWorker();
 
-  // Live-sync changes made inside standalone Founder Portal (admin.html)
+  // Live-sync categories & theme changes made in another tab (projects & contact come strictly from Firestore)
   window.addEventListener("storage", (e) => {
-    if (e.key === CONTACT_STORAGE_KEY) applyContactLinks();
     if (e.key === CATEGORIES_STORAGE_KEY) { renderFilterTabs(); renderPortfolioContent(); }
     if (e.key === THEME_STORAGE_KEY && e.newValue) applyTheme(e.newValue);
   });
