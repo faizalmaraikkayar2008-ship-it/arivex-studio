@@ -9,9 +9,11 @@ const ADMIN_PASSCODE = "arivex2026";
 
 const AGENCY_CONFIG = {
   name: "Arivex Studio",
-  // Default clickable Phone link (editable in Admin Mode)
+  // Default clickable Phone links (editable in Admin Portal)
   phoneNumber: "+910000000000",
   phoneDisplay: "+91 00000 00000",
+  phoneNumber2: "+910000000001",
+  phoneDisplay2: "+91 00000 00001",
   // Default Instagram ID / URL (editable in Admin Mode)
   instagramUrl: "https://instagram.com/your_instagram_id",
   instagramHandle: "@your_instagram_id",

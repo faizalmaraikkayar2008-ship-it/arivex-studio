@@ -227,7 +227,8 @@ function initCloudProjects() {
 
 function loadContactInfo() {
   const defaults = {
-    phone: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
+    phone1: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
+    phone2: AGENCY_CONFIG.phoneDisplay2 || AGENCY_CONFIG.phoneNumber2 || "+91 00000 00001",
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
     notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
@@ -236,7 +237,8 @@ function loadContactInfo() {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
-      phone: parsed.phone || defaults.phone,
+      phone1: parsed.phone1 || parsed.phone || defaults.phone1,
+      phone2: parsed.phone2 || defaults.phone2,
       instagram: parsed.instagram || defaults.instagram,
       notifyEmail: parsed.notifyEmail || defaults.notifyEmail
     };
@@ -304,7 +306,7 @@ function renderStats() {
   };
   setText("statProjects", `${projects.length} / ${MAX_PORTFOLIO_ITEMS}`);
   setText("statUnread", String(unread));
-  setText("statPhone", info.phone);
+  setText("statPhone", `${info.phone1} / ${info.phone2}`);
   setText("statInstagram", info.instagram);
 
   const counterEl = document.getElementById("portfolioLimitCounter");
@@ -434,10 +436,12 @@ function renderInbox() {
 
 function populateContactForms() {
   const info = loadContactInfo();
-  const phoneEl = document.getElementById("editPhone");
+  const phone1El = document.getElementById("editPhone1");
+  const phone2El = document.getElementById("editPhone2");
   const igEl = document.getElementById("editInstagram");
   const emailEl = document.getElementById("notifyEmail");
-  if (phoneEl) phoneEl.value = info.phone;
+  if (phone1El) phone1El.value = info.phone1;
+  if (phone2El) phone2El.value = info.phone2;
   if (igEl) igEl.value = info.instagram;
   if (emailEl) emailEl.value = info.notifyEmail;
 }
@@ -827,14 +831,15 @@ function initForms() {
     }
   });
 
-  // Contact Details
+  // Contact Details (Phone 1, Phone 2 & Instagram)
   document.getElementById("contactForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
     const msg = document.getElementById("contactMsg");
     const current = loadContactInfo();
-    const phone = document.getElementById("editPhone").value.trim() || "+91 00000 00000";
+    const phone1 = document.getElementById("editPhone1").value.trim() || "+91 00000 00000";
+    const phone2 = document.getElementById("editPhone2").value.trim() || "+91 00000 00001";
     const instagram = document.getElementById("editInstagram").value.trim() || "@your_instagram_id";
-    saveContactInfo({ ...current, phone, instagram });
+    saveContactInfo({ ...current, phone1, phone2, instagram });
     renderStats();
     if (msg) {
       msg.classList.remove("error");

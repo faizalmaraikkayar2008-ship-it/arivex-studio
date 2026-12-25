@@ -215,16 +215,28 @@
                 </div>
               </div>
 
-              <!-- Display Mode: Unified Black & Gold (Phone & Instagram ONLY) -->
+              <!-- Display Mode: Unified Black & Gold (Phone 1, Phone 2 & Instagram) -->
               <div class="contact-channels" id="contactDisplayList">
                 <a
                   href="tel:+910000000000"
-                  class="channel-card ripple-btn js-phone-link"
+                  class="channel-card ripple-btn js-phone1-link"
                 >
                   <div class="channel-icon" data-icon="phone" aria-hidden="true"></div>
                   <div class="channel-body">
-                    <span class="channel-label" data-i18n="labelPhone">Phone</span>
-                    <span class="channel-value" id="phoneDisplay">+91 00000 00000</span>
+                    <span class="channel-label" data-i18n="labelPhone1">Phone 1</span>
+                    <span class="channel-value" id="phone1Display">+91 00000 00000</span>
+                  </div>
+                  <span class="channel-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
+                </a>
+
+                <a
+                  href="tel:+910000000001"
+                  class="channel-card ripple-btn js-phone2-link"
+                >
+                  <div class="channel-icon" data-icon="phone" aria-hidden="true"></div>
+                  <div class="channel-body">
+                    <span class="channel-label" data-i18n="labelPhone2">Phone 2</span>
+                    <span class="channel-value" id="phone2Display">+91 00000 00001</span>
                   </div>
                   <span class="channel-arrow" data-icon="arrow-up-right" aria-hidden="true"></span>
                 </a>
@@ -327,9 +339,13 @@
             <p class="footer-copy-line">© <span id="currentYear">2026</span> Arivex Studio</p>
 
             <div class="footer-compact-links">
-              <a href="tel:+910000000000" class="footer-social js-phone-link">
+              <a href="tel:+910000000000" class="footer-social js-phone1-link">
                 <span data-icon="phone" aria-hidden="true"></span>
-                <span id="footerPhone">+91 00000 00000</span>
+                <span id="footerPhone1">+91 00000 00000</span>
+              </a>
+              <a href="tel:+910000000001" class="footer-social js-phone2-link">
+                <span data-icon="phone" aria-hidden="true"></span>
+                <span id="footerPhone2">+91 00000 00001</span>
               </a>
               <a href="#contact" class="footer-social js-instagram-link" target="_blank" rel="noopener noreferrer">
                 <span data-icon="instagram" aria-hidden="true"></span>
@@ -534,6 +550,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=8"></script>
+  <script type="module" src="./script.js?v=9"></script>
 </body>
 </html>

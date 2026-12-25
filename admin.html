@@ -127,7 +127,7 @@
           <strong class="stat-value gold-text" id="statUnread">0</strong>
         </div>
         <div class="stat-card">
-          <span class="stat-label">Active Phone</span>
+          <span class="stat-label">Active Phones</span>
           <strong class="stat-value stat-value-sm" id="statPhone">—</strong>
         </div>
         <div class="stat-card">
@@ -334,12 +334,16 @@
           <div class="stack-col">
             <div class="admin-card">
               <h2 class="card-title">Contact Details</h2>
-              <p class="card-desc">Updates Phone &amp; Instagram links displayed on the live site.</p>
+              <p class="card-desc">Updates Phone 1, Phone 2 &amp; Instagram links displayed on the live site.</p>
 
               <form class="admin-form" id="contactForm" novalidate>
                 <div class="field-group">
-                  <label class="field-label" for="editPhone">Phone Number</label>
-                  <input type="text" id="editPhone" class="field-input" placeholder="+91 98765 43210" autocomplete="off" />
+                  <label class="field-label" for="editPhone1">Phone Number 1</label>
+                  <input type="text" id="editPhone1" class="field-input" placeholder="+91 98765 43210" autocomplete="off" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="editPhone2">Phone Number 2</label>
+                  <input type="text" id="editPhone2" class="field-input" placeholder="+91 98765 43211" autocomplete="off" />
                 </div>
                 <div class="field-group">
                   <label class="field-label" for="editInstagram">Instagram ID or URL</label>
@@ -434,6 +438,6 @@
 
   <script src="data.js"></script>
   <script type="module" src="./firebase-db.js?v=7"></script>
-  <script src="./admin.js?v=7"></script>
+  <script src="./admin.js?v=9"></script>
 </body>
 </html>

@@ -300,6 +300,8 @@ const I18N = {
       "Editorial Retouching & Finishing": "Editorial Retouching & Finishing"
     },
     labelPhone: "Phone",
+    labelPhone1: "Phone 1",
+    labelPhone2: "Phone 2",
     labelInstagram: "Instagram",
     labelPhoneNumber: "Phone Number",
     labelInstagramInput: "Instagram ID or URL",
@@ -439,6 +441,8 @@ const I18N = {
       "Editorial Retouching & Finishing": "ரீடச்சிங் & ஃபினிஷிங்"
     },
     labelPhone: "தொலைபேசி",
+    labelPhone1: "தொலைபேசி 1",
+    labelPhone2: "தொலைபேசி 2",
     labelInstagram: "இன்ஸ்டாகிராம்",
     labelPhoneNumber: "தொலைபேசி எண்",
     labelInstagramInput: "இன்ஸ்டாகிராம் ID அல்லது இணைப்பு",
@@ -559,7 +563,8 @@ function addInquiryToInbox(data) {
    ============================================================ */
 function loadContactInfo() {
   const defaults = {
-    phone: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
+    phone1: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
+    phone2: AGENCY_CONFIG.phoneDisplay2 || AGENCY_CONFIG.phoneNumber2 || "+91 00000 00001",
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
     notifyEmail: AGENCY_CONFIG.notifyEmail || "your-email@gmail.com"
   };
@@ -568,7 +573,8 @@ function loadContactInfo() {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw);
     return {
-      phone: parsed.phone || defaults.phone,
+      phone1: parsed.phone1 || parsed.phone || defaults.phone1,
+      phone2: parsed.phone2 || defaults.phone2,
       instagram: parsed.instagram || defaults.instagram,
       notifyEmail: parsed.notifyEmail || defaults.notifyEmail
     };
@@ -599,9 +605,11 @@ function normalizeInstagram(input) {
 function applyContactLinks() {
   const info = loadContactInfo();
   const ig = normalizeInstagram(info.instagram);
-  const telHref = `tel:${(info.phone || "").replace(/[^\d+]/g, "")}`;
+  const telHref1 = `tel:${(info.phone1 || "").replace(/[^\d+]/g, "")}`;
+  const telHref2 = `tel:${(info.phone2 || "").replace(/[^\d+]/g, "")}`;
 
-  document.querySelectorAll(".js-phone-link").forEach((a) => a.setAttribute("href", telHref));
+  document.querySelectorAll(".js-phone1-link").forEach((a) => a.setAttribute("href", telHref1));
+  document.querySelectorAll(".js-phone2-link").forEach((a) => a.setAttribute("href", telHref2));
   document.querySelectorAll(".js-instagram-link").forEach((a) => a.setAttribute("href", ig.url));
 
   const setText = (id, val) => {
@@ -609,8 +617,10 @@ function applyContactLinks() {
     if (el) el.textContent = val;
   };
 
-  setText("phoneDisplay", info.phone);
-  setText("footerPhone", info.phone);
+  setText("phone1Display", info.phone1);
+  setText("phone2Display", info.phone2);
+  setText("footerPhone1", info.phone1);
+  setText("footerPhone2", info.phone2);
   setText("instagramHandle", ig.handle);
   setText("footerInstagram", ig.handle);
   setText("currentYear", new Date().getFullYear());
