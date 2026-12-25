@@ -1,10 +1,77 @@
 /**
- * Arivex Studio — Public User-Only Multi-View Controller
+ * Arivex Studio — Public User-Only Multi-View Controller (ES Module)
+ * - Direct Firebase v10.12.0 Cloud Firestore real-time "projects" sync
  * - Zero WhatsApp: Phone (tel:) + Instagram ONLY
  * - Web3Forms direct email notifications (zero-backend FormData API)
- * - Read-only portfolio & contact synced with standalone admin.html portal
  * - Full English / Tamil (தமிழ்) switcher
  */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyApwf-XNptAuVoZvdqSFOL9-QWDNbw_f5I",
+  authDomain: "arivex-studio.firebaseapp.com",
+  projectId: "arivex-studio",
+  storageBucket: "arivex-studio.firebasestorage.app",
+  messagingSenderId: "859916200360",
+  appId: "1:859916200360:web:12031eea2ee4635ded959d",
+  measurementId: "G-D2QNKVHXRH"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const projectsCol = collection(db, "projects");
+
+function toTimestampMs(val) {
+  if (!val) return 0;
+  if (typeof val === "number") return val;
+  if (typeof val.toMillis === "function") return val.toMillis();
+  if (typeof val.seconds === "number") return val.seconds * 1000;
+  return 0;
+}
+
+function mapCloudProject(docSnap) {
+  const data = docSnap.data() || {};
+  const link = data.link || data.liveUrl || "";
+  const image = data.image || data.mediaData || "";
+  const createdAt = toTimestampMs(data.createdAt);
+  const mediaType =
+    data.mediaType && data.mediaType !== "none"
+      ? data.mediaType
+      : image
+        ? image.startsWith("data:video/")
+          ? "video"
+          : "image"
+        : "none";
+
+  return {
+    id: docSnap.id,
+    title: data.title || "Untitled Project",
+    category: data.category || "Web & App Development",
+    tag: data.tag || data.category || "Web & App Development",
+    client: data.client || "Arivex Studio",
+    year: data.year || String(new Date().getFullYear()),
+    description: data.description || "",
+    overview: data.overview || data.description || "",
+    link,
+    liveUrl: link,
+    image,
+    mediaData: image,
+    mediaType,
+    createdAt,
+    isUserProject: true
+  };
+}
+
+window.ArivexUserCloud = {
+  db,
+  addProject: (data) => addDoc(projectsCol, { ...data, createdAt: Date.now() })
+};
 
 const ICONS = {
   phone: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`,
@@ -1501,25 +1568,38 @@ function getAllPortfolioItems() {
 }
 
 function initCloudPortfolio() {
-  const connect = () => {
-    if (!window.ArivexCloud || cloudUnsubscribe) return;
-    cloudUnsubscribe = window.ArivexCloud.subscribeProjects(
-      (items) => {
+  if (cloudUnsubscribe) return;
+  try {
+    cloudUnsubscribe = onSnapshot(
+      projectsCol,
+      (snapshot) => {
+        const items = snapshot.docs
+          .map(mapCloudProject)
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         cloudProjects = items;
         cloudLoaded = true;
         cloudError = "";
+        console.info(`[Arivex Studio] Loaded ${items.length} project(s) from Firestore.`);
         renderPortfolioContent();
       },
       (err) => {
+        const code = err && err.code ? `[${err.code}] ` : "";
+        const detail = `${code}${(err && err.message) || "Unable to load projects from Firebase."}`;
         cloudLoaded = true;
-        cloudError = (err && err.message) || "Unable to load projects from Firebase.";
-        console.warn("Firestore portfolio sync error:", err);
+        cloudError = detail;
+        console.error("[Arivex Studio] Firestore onSnapshot error:", err);
         renderPortfolioContent();
+        alert(`Firebase Portfolio Error: ${detail}`);
       }
     );
-  };
-  if (window.ArivexCloud) connect();
-  else window.addEventListener("arivex:firebase-ready", connect, { once: true });
+  } catch (err) {
+    const detail = (err && err.message) || "Failed to initialize Firestore listener.";
+    cloudLoaded = true;
+    cloudError = detail;
+    console.error("[Arivex Studio] Firestore listener exception:", err);
+    renderPortfolioContent();
+    alert(`Firebase Portfolio Error: ${detail}`);
+  }
 }
 
 function getMediaSrc(item) {
@@ -1579,7 +1659,9 @@ function renderPortfolioContent() {
         ? t("noProjectsAll")
         : `${t("noProjectsIn")} ${getCategoryLabel(activeCategory)}`;
 
-    if (!cloudLoaded && window.location.protocol !== "file:") {
+    if (cloudError) {
+      heading = `Firebase Error: ${cloudError}`;
+    } else if (!cloudLoaded) {
       heading = currentLang === "ta" ? "திட்டங்கள் ஏற்றப்படுகின்றன..." : "Loading live projects...";
     }
 
@@ -2339,9 +2421,9 @@ function initBackToAdminPill() {
 }
 
 /* ============================================================
-   INIT
+   INIT (Safe for ES Module timing when DOMContentLoaded already fired)
    ============================================================ */
-document.addEventListener("DOMContentLoaded", () => {
+function initApp() {
   initAntiCopyProtection();
   initBackToAdminPill();
   hydrateIcons();
@@ -2371,7 +2453,13 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === CATEGORIES_STORAGE_KEY) { renderFilterTabs(); renderPortfolioContent(); }
     if (e.key === THEME_STORAGE_KEY && e.newValue) applyTheme(e.newValue);
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp, { once: true });
+} else {
+  initApp();
+}
 
 /* ============================================================
    PWA SERVICE WORKER REGISTRATION (Skips file:// to avoid errors)
@@ -2379,9 +2467,11 @@ document.addEventListener("DOMContentLoaded", () => {
 function registerServiceWorker() {
   if (!("serviceWorker" in navigator)) return;
   if (window.location.protocol !== "https:" && window.location.protocol !== "http:") return;
-  window.addEventListener("load", () => {
+  const doRegister = () => {
     navigator.serviceWorker.register("sw.js").catch(() => {
       /* gracefully ignore registration issues in restricted environments */
     });
-  });
+  };
+  if (document.readyState === "complete") doRegister();
+  else window.addEventListener("load", doRegister, { once: true });
 }
