@@ -586,8 +586,8 @@ function loadContactInfo() {
   };
   return {
     phone1: (cloudContact && (cloudContact.phone1 || cloudContact.phone)) || defaults.phone1,
-    phone2: (cloudContact && cloudContact.phone2) || defaults.phone2,
-    instagram: (cloudContact && cloudContact.instagram) || defaults.instagram,
+    phone2: cloudContact && cloudContact.phone2 !== undefined ? cloudContact.phone2 : defaults.phone2,
+    instagram: (cloudContact && (cloudContact.instagram || cloudContact.instagramId || cloudContact.insta)) || defaults.instagram,
     notifyEmail: defaults.notifyEmail
   };
 }
@@ -606,7 +606,9 @@ function initCloudContact() {
       },
       (err) => {
         const code = err && err.code ? `[${err.code}] ` : "";
-        console.error("[Arivex Studio] Firestore contact sync error:", `${code}${(err && err.message) || ""}`, err);
+        const detail = `${code}${(err && err.message) || "Check Firestore Rules for /settings/contact."}`;
+        console.error("[Arivex Studio] Firestore contact sync error:", detail, err);
+        showInquiryToast(`Contact sync error: ${detail}`, true);
       }
     );
   } catch (err) {
@@ -633,8 +635,14 @@ function applyContactLinks() {
   const telHref1 = `tel:${(info.phone1 || "").replace(/[^\d+]/g, "")}`;
   const telHref2 = `tel:${(info.phone2 || "").replace(/[^\d+]/g, "")}`;
 
-  document.querySelectorAll(".js-phone1-link").forEach((a) => a.setAttribute("href", telHref1));
-  document.querySelectorAll(".js-phone2-link").forEach((a) => a.setAttribute("href", telHref2));
+  document.querySelectorAll(".js-phone1-link").forEach((a) => {
+    a.setAttribute("href", telHref1);
+    a.hidden = !info.phone1;
+  });
+  document.querySelectorAll(".js-phone2-link").forEach((a) => {
+    a.setAttribute("href", telHref2);
+    a.hidden = !info.phone2;
+  });
   document.querySelectorAll(".js-instagram-link").forEach((a) => a.setAttribute("href", ig.url));
 
   const setText = (id, val) => {
