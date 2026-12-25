@@ -591,7 +591,9 @@ function loadContactInfo() {
   return {
     phone1: (cloudContact && (cloudContact.phone1 || cloudContact.phone)) || defaults.phone1,
     phone2: cloudContact && cloudContact.phone2 !== undefined ? cloudContact.phone2 : defaults.phone2,
-    phone3: cloudContact && cloudContact.phone3 !== undefined ? cloudContact.phone3 : defaults.phone3,
+    phone3: cloudContact
+      ? (cloudContact.phone3 || cloudContact.phoneNumber3 || "")
+      : defaults.phone3,
     instagram: (cloudContact && (cloudContact.instagram || cloudContact.instagramId || cloudContact.insta)) || defaults.instagram,
     notifyEmail: defaults.notifyEmail
   };
@@ -607,6 +609,19 @@ function initCloudContact() {
           cloudContact = snap.data() || {};
           console.info("[Arivex Studio] Loaded contact details from Firestore:", cloudContact);
           applyContactLinks();
+
+          // Explicitly update Phone 3 card text & tel: link directly from Firestore data
+          const p3 = String(cloudContact.phone3 || cloudContact.phoneNumber3 || "").trim();
+          const p3Text = document.getElementById("publicPhone3");
+          const p3Link = document.getElementById("publicPhone3Link");
+          const p3Footer = document.getElementById("footerPhone3");
+          const p3Tel = p3 ? `tel:${p3.replace(/[^\d+]/g, "")}` : "";
+          if (p3Text) p3Text.textContent = p3;
+          if (p3Footer) p3Footer.textContent = p3;
+          if (p3Link) {
+            if (p3) p3Link.setAttribute("href", p3Tel);
+            p3Link.hidden = !p3;
+          }
         }
       },
       (err) => {
@@ -662,7 +677,7 @@ function applyContactLinks() {
 
   setText("phone1Display", info.phone1);
   setText("phone2Display", info.phone2);
-  setText("phone3Display", info.phone3);
+  setText("publicPhone3", info.phone3);
   setText("footerPhone1", info.phone1);
   setText("footerPhone2", info.phone2);
   setText("footerPhone3", info.phone3);
