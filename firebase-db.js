@@ -8,6 +8,7 @@ import {
   getFirestore,
   collection,
   addDoc,
+  setDoc,
   deleteDoc,
   doc,
   getDocs,
@@ -27,6 +28,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const projectsCol = collection(db, "projects");
+const contactDocRef = doc(db, "settings", "contact");
 
 function toTimestampMs(val) {
   if (!val) return 0;
@@ -114,6 +116,31 @@ async function deleteProject(docId) {
   await deleteDoc(doc(db, "projects", docId));
 }
 
+function subscribeContact(onUpdate, onError) {
+  return onSnapshot(
+    contactDocRef,
+    (snap) => {
+      const data = snap.exists() ? snap.data() || {} : null;
+      if (typeof onUpdate === "function") onUpdate(data);
+    },
+    (err) => {
+      console.error("[ArivexCloud] Contact snapshot error:", err);
+      if (typeof onError === "function") onError(err);
+    }
+  );
+}
+
+async function saveContact(contactData) {
+  const payload = {
+    phone1: contactData.phone1 || "",
+    phone2: contactData.phone2 || "",
+    instagram: contactData.instagram || "",
+    updatedAt: Date.now()
+  };
+  await setDoc(contactDocRef, payload, { merge: true });
+  return payload;
+}
+
 window.ArivexCloud = {
   app,
   db,
@@ -121,7 +148,9 @@ window.ArivexCloud = {
   subscribeProjects,
   fetchProjects,
   addProject,
-  deleteProject
+  deleteProject,
+  subscribeContact,
+  saveContact
 };
 
 console.info("[ArivexCloud] Firestore initialized for project:", firebaseConfig.projectId);

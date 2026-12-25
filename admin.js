@@ -21,6 +21,8 @@ let toastTimer = null;
 let cloudProjects = [];
 let cloudUnsubscribe = null;
 let cloudSyncReady = false;
+let cloudContact = null;
+let contactUnsubscribe = null;
 
 function escapeHtml(str) {
   return String(str || "")
@@ -213,6 +215,24 @@ function initCloudProjects() {
         alert(`Firebase Sync Error: ${msg}`);
       }
     );
+
+    if (!contactUnsubscribe && window.ArivexCloud.subscribeContact) {
+      contactUnsubscribe = window.ArivexCloud.subscribeContact(
+        (data) => {
+          if (data) {
+            cloudContact = data;
+            populateContactForms();
+            renderStats();
+          }
+        },
+        (err) => {
+          const code = err && err.code ? `[${err.code}] ` : "";
+          const msg = `${code}${(err && err.message) || "Check Firestore Rules for /settings/contact."}`;
+          console.error("Firestore contact sync error:", err);
+          showToast(`Contact sync error: ${msg}`, true);
+        }
+      );
+    }
   };
   if (window.ArivexCloud) connect();
   else {
@@ -232,19 +252,21 @@ function loadContactInfo() {
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
     notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
+  let localNotify = defaults.notifyEmail;
   try {
     const raw = localStorage.getItem(CONTACT_STORAGE_KEY);
-    if (!raw) return defaults;
-    const parsed = JSON.parse(raw);
-    return {
-      phone1: parsed.phone1 || parsed.phone || defaults.phone1,
-      phone2: parsed.phone2 || defaults.phone2,
-      instagram: parsed.instagram || defaults.instagram,
-      notifyEmail: parsed.notifyEmail || defaults.notifyEmail
-    };
-  } catch {
-    return defaults;
-  }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.notifyEmail) localNotify = parsed.notifyEmail;
+    }
+  } catch { /* ignore */ }
+
+  return {
+    phone1: (cloudContact && cloudContact.phone1) || defaults.phone1,
+    phone2: (cloudContact && cloudContact.phone2) || defaults.phone2,
+    instagram: (cloudContact && cloudContact.instagram) || defaults.instagram,
+    notifyEmail: localNotify
+  };
 }
 
 function saveContactInfo(info) {
@@ -831,22 +853,59 @@ function initForms() {
     }
   });
 
-  // Contact Details (Phone 1, Phone 2 & Instagram)
-  document.getElementById("contactForm")?.addEventListener("submit", (e) => {
+  // Contact Details (Saves Phone 1, Phone 2 & Instagram directly to Firestore settings/contact)
+  document.getElementById("contactForm")?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const msg = document.getElementById("contactMsg");
-    const current = loadContactInfo();
+    const submitBtn = e.target.querySelector('button[type="submit"]');
+    if (msg) msg.classList.remove("error", "success");
+
+    if (!window.ArivexCloud || !window.ArivexCloud.saveContact) {
+      const errText = window.location.protocol === "file:"
+        ? "Open via http/https (file:// blocks Firebase)."
+        : "Firebase module failed to load. Refresh (Ctrl + F5).";
+      if (msg) { msg.classList.add("error"); msg.textContent = errText; }
+      alert(errText);
+      return;
+    }
+
     const phone1 = document.getElementById("editPhone1").value.trim() || "+91 00000 00000";
     const phone2 = document.getElementById("editPhone2").value.trim() || "+91 00000 00001";
     const instagram = document.getElementById("editInstagram").value.trim() || "@your_instagram_id";
-    saveContactInfo({ ...current, phone1, phone2, instagram });
-    renderStats();
-    if (msg) {
-      msg.classList.remove("error");
-      msg.classList.add("success");
-      msg.textContent = "Contact details saved and synced!";
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving to Cloud...";
     }
-    showToast("Contact details saved!");
+
+    try {
+      await Promise.race([
+        window.ArivexCloud.saveContact({ phone1, phone2, instagram, updatedAt: Date.now() }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Request timed out (15s). Check Firestore Rules for /settings/contact.")), 15000)
+        )
+      ]);
+      cloudContact = { phone1, phone2, instagram, updatedAt: Date.now() };
+      renderStats();
+      if (msg) {
+        msg.classList.add("success");
+        msg.textContent = "Contact Saved to Cloud! ✓";
+      }
+      showToast("Contact Saved to Cloud! ✓");
+      alert("Contact Saved to Cloud! ✓");
+    } catch (err) {
+      const code = err && err.code ? `[${err.code}] ` : "";
+      const detail = `${code}${(err && err.message) || "Failed to save contact details."}`;
+      console.error("[ArivexAdmin] Contact save failed:", err);
+      if (msg) { msg.classList.add("error"); msg.textContent = `Firebase Error: ${detail}`; }
+      showToast(`Firebase Error: ${detail}`, true);
+      alert(`Firebase Error: ${detail}`);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Save Contact Details";
+      }
+    }
   });
 
   // Notification Email
@@ -926,4 +985,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === CATEGORIES_STORAGE_KEY) { renderCategoryPills(); updateUploadVisibility(); renderProjects(); }
     if (e.key === CONTACT_STORAGE_KEY) { populateContactForms(); renderStats(); }
   });
+
+  // Register Service Worker for standalone PWA / PWABuilder support
+  if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.protocol === "http:")) {
+    const registerSw = () => {
+      navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {
+        /* ignore registration errors in restricted contexts */
+      });
+    };
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw, { once: true });
+  }
 });
