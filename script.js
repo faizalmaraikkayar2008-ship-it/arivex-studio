@@ -2576,7 +2576,8 @@ function initBackToAdminPill() {
 
 /* ============================================================
    HOME-ONLY INTRO: SINGLE 'A' -> 28 SWARMING CURSOR ARROWS
-   -> LIVE WIREFRAME PRINTING -> AMBIENT FLOATING ARROWS
+   -> SEQUENTIAL TOP-TO-BOTTOM CLIP-PATH PRINT WITH SCANLINE
+   -> CLEAN AMBIENT BACKGROUND ARROWS (ZERO LINES/DRAWINGS)
    (Leaves .hero-3d-title animation & all other tabs untouched)
    ============================================================ */
 function initHomeCursorIntro() {
@@ -2588,6 +2589,26 @@ function initHomeCursorIntro() {
 
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const PRINT_SELECTORS = [
+    ".hero-3d-title",
+    ".hero-sub-badge",
+    ".hero-explore-btn",
+    "#doorsSection"
+  ];
+
+  const getPrintEls = () =>
+    PRINT_SELECTORS.map((sel) => home.querySelector(sel)).filter(Boolean);
+
+  const setPrintProgress = (selector, p) => {
+    const el = home.querySelector(selector);
+    if (!el) return;
+    el.style.setProperty("--print-p", String(Math.max(0, Math.min(1, p)).toFixed(4)));
+  };
+
+  const clearPrintProps = () => {
+    getPrintEls().forEach((el) => el.style.removeProperty("--print-p"));
+  };
 
   const clearIntroClasses = () => {
     home.classList.remove(
@@ -2601,8 +2622,12 @@ function initHomeCursorIntro() {
 
   if (prefersReduced) {
     clearIntroClasses();
+    clearPrintProps();
     return;
   }
+
+  // Ensure all 4 elements start fully masked for progressive printing
+  PRINT_SELECTORS.forEach((sel) => setPrintProgress(sel, 0));
 
   let w = window.innerWidth;
   let h = window.innerHeight;
@@ -2632,17 +2657,7 @@ function initHomeCursorIntro() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Helper to flash a brief, delicate reveal outline on a Hero element (fades immediately)
-  const flashEl = (selector) => {
-    const el = home.querySelector(selector);
-    if (!el) return;
-    el.classList.remove("hero-print-flash");
-    void el.offsetWidth;
-    el.classList.add("hero-print-flash");
-    setTimeout(() => el.classList.remove("hero-print-flash"), 740);
-  };
-
-  // Spawn 28 sleek white & gold mouse cursor arrows (ZERO lines, ZERO trails!)
+  // Spawn 28 sleek white & gold mouse cursor arrows (ZERO trails, ZERO boxes)
   const CURSOR_COUNT = 28;
   const cursors = Array.from({ length: CURSOR_COUNT }, (_, i) => {
     const edge = i % 4;
@@ -2661,7 +2676,7 @@ function initHomeCursorIntro() {
       phase: (Math.PI * 2 * i) / CURSOR_COUNT,
       isGold: i % 3 === 0,
       scale: 0.78 + Math.random() * 0.4,
-      targetGroup: i % 3, // 0=title, 1=subtitle, 2=CTA button
+      lane: (i + 0.5) / CURSOR_COUNT,
       // Ambient gentle floating state
       ax: Math.random() * w,
       ay: Math.random() * h,
@@ -2672,7 +2687,7 @@ function initHomeCursorIntro() {
     };
   });
 
-  // Draw clean mouse cursor arrow silhouette ONLY — NO trails, NO lines
+  // Draw clean mouse cursor arrow silhouette ONLY
   const drawCursorArrow = (x, y, rot, scale, isGold, alpha) => {
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     ctx.save();
@@ -2707,26 +2722,72 @@ function initHomeCursorIntro() {
     ctx.restore();
   };
 
-  const getElementTarget = (groupIdx, i) => {
-    const sel = groupIdx === 0 ? ".hero-3d-title" : groupIdx === 1 ? ".hero-sub-badge" : ".hero-explore-btn";
-    const el = home.querySelector(sel);
-    if (!el) return { x: w * 0.5, y: h * 0.5 };
-    const r = el.getBoundingClientRect();
-    const hr = home.getBoundingClientRect();
-    const frac = ((i * 0.37) % 1);
-    return {
-      x: (r.left - hr.left) + r.width * frac,
-      y: (r.top - hr.top) + r.height * (0.25 + ((i * 0.53) % 0.5))
-    };
+  // Draw sleek glowing gold & cyan horizontal print scanline at the wipe edge
+  const drawPrintScanline = (left, right, y, alpha) => {
+    if (alpha <= 0.01 || y < -24 || y > h + 24) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const spanLeft = Math.max(0, left - 26);
+    const spanRight = Math.min(w, right + 26);
+    const spanWidth = Math.max(40, spanRight - spanLeft);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    // Soft glow band trailing directly above the scanline
+    const bandGrad = ctx.createLinearGradient(0, y - 22, 0, y + 6);
+    bandGrad.addColorStop(0, "rgba(244, 212, 124, 0)");
+    bandGrad.addColorStop(0.68, isLight ? "rgba(201, 154, 36, 0.14)" : "rgba(56, 189, 248, 0.12)");
+    bandGrad.addColorStop(1, "rgba(244, 212, 124, 0)");
+    ctx.fillStyle = bandGrad;
+    ctx.fillRect(spanLeft, y - 22, spanWidth, 28);
+
+    // Crisp luminous gold/cyan scanline core
+    const lineGrad = ctx.createLinearGradient(spanLeft, y, spanRight, y);
+    lineGrad.addColorStop(0, "rgba(244, 212, 124, 0)");
+    lineGrad.addColorStop(0.18, isLight ? "rgba(14, 165, 233, 0.85)" : "rgba(56, 189, 248, 0.92)");
+    lineGrad.addColorStop(0.5, isLight ? "rgba(201, 154, 36, 1)" : "rgba(255, 243, 196, 1)");
+    lineGrad.addColorStop(0.82, isLight ? "rgba(201, 154, 36, 0.92)" : "rgba(244, 212, 124, 0.95)");
+    lineGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+
+    ctx.shadowColor = isLight ? "rgba(201, 154, 36, 0.5)" : "rgba(244, 212, 124, 0.82)";
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = lineGrad;
+    ctx.fillRect(spanLeft, y - 1.5, spanWidth, 3);
+
+    // Razor-thin bright highlight filament
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.95)";
+    ctx.fillRect(spanLeft + spanWidth * 0.14, y - 0.5, spanWidth * 0.72, 1);
+
+    ctx.restore();
   };
 
-  const SWARM_END = 1.25;   // Swarm around glowing metallic gold 'A'
-  const REVEAL_END = 2.55;  // Sequential reveal of Title -> Subtitle -> CTA
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  const SWARM_END = 1.15;   // 0.00 - 1.15s: swarm around glowing gold 'A'
+  const STEP1_END = 1.90;   // 1.15 - 1.90s: Step 1 -> Print 'ARIVEX STUDIO' title
+  const STEP2_END = 2.45;   // 1.90 - 2.45s: Step 2 -> Print subtitle line
+  const STEP3_END = 3.15;   // 2.45 - 3.15s: Step 3 -> Print Explore button & 3D Doors
+  const PRINT_END = 3.25;   // 3.25s+: push arrows to clean ambient background
+
   const startTime = performance.now();
-  let didTitle = false;
-  let didSub = false;
-  let didCta = false;
+  let didDissolve = false;
+  let didRevealCta = false;
   let didFinish = false;
+
+  const getRelRect = (selector) => {
+    const el = home.querySelector(selector);
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    const hr = home.getBoundingClientRect();
+    return {
+      left: r.left - hr.left,
+      right: r.right - hr.left,
+      top: r.top - hr.top,
+      width: r.width,
+      height: r.height
+    };
+  };
 
   const tick = (now) => {
     const elapsed = (now - startTime) / 1000;
@@ -2735,6 +2796,7 @@ function initHomeCursorIntro() {
     if (activeView !== "home") {
       if (!didFinish && elapsed > 0.25) {
         clearIntroClasses();
+        clearPrintProps();
         didFinish = true;
       }
       ctx.clearRect(0, 0, w, h);
@@ -2748,62 +2810,114 @@ function initHomeCursorIntro() {
 
     if (!didFinish) {
       if (elapsed < SWARM_END) {
-        // Phase 1: 28 sleek cursor arrows swarm & orbit around 'A'
+        // Phase 1: 28 sleek cursor arrows swarm & orbit around glowing gold 'A' (ZERO lines)
         cursors.forEach((c) => {
-          const ang = c.phase + elapsed * c.speed * 1.6;
-          const pull = Math.min(1, elapsed / 0.52);
+          const ang = c.phase + elapsed * c.speed * 1.65;
+          const pull = Math.min(1, elapsed / 0.5);
           const rr = c.radius * (1 - 0.14 * Math.sin(elapsed * 5 + c.phase));
           const tx = cx + Math.cos(ang) * rr;
           const ty = cy + Math.sin(ang) * (rr * 0.62);
-          c.x += (tx - c.x) * (0.09 + pull * 0.14);
-          c.y += (ty - c.y) * (0.09 + pull * 0.14);
+          c.x += (tx - c.x) * (0.09 + pull * 0.15);
+          c.y += (ty - c.y) * (0.09 + pull * 0.15);
           c.angle = ang + Math.PI * 0.5;
           drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.94);
         });
-      } else if (elapsed < REVEAL_END) {
-        // Phase 2: Fly across hero to reveal Title -> Subtitle -> CTA sequentially
-        const rt = elapsed - SWARM_END;
-        if (!didTitle) {
-          didTitle = true;
+      } else if (elapsed < PRINT_END) {
+        if (!didDissolve) {
+          didDissolve = true;
           home.classList.add("is-intro-printing", "is-intro-dissolve");
-          flashEl(".hero-3d-title");
-        }
-        if (!didSub && rt > 0.42) {
-          didSub = true;
-          home.classList.add("is-intro-reveal-sub");
-          flashEl(".hero-sub-badge");
-        }
-        if (!didCta && rt > 0.78) {
-          didCta = true;
-          home.classList.add("is-intro-reveal-cta");
-          flashEl(".hero-explore-btn");
         }
 
-        const fadeBg = Math.max(0, 1 - rt / 1.15);
-        cursors.forEach((c, idx) => {
-          const tgt = getElementTarget(c.targetGroup, idx);
-          const dx = tgt.x - c.x;
-          const dy = tgt.y - c.y;
-          c.x += dx * 0.14;
-          c.y += dy * 0.14;
-          c.angle = Math.atan2(dy, dx) + Math.PI * 0.5;
-          const a = c.ambient ? 0.34 + fadeBg * 0.56 : fadeBg * 0.85;
-          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.92, c.isGold, a);
+        const activeScans = [];
+        if (elapsed < STEP1_END) {
+          // Step 1: Print 'ARIVEX STUDIO' title top-to-bottom
+          const p1 = easeOutCubic((elapsed - SWARM_END) / (STEP1_END - SWARM_END));
+          setPrintProgress(".hero-3d-title", p1);
+          setPrintProgress(".hero-sub-badge", 0);
+          setPrintProgress(".hero-explore-btn", 0);
+          setPrintProgress("#doorsSection", 0);
+          const rect = getRelRect(".hero-3d-title");
+          if (rect) activeScans.push({ rect, p: p1 });
+        } else if (elapsed < STEP2_END) {
+          // Step 2: Print subtitle line below title
+          const p2 = easeOutCubic((elapsed - STEP1_END) / (STEP2_END - STEP1_END));
+          setPrintProgress(".hero-3d-title", 1);
+          setPrintProgress(".hero-sub-badge", p2);
+          setPrintProgress(".hero-explore-btn", 0);
+          setPrintProgress("#doorsSection", 0);
+          const rect = getRelRect(".hero-sub-badge");
+          if (rect) activeScans.push({ rect, p: p2 });
+        } else {
+          // Step 3: Print 'Explore Services' button and 3D Doors section below
+          const p3 = easeOutCubic(Math.min(1, (elapsed - STEP2_END) / (STEP3_END - STEP2_END)));
+          setPrintProgress(".hero-3d-title", 1);
+          setPrintProgress(".hero-sub-badge", 1);
+          setPrintProgress(".hero-explore-btn", p3);
+          setPrintProgress("#doorsSection", p3);
+          if (!didRevealCta && p3 > 0.65) {
+            didRevealCta = true;
+            home.classList.add("is-intro-reveal-cta");
+          }
+          const btnRect = getRelRect(".hero-explore-btn");
+          if (btnRect) activeScans.push({ rect: btnRect, p: p3 });
+          const doorsRect = getRelRect("#doorsSection");
+          if (doorsRect && doorsRect.top < h) {
+            activeScans.push({ rect: doorsRect, p: p3 });
+          }
+        }
+
+        // Draw luminous gold/cyan scanline on every actively printing element
+        const scanAlpha = elapsed > STEP3_END
+          ? Math.max(0, 1 - (elapsed - STEP3_END) / (PRINT_END - STEP3_END))
+          : 1;
+
+        activeScans.forEach((scan) => {
+          if (scan.p > 0.01 && scan.p < 0.999) {
+            const scanY = Math.min(h - 14, Math.max(14, scan.rect.top + scan.rect.height * scan.p));
+            drawPrintScanline(scan.rect.left, scan.rect.right, scanY, scanAlpha);
+          }
         });
 
-        if (rt > 0.92) {
-          home.classList.remove("is-intro-playing");
-        }
+        // Cursor arrows sweep horizontally along the active scanline edge
+        const primary = activeScans[0];
+        const fadeToAmbient = elapsed > STEP3_END
+          ? Math.max(0, 1 - (elapsed - STEP3_END) / (PRINT_END - STEP3_END))
+          : 1;
+
+        cursors.forEach((c, idx) => {
+          let tx = cx;
+          let ty = cy;
+          const scanTarget = (activeScans.length > 1 && idx % 3 === 0) ? activeScans[1] : primary;
+          if (scanTarget) {
+            const rawY = scanTarget.rect.top + scanTarget.rect.height * scanTarget.p;
+            const scanY = Math.min(h - 24, Math.max(20, rawY));
+            const sweep = Math.sin(elapsed * 8.5 + c.phase * 1.4) * 0.44 + 0.5;
+            const mix = c.lane * 0.65 + sweep * 0.35;
+            const pad = 18;
+            tx = (scanTarget.rect.left - pad) + (scanTarget.rect.width + pad * 2) * mix;
+            ty = scanY + Math.sin(elapsed * 14 + idx) * 6;
+          }
+          const dx = tx - c.x;
+          const dy = ty - c.y;
+          c.x += dx * 0.2;
+          c.y += dy * 0.2;
+          const targetAngle = Math.atan2(dy, dx) + Math.PI * 0.5;
+          c.angle = targetAngle;
+          const alpha = c.ambient ? 0.28 + fadeToAmbient * 0.66 : fadeToAmbient * 0.9;
+          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.9, c.isGold, alpha);
+        });
       } else {
+        // Done! Clear all intro classes & clip-paths so zero lines/scanlines remain
         didFinish = true;
         clearIntroClasses();
+        clearPrintProps();
         cursors.forEach((c) => {
           c.ax = c.x;
           c.ay = c.y;
         });
       }
     } else {
-      // Phase 3: PURE ambient floating cursor arrows (ZERO lines, ZERO boxes, ZERO trails)
+      // Phase 3: PURE ambient floating cursor arrows in background (ZERO lines, ZERO drawings)
       cursors.forEach((c) => {
         if (!c.ambient) return;
 
@@ -2832,7 +2946,7 @@ function initHomeCursorIntro() {
 
         c.rot += (targetRot - c.rot) * 0.06;
         const bobY = Math.sin(now * 0.0009 + c.phase) * 7;
-        drawCursorArrow(c.ax, c.ay + bobY, c.rot, c.scale * 0.82, c.isGold, 0.34);
+        drawCursorArrow(c.ax, c.ay + bobY, c.rot, c.scale * 0.8, c.isGold, 0.28);
       });
     }
 
@@ -2845,6 +2959,7 @@ function initHomeCursorIntro() {
 /* ============================================================
    5 PHOTOREALISTIC 3D ARCHITECTURAL LUXURY DOORS
    (Dark Walnut, Matte Obsidian, Deep Mahogany, Royal Navy, Espresso)
+   Pure inward-opening doors — NO 'Tap to Open' badge/pill
    ============================================================ */
 const ARCH_DOORS = [
   {
@@ -2930,7 +3045,6 @@ function renderHomeDoors() {
 
           <div class="door-panel-bevel door-panel-bottom">
             <p class="door-tagline">${door.desc}</p>
-            <span class="door-open-pill">Tap to Open &rarr;</span>
           </div>
         </div>
       </div>
@@ -2940,18 +3054,37 @@ function renderHomeDoors() {
   ).join("");
 
   grid.querySelectorAll("[data-door-target]").forEach((btn) => {
+    // Touch-start inward crack preview (rotateY(28deg)) matching desktop hover
+    btn.addEventListener("touchstart", () => {
+      grid.querySelectorAll(".door-item.is-peeking").forEach((el) => {
+        if (el !== btn) el.classList.remove("is-peeking");
+      });
+      btn.classList.add("is-peeking");
+    }, { passive: true });
+
+    const clearPeek = () => {
+      if (!btn.classList.contains("is-opening")) {
+        btn.classList.remove("is-peeking");
+      }
+    };
+    btn.addEventListener("touchcancel", clearPeek, { passive: true });
+    btn.addEventListener("mouseleave", clearPeek, { passive: true });
+
+    // Click / Tap: swing fully inward (rotateY(85deg)) + forward camera zoom
     btn.addEventListener("click", () => {
       const targetView = btn.getAttribute("data-door-target");
       if (!targetView) return;
 
-      grid.querySelectorAll(".door-item.is-opening").forEach((el) => el.classList.remove("is-opening"));
+      grid.querySelectorAll(".door-item.is-opening, .door-item.is-peeking").forEach((el) => {
+        el.classList.remove("is-opening", "is-peeking");
+      });
       btn.classList.add("is-opening");
 
       if (doorSwingTimer) clearTimeout(doorSwingTimer);
       doorSwingTimer = setTimeout(() => {
         switchView(targetView);
-        setTimeout(() => btn.classList.remove("is-opening"), 360);
-      }, 540);
+        setTimeout(() => btn.classList.remove("is-opening", "is-peeking"), 360);
+      }, 580);
     });
   });
 }

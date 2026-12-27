@@ -1957,25 +1957,24 @@ html[data-theme="light"] .home-intro-ring {
   padding-bottom: 64px;
 }
 
-/* Temporary subtle reveal outline flash — fades away immediately */
-.hero-print-flash {
-  position: relative;
-}
-
-.hero-print-flash::before {
-  content: "";
-  position: absolute;
-  inset: -8px -14px;
-  border-radius: 14px;
-  border: 1px solid rgba(244, 212, 124, 0.72);
-  box-shadow: 0 0 22px rgba(244, 212, 124, 0.28);
+/* Progressive top-to-bottom printing wipe (cleared cleanly after intro) */
+.view-home.is-intro-playing .hero-center-stage {
+  opacity: 1 !important;
   pointer-events: none;
-  animation: heroOutlineFade 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes heroOutlineFade {
-  0% { opacity: 0.95; transform: scale(0.97); }
-  100% { opacity: 0; transform: scale(1.03); }
+.view-home.is-intro-playing .hero-3d-title,
+.view-home.is-intro-playing .hero-sub-badge,
+.view-home.is-intro-playing .hero-explore-btn,
+.view-home.is-intro-playing #doorsSection {
+  clip-path: inset(0 0 calc((1 - var(--print-p, 0)) * 100%) 0);
+  will-change: clip-path;
+}
+
+.view-home.is-intro-playing .hero-sub-badge,
+.view-home.is-intro-playing .hero-explore-btn {
+  opacity: 1 !important;
+  transform: none !important;
 }
 
 .hero-scroll-cue {
@@ -2153,7 +2152,7 @@ html[data-theme="light"] .home-intro-ring {
   z-index: 3;
 }
 
-/* Architectural Jambs & Recessed Door Frame */
+/* Inward-Opening 3D Door Frame (smooth forward camera zoom on click) */
 .door-frame {
   position: relative;
   width: min(100%, 228px);
@@ -2169,6 +2168,17 @@ html[data-theme="light"] .home-intro-ring {
     0 0 0 1px rgba(0, 0, 0, 0.85),
     inset 0 6px 14px rgba(0, 0, 0, 0.78);
   perspective: 1200px;
+  transform-style: preserve-3d;
+  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
+}
+
+.door-item.is-opening .door-frame {
+  transform: perspective(1200px) scale(1.22) translateZ(36px);
+  z-index: 20;
+}
+
+.door-item.is-opening {
+  z-index: 20;
 }
 
 /* Warm Architectural Sanctuary Light Behind Doorway */
@@ -2251,21 +2261,29 @@ html[data-theme="light"] .home-intro-ring {
   transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease;
 }
 
-.door-item:hover .door-leaf {
-  transform: perspective(1200px) rotateY(-12deg);
+/* Hover / Touch-start: crack open INWARD (away from viewer into room) */
+.door-item:hover .door-leaf,
+.door-item.is-peeking .door-leaf {
+  transform: rotateY(28deg);
   box-shadow:
-    12px 10px 26px rgba(0, 0, 0, 0.58),
-    inset 2px 0 6px rgba(255, 240, 200, 0.18);
+    -8px 10px 28px rgba(0, 0, 0, 0.65),
+    inset 2px 0 6px rgba(255, 240, 200, 0.16);
 }
 
-.door-item:hover .door-portal-beam {
-  opacity: 0.48;
+.door-item:hover .door-portal,
+.door-item.is-peeking .door-portal {
+  opacity: 0.96;
 }
 
-/* Realistic 3D Hinge-Swing Opening Animation */
+.door-item:hover .door-portal-beam,
+.door-item.is-peeking .door-portal-beam {
+  opacity: 0.62;
+}
+
+/* Click / Tap: swing FULLY INWARD (rotateY(85deg)) revealing warm golden light */
 .door-item.is-opening .door-leaf {
-  transform: perspective(1200px) rotateY(-78deg);
-  box-shadow: 22px 14px 44px rgba(0, 0, 0, 0.72);
+  transform: rotateY(85deg);
+  box-shadow: -18px 12px 44px rgba(0, 0, 0, 0.78);
 }
 
 .door-item.is-opening .door-portal {
@@ -2335,45 +2353,19 @@ html[data-theme="light"] .home-intro-ring {
 .door-panel-bottom {
   flex: 1;
   min-height: 112px;
-  padding: 14px 10px 14px;
+  padding: 16px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: center;
 }
 
 .door-tagline {
-  font-size: 0.72rem;
-  line-height: 1.42;
-  color: rgba(246, 238, 220, 0.84);
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: rgba(246, 238, 220, 0.86);
   font-weight: 400;
-  padding: 0 2px;
-}
-
-.door-open-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(12, 10, 7, 0.62);
-  border: 1px solid rgba(244, 212, 124, 0.58);
-  color: #f8e2a0;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
-  transition: background 220ms ease, color 220ms ease;
-}
-
-.door-item:hover .door-open-pill {
-  background: var(--gold-gradient);
-  border-color: transparent;
-  color: #0e0a04;
+  padding: 0 4px;
 }
 
 /* Realistic Brushed-Gold Lever Handle & Keyhole Escutcheon */
