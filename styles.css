@@ -473,6 +473,189 @@ html[data-theme="light"] .brand-logo-img,
   align-items: center;
   gap: 10px;
   flex-shrink: 0;
+  padding-right: 68px; /* Keep clear of global hanging pull-cord light bulb */
+}
+
+/* ============================================================
+   GLOBAL HANGING PULL-CORD LIGHT BULB (Dark / Light Toggle)
+   ============================================================ */
+.hanging-bulb-btn {
+  position: fixed;
+  top: 0;
+  right: clamp(14px, 3vw, 34px);
+  z-index: 260;
+  width: 56px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hanging-bulb-btn:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.bulb-canopy {
+  width: 24px;
+  height: 7px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(180deg, #3c3426 0%, #9b7a2c 60%, #e5c66c 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  z-index: 2;
+}
+
+.bulb-swing-assembly {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.hanging-bulb-btn:hover .bulb-swing-assembly {
+  transform: rotate(3.2deg);
+}
+
+.hanging-bulb-btn.is-pulling .bulb-swing-assembly {
+  animation: pullCordBounce 540ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pullCordBounce {
+  0%   { transform: translateY(0) scaleY(1); }
+  28%  { transform: translateY(18px) scaleY(1.06); }
+  54%  { transform: translateY(-6px) scaleY(0.97); }
+  76%  { transform: translateY(5px) scaleY(1.02); }
+  100% { transform: translateY(0) scaleY(1); }
+}
+
+.bulb-cord {
+  width: 2px;
+  height: 36px;
+  background: linear-gradient(180deg, #4b4338 0%, #8e7852 100%);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+}
+
+.bulb-socket {
+  width: 14px;
+  height: 8px;
+  margin-bottom: -3px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #5e430c 0%, #e6c66f 48%, #7d5b12 100%);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  z-index: 2;
+}
+
+.bulb-glass-svg {
+  width: 34px;
+  height: 44px;
+  overflow: visible;
+  transition: filter 360ms ease;
+}
+
+.bulb-shell {
+  fill: url(#bulbOffGrad);
+  stroke: rgba(210, 214, 224, 0.45);
+  stroke-width: 1.4;
+  transition: fill 320ms ease, stroke 320ms ease;
+}
+
+.bulb-filament {
+  stroke: rgba(180, 172, 152, 0.52);
+  transition: stroke 320ms ease, filter 320ms ease;
+}
+
+.bulb-glint {
+  fill: rgba(255, 255, 255, 0.42);
+}
+
+.bulb-base-cap {
+  fill: #8d6e26;
+  stroke: #503a0b;
+  stroke-width: 0.7;
+}
+
+/* Pull-chain tassel dangling right beside the bulb socket */
+.bulb-pull-chain {
+  position: absolute;
+  top: 40px;
+  right: -2px;
+  width: 1.5px;
+  height: 28px;
+  background: repeating-linear-gradient(180deg, #f3d783 0 2.5px, #856213 2.5px 4px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.bulb-pull-bead {
+  width: 7px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4cf 0%, #d4af37 55%, #7a5810 100%);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+  transform: translateY(4px);
+}
+
+/* Warm Golden Radial Light Halo — ON only in Light Mode */
+.bulb-ambient-halo {
+  position: fixed;
+  top: -60px;
+  right: -60px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(255, 232, 148, 0.58) 0%,
+    rgba(255, 208, 92, 0.24) 38%,
+    rgba(255, 198, 72, 0.06) 64%,
+    transparent 76%
+  );
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 480ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.hanging-bulb-btn[data-bulb-on="true"] .bulb-ambient-halo {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hanging-bulb-btn[data-bulb-on="true"] .bulb-glass-svg {
+  filter: drop-shadow(0 0 12px rgba(255, 214, 90, 0.92)) drop-shadow(0 0 28px rgba(255, 194, 58, 0.6));
+}
+
+.hanging-bulb-btn[data-bulb-on="true"] .bulb-shell {
+  fill: url(#bulbGlowGrad);
+  stroke: #fff3c0;
+}
+
+.hanging-bulb-btn[data-bulb-on="true"] .bulb-filament {
+  stroke: #ffffff;
+}
+
+.hanging-bulb-btn[data-bulb-on="true"] .bulb-cord {
+  background: linear-gradient(180deg, #6b583a 0%, #b08a38 100%);
+}
+
+@media (max-width: 520px) {
+  .hanging-bulb-btn { right: 8px; width: 48px; }
+  .bulb-cord { height: 26px; }
+  .bulb-glass-svg { width: 30px; height: 38px; }
+  .bulb-pull-chain { top: 30px; height: 24px; }
+  .topbar-right { padding-right: 54px; }
 }
 
 .back-admin-pill {
@@ -1793,157 +1976,64 @@ html[data-theme="light"] .inbox-item.unread {
 }
 
 /* ============================================================
-   HOME-ONLY INTRO: SINGLE 'A', SWARMING CURSORS & WIREFRAME PRINT
-   (Zero changes to .hero-3d-title animation or any other section)
+   HOME-ONLY PAINT BRUSH INTRO (Gold, Royal Sapphire & Crimson Strokes)
+   Paints 'ARIVEX STUDIO' stroke-by-stroke, then fades cleanly away
    ============================================================ */
-.home-intro-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, #100e0a 0%, #040406 62%, #020203 100%);
-  opacity: 0;
-  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.view-home.is-intro-playing .home-intro-backdrop {
-  opacity: 1;
-}
-
-.home-intro-letter-wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-top: var(--nav-height);
-  opacity: 0;
-  transform: scale(0.84);
-  filter: blur(10px);
-  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 640ms ease;
-}
-
-.view-home.is-intro-playing .home-intro-letter-wrap {
-  opacity: 1;
-  transform: scale(1);
-  filter: blur(0px);
-}
-
-.view-home.is-intro-dissolve .home-intro-letter-wrap {
-  opacity: 0;
-  transform: scale(0.72);
-  filter: blur(14px);
-}
-
-.home-intro-ring {
-  position: absolute;
-  width: clamp(180px, 28vw, 290px);
-  height: clamp(180px, 28vw, 290px);
-  border-radius: 50%;
-  border: 1px solid rgba(244, 212, 124, 0.42);
-  box-shadow:
-    0 0 42px rgba(212, 175, 55, 0.24),
-    inset 0 0 32px rgba(56, 189, 248, 0.1);
-  animation: introRingPulse 1.8s ease-in-out infinite;
-}
-
-@keyframes introRingPulse {
-  0%, 100% { transform: scale(0.96); opacity: 0.65; }
-  50% { transform: scale(1.06); opacity: 1; }
-}
-
-.home-intro-letter {
-  position: relative;
-  font-family: var(--font-display);
-  font-size: clamp(6.4rem, 17vw, 12.8rem);
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #fff5d0 0%, #f4d47c 26%, #d4af37 54%, #9e7312 80%, #f8e4a8 100%);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter:
-    drop-shadow(0 0 26px rgba(212, 175, 55, 0.72))
-    drop-shadow(0 0 60px rgba(244, 212, 124, 0.34));
-  animation: introASheen 1.6s ease-in-out infinite alternate;
-}
-
-@keyframes introASheen {
-  from { background-position: 0% 50%; transform: scale(0.985); }
-  to { background-position: 100% 50%; transform: scale(1.015); }
-}
-
-/* Cursor Swarm + Wireframe Canvas (high z-index during intro, drops behind hero for ambient drift) */
-.home-cursor-canvas {
+.home-paint-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
   pointer-events: none;
-  z-index: 1;
-}
-
-.view-home.is-intro-playing .home-cursor-canvas,
-.view-home.is-intro-printing .home-cursor-canvas {
   z-index: 6;
 }
 
-/* Keep hero hidden during pure 'A' swarm, then smoothly reveal as wireframes print */
-.view-home.is-intro-playing:not(.is-intro-printing) .hero-center-stage {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .view-home .hero-center-stage {
-  transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.view-home.is-intro-printing .hero-center-stage {
   opacity: 1;
 }
 
-.view-home.is-intro-printing .hero-sub-badge,
-.view-home.is-intro-printing .hero-explore-btn {
+.view-home.is-intro-playing .hero-3d-title {
+  clip-path: inset(0 calc((1 - var(--brush-p, 0)) * 100%) 0 0);
+  will-change: clip-path;
+}
+
+.view-home.is-intro-playing .hero-3d-title::after {
   opacity: 0;
-  transform: translateY(14px);
+  transition: opacity 480ms ease;
 }
 
-.view-home .hero-sub-badge,
-.view-home .hero-explore-btn {
-  transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+.view-home.is-intro-playing.is-intro-reveal-sub .hero-3d-title::after {
+  opacity: 0.72;
 }
 
-.view-home.is-intro-reveal-sub .hero-sub-badge,
-.view-home.is-intro-reveal-cta .hero-explore-btn {
+.view-home.is-intro-playing .hero-sub-badge,
+.view-home.is-intro-playing .hero-explore-btn,
+.view-home.is-intro-playing #doorsSection {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-playing.is-intro-reveal-sub .hero-sub-badge {
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Light Mode compatibility for Home-Only Intro */
-html[data-theme="light"] .home-intro-backdrop {
-  background: radial-gradient(ellipse at 50% 50%, #fffdf8 0%, #f5f0e5 65%, #ede5d4 100%);
+.view-home.is-intro-playing.is-intro-reveal-cta .hero-explore-btn,
+.view-home.is-intro-playing.is-intro-reveal-cta #doorsSection {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-html[data-theme="light"] .home-intro-letter {
-  background: linear-gradient(135deg, #7c5607 0%, #c99a24 38%, #1e1a12 62%, #b68618 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 0 22px rgba(197, 155, 39, 0.42));
-}
-
-html[data-theme="light"] .home-intro-ring {
-  border-color: rgba(176, 128, 22, 0.52);
-  box-shadow: 0 0 36px rgba(197, 155, 39, 0.22);
+.view-home.is-intro-playing:not(.is-intro-reveal-cta) .hero-scroll-cue {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* ============================================================
-   HOME SCROLL + 5 PHOTOREALISTIC 3D ARCHITECTURAL LUXURY DOORS
+   HOME SCROLL + 5 VIDEO-STYLE ROUNDED-ARCH 3D DOORS
+   (Royal Blue, Deep Plum, Sage Emerald, Warm Terracotta, Charcoal Gold)
    ============================================================ */
 .home-scroll {
   position: relative;
@@ -1962,74 +2052,6 @@ html[data-theme="light"] .home-intro-ring {
   position: relative;
   flex-direction: column;
   padding-bottom: 64px;
-}
-
-/* True Letter-by-Letter Printing Reveal (Zero layout jump, preserves metallic gradient) */
-.view-home.is-intro-playing .hero-center-stage {
-  opacity: 1 !important;
-  pointer-events: none;
-}
-
-.view-home.is-intro-playing .hero-3d-title {
-  clip-path: none;
-}
-
-.view-home.is-intro-playing .hero-3d-title::after {
-  opacity: 0;
-  transition: opacity 420ms ease;
-}
-
-.view-home.is-intro-playing.is-intro-reveal-sub .hero-3d-title::after {
-  opacity: 0.72;
-}
-
-.view-home.is-intro-playing .hero-sub-badge {
-  opacity: 1 !important;
-  transform: none !important;
-}
-
-.view-home.is-intro-playing .hero-sub-line {
-  transform: scaleX(0);
-  transform-origin: right center;
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.view-home.is-intro-playing .hero-sub-line:last-child {
-  transform-origin: left center;
-}
-
-.view-home.is-intro-playing.is-intro-sub-left .hero-sub-line:first-child,
-.view-home.is-intro-playing.is-intro-sub-right .hero-sub-line:last-child {
-  transform: scaleX(1);
-}
-
-/* Inline character spans inherit parent's metallic background-clip text seamlessly */
-.print-char {
-  display: inline;
-  visibility: hidden;
-  opacity: 0;
-}
-
-.print-char.is-printed {
-  visibility: visible;
-  opacity: 1;
-}
-
-.hero-sub-text .print-char {
-  transition: opacity 140ms ease;
-}
-
-.view-home.is-intro-playing .hero-explore-btn,
-.view-home.is-intro-playing #doorsSection {
-  opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.view-home.is-intro-playing.is-intro-reveal-cta .hero-explore-btn,
-.view-home.is-intro-playing.is-intro-reveal-cta #doorsSection {
-  opacity: 1;
-  transform: translateY(0);
 }
 
 .hero-scroll-cue {
@@ -2070,11 +2092,6 @@ html[data-theme="light"] .home-intro-ring {
   50% { transform: translateY(6px); }
 }
 
-.view-home.is-intro-playing:not(.is-intro-reveal-cta) .hero-scroll-cue {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .doors-section {
   position: relative;
   padding: 88px 0 118px;
@@ -2113,12 +2130,23 @@ html[data-theme="light"] .home-intro-ring {
   color: var(--text-secondary);
 }
 
-/* 5-Door Colonnade on Desktop, Smooth Carousel on Mobile */
+/* Master-Detail Stage: 5-door grid by default -> selected door slides left + preview slides right */
+.doors-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: gap 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .doors-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 22px;
+  gap: 24px;
   align-items: end;
+  transition: all 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (max-width: 1180px) {
@@ -2128,19 +2156,48 @@ html[data-theme="light"] .home-intro-ring {
   }
 }
 
+/* SELECTED STATE: Fade out other 4 doors, slide chosen door left, preview panel enters right */
+.doors-stage.has-selected {
+  display: grid;
+  grid-template-columns: minmax(250px, 310px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 68px);
+  align-items: center;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.doors-stage.has-selected .doors-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+}
+
+.doors-stage.has-selected .door-item:not(.is-selected) {
+  display: none;
+}
+
+.doors-stage.has-selected .door-item.is-selected {
+  width: 100%;
+  max-width: 280px;
+  margin-inline: auto;
+  animation: doorSlideFocus 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes doorSlideFocus {
+  from { opacity: 0.4; transform: translateX(48px) scale(0.94); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+
 .door-item {
-  --door-base: #6e4222;
-  --door-mid: #4d2c15;
-  --door-dark: #2c1709;
-  --door-grain: rgba(255, 224, 180, 0.085);
-  --door-grain-dark: rgba(20, 8, 2, 0.2);
-  --door-groove: rgba(24, 10, 4, 0.72);
-  --door-highlight: rgba(255, 228, 186, 0.24);
-  --door-jamb-outer: #26140a;
-  --door-jamb-inner: #57331a;
-  --door-jamb-trim: #82522d;
-  --door-edge-light: #7c4d2a;
-  --door-edge-dark: #381e0c;
+  --door-base: #1e3a6e;
+  --door-mid: #162b54;
+  --door-dark: #0e1c38;
+  --door-slat-dark: rgba(0, 0, 0, 0.28);
+  --door-slat-light: rgba(255, 240, 210, 0.08);
+  --door-frame: #0f1b33;
+  --door-frame-rim: rgba(244, 212, 124, 0.52);
+  --door-edge: #10203f;
 
   position: relative;
   z-index: 1;
@@ -2153,449 +2210,387 @@ html[data-theme="light"] .home-intro-ring {
   padding: 0;
   text-align: center;
   perspective: 1400px;
+  transition: opacity 340ms ease, transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .door-item:hover,
 .door-item.is-peeking {
-  z-index: 12;
+  z-index: 10;
 }
 
-.door-item.is-opening {
-  z-index: 25;
+.door-item.is-selected {
+  z-index: 20;
+  cursor: default;
 }
 
 .door-item:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 8px;
-  border-radius: 14px;
+  border-radius: 999px 999px 14px 14px;
 }
 
-/* 5 Rich Luxury Bungalow Wood Finishes */
-.door-item[data-finish="teak"] {
-  --door-base: #8b5428;
-  --door-mid: #633818;
-  --door-dark: #3c1f0b;
-  --door-grain: rgba(255, 222, 168, 0.11);
-  --door-jamb-outer: #2f1808;
-  --door-jamb-inner: #6e411d;
-  --door-jamb-trim: #9e6532;
-  --door-edge-light: #965d2d;
-  --door-edge-dark: #45250e;
+/* 5 Distinct Rich Video-Style Tones */
+.door-item[data-finish="royal"] {
+  --door-base: #234987;
+  --door-mid: #1a3564;
+  --door-dark: #102242;
+  --door-frame: #0f1d38;
+  --door-edge: #142a52;
 }
 
-.door-item[data-finish="walnut"] {
-  --door-base: #603c26;
-  --door-mid: #432717;
-  --door-dark: #28150b;
-  --door-grain: rgba(242, 206, 168, 0.09);
-  --door-jamb-outer: #1e1109;
-  --door-jamb-inner: #4d301d;
-  --door-jamb-trim: #764c30;
-  --door-edge-light: #6b452b;
-  --door-edge-dark: #2e190d;
+.door-item[data-finish="plum"] {
+  --door-base: #5e2c72;
+  --door-mid: #431d52;
+  --door-dark: #281032;
+  --door-frame: #200d28;
+  --door-edge: #351642;
 }
 
-.door-item[data-finish="mahogany"] {
-  --door-base: #6e2920;
-  --door-mid: #4d1912;
-  --door-dark: #2d0c08;
-  --door-grain: rgba(255, 198, 168, 0.095);
-  --door-jamb-outer: #220906;
-  --door-jamb-inner: #5a2018;
-  --door-jamb-trim: #86382b;
-  --door-edge-light: #7c3024;
-  --door-edge-dark: #35100b;
+.door-item[data-finish="sage"] {
+  --door-base: #2a6354;
+  --door-mid: #1f493e;
+  --door-dark: #122d26;
+  --door-frame: #0e241f;
+  --door-edge: #193d33;
 }
 
-.door-item[data-finish="oak"] {
-  --door-base: #765332;
-  --door-mid: #54381f;
-  --door-dark: #332010;
-  --door-grain: rgba(255, 230, 186, 0.1);
-  --door-jamb-outer: #26180b;
-  --door-jamb-inner: #5f4226;
-  --door-jamb-trim: #8c663d;
-  --door-edge-light: #825e37;
-  --door-edge-dark: #3a2613;
+.door-item[data-finish="terracotta"] {
+  --door-base: #a4512b;
+  --door-mid: #7d3b1d;
+  --door-dark: #4f230f;
+  --door-frame: #3a1809;
+  --door-edge: #652f16;
 }
 
-.door-item[data-finish="espresso"] {
-  --door-base: #4d3321;
-  --door-mid: #352114;
-  --door-dark: #1f120a;
-  --door-grain: rgba(235, 198, 152, 0.085);
-  --door-jamb-outer: #170d07;
-  --door-jamb-inner: #402a1b;
-  --door-jamb-trim: #66452d;
-  --door-edge-light: #5c3e28;
-  --door-edge-dark: #24150c;
+.door-item[data-finish="charcoal"] {
+  --door-base: #36332f;
+  --door-mid: #252320;
+  --door-dark: #161513;
+  --door-frame: #11100e;
+  --door-edge: #24211e;
 }
 
-/* Heavy Carved Bungalow Crown Architrave / Lintel */
-.door-crown {
-  width: min(100%, 250px);
-  height: 15px;
-  border-radius: 5px 5px 1px 1px;
-  background:
-    linear-gradient(180deg, var(--door-jamb-trim) 0%, var(--door-jamb-inner) 46%, var(--door-jamb-outer) 100%);
-  border-top: 1px solid rgba(255, 234, 196, 0.3);
-  border-bottom: 1.5px solid rgba(0, 0, 0, 0.72);
-  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
-  margin-bottom: -1px;
-  z-index: 4;
-}
-
-/* Thick Solid Carved Wooden Door Frame (perspective: 1400px) */
+/* Tall Sleek Rounded-Arch Outer Frame */
 .door-frame {
   position: relative;
-  width: min(100%, 234px);
-  aspect-ratio: 3 / 5.05;
-  padding: 13px 13px 0;
-  background:
-    linear-gradient(
-      90deg,
-      var(--door-jamb-outer) 0%,
-      var(--door-jamb-trim) 18%,
-      var(--door-jamb-inner) 50%,
-      var(--door-jamb-trim) 82%,
-      var(--door-jamb-outer) 100%
-    );
-  border-left: 1px solid rgba(255, 232, 192, 0.24);
-  border-right: 1px solid rgba(255, 232, 192, 0.24);
-  border-top: 1px solid rgba(255, 232, 192, 0.28);
+  width: min(100%, 230px);
+  aspect-ratio: 3 / 5.3;
+  padding: 11px 11px 0;
+  border-radius: 999px 999px 14px 14px;
+  background: linear-gradient(160deg, var(--door-frame-rim) 0%, var(--door-frame) 36%, #090807 100%);
+  border: 1.5px solid var(--door-frame-rim);
   box-shadow:
-    0 28px 50px -18px rgba(0, 0, 0, 0.88),
-    0 0 0 1px rgba(0, 0, 0, 0.78),
-    inset 0 6px 14px rgba(0, 0, 0, 0.62);
+    0 28px 56px -18px rgba(0, 0, 0, 0.88),
+    inset 0 8px 18px rgba(0, 0, 0, 0.6);
   perspective: 1400px;
   transform-style: preserve-3d;
-  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
 }
 
-.door-item.is-opening .door-frame {
-  transform: perspective(1400px) scale(1.12) translateZ(26px);
-  z-index: 25;
-}
-
-/* Subtle Dimly-Lit Architectural Vestibule Behind Door (NO blackout void, NO yellow glare) */
+/* Softly Illuminated Interior Archway Behind Door */
 .door-portal {
   position: absolute;
-  inset: 13px 13px 0;
+  inset: 11px 11px 0;
+  border-radius: 999px 999px 8px 8px;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 248, 236, 0.14) 0%, transparent 56%),
-    linear-gradient(180deg, #2d2925 0%, #1f1c19 64%, #151311 100%);
-  box-shadow:
-    inset 0 12px 26px rgba(0, 0, 0, 0.56),
-    inset 10px 0 20px rgba(0, 0, 0, 0.45),
-    inset -10px 0 20px rgba(0, 0, 0, 0.45);
+    radial-gradient(ellipse at 50% 24%, #fff7df 0%, #f5da98 32%, #7d6438 68%, #221d17 100%);
+  box-shadow: inset 0 10px 28px rgba(0, 0, 0, 0.48);
+  opacity: 0.92;
+  transition: opacity 420ms ease, filter 420ms ease;
+}
+
+.door-item.is-selected .door-portal {
   opacity: 1;
+  box-shadow:
+    inset 0 0 36px rgba(255, 240, 198, 0.55),
+    0 0 42px -10px rgba(244, 212, 124, 0.48);
 }
 
-/* Architectural Baseboard Trim Inside Room */
-.door-portal::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 18px;
-  background: linear-gradient(180deg, #3c352f 0%, #231e1a 100%);
-  border-top: 1px solid rgba(255, 244, 224, 0.14);
-}
-
-.door-portal-beam {
-  display: none;
-}
-
-/* 3 Heavy Antique Brass Barrel Hinges on Left Jamb */
+/* Minimal Metallic Gold Barrel Hinges */
 .door-hinges {
   position: absolute;
-  left: 7px;
+  left: 6px;
   top: 0;
   bottom: 0;
-  width: 8px;
-  z-index: 7;
+  width: 6px;
+  z-index: 6;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 23% 0 20%;
+  padding: 46% 0 22%;
   pointer-events: none;
 }
 
 .door-hinge {
-  width: 8px;
-  height: 26px;
+  width: 6px;
+  height: 20px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #4e370a 0%, #e6c66f 38%, #fff1c0 54%, #7a5813 100%);
-  border: 0.5px solid rgba(60, 38, 6, 0.72);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
+  background: linear-gradient(90deg, #5e4309 0%, #efd27a 46%, #886110 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* Heavy Carved Bungalow Wooden Door Leaf — 100% Crisp at Every Angle */
+/* Tall Rounded-Arch Door Leaf with Vertical Grooved Matte/Wood Slats */
 .door-leaf {
   position: relative;
   z-index: 4;
   width: 100%;
   height: 100%;
-  padding: 15px 14px 16px;
+  padding: 58px 14px 20px;
+  border-radius: 999px 999px 8px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 11px;
-  /* Rich cathedral teak/walnut wood grain + satin varnish finish */
+  gap: 12px;
   background:
-    linear-gradient(122deg, rgba(255, 244, 222, 0.14) 0%, rgba(255, 244, 222, 0.03) 34%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(115deg, rgba(255, 250, 238, 0.14) 0%, transparent 40%, rgba(0, 0, 0, 0.18) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 2px,
-      var(--door-grain) 2px,
-      var(--door-grain) 4px,
-      transparent 4px,
-      transparent 8px,
-      var(--door-grain-dark) 8px,
-      var(--door-grain-dark) 10px,
       transparent 10px,
-      transparent 16px
+      var(--door-slat-dark) 10px,
+      var(--door-slat-dark) 12px,
+      var(--door-slat-light) 12px,
+      var(--door-slat-light) 13px
     ),
-    repeating-linear-gradient(
-      87deg,
-      transparent 0px,
-      transparent 22px,
-      rgba(255, 220, 176, 0.05) 22px,
-      rgba(255, 220, 176, 0.05) 24px
-    ),
-    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 48%, var(--door-dark) 100%);
-  border: 1.5px solid rgba(255, 226, 180, 0.24);
+    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 54%, var(--door-dark) 100%);
+  border: 1px solid rgba(255, 234, 194, 0.28);
   box-shadow:
-    inset 3px 0 6px rgba(255, 232, 188, 0.18),
-    inset -3px 0 8px rgba(0, 0, 0, 0.42),
-    inset 0 2px 5px rgba(255, 232, 188, 0.16),
-    inset 0 -3px 6px rgba(0, 0, 0, 0.44);
+    inset 2px 0 6px rgba(255, 244, 220, 0.18),
+    inset -3px 0 10px rgba(0, 0, 0, 0.38);
   transform-origin: left center;
   transform-style: preserve-3d;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
-  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 460ms ease;
 }
 
-/* Solid 3D Wooden Door Edge Thickness (18px thick slab exposed when swung open!) */
+/* Realistic Door Thickness Edge */
 .door-leaf::after {
   content: "";
   position: absolute;
-  top: 0;
+  top: 46px;
   right: 0;
-  width: 18px;
-  height: 100%;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      rgba(255, 224, 176, 0.08) 0px,
-      rgba(255, 224, 176, 0.08) 2px,
-      rgba(0, 0, 0, 0.18) 2px,
-      rgba(0, 0, 0, 0.18) 7px
-    ),
-    linear-gradient(90deg, var(--door-edge-light) 0%, var(--door-edge-dark) 100%);
-  border-top: 1px solid rgba(255, 232, 190, 0.24);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+  bottom: 0;
+  width: 12px;
+  background: linear-gradient(90deg, var(--door-edge) 0%, #090807 100%);
   transform-origin: right center;
   transform: rotateY(-90deg);
   pointer-events: none;
 }
 
-/* Antique Brass Latch Bolt Strike Plate Mounted on the Wooden Edge */
-.door-leaf::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: 0;
-  width: 10px;
-  height: 28px;
-  margin-top: -14px;
-  border-radius: 1.5px;
-  background: linear-gradient(180deg, #fff0c0 0%, #d4af37 46%, #7c5910 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  transform-origin: right center;
-  transform: rotateY(-90deg) translateX(-4px);
-  z-index: 6;
-  pointer-events: none;
+/* Subtle Hover Peek */
+.door-item:not(.is-selected):hover .door-leaf,
+.door-item:not(.is-selected).is-peeking .door-leaf {
+  transform: rotateY(-24deg);
+  box-shadow: 12px 12px 28px rgba(0, 0, 0, 0.56);
 }
 
-/* Hover / Touch-peek: Swing realistically OUT to the side (-60deg) on left hinges */
-.door-item:hover .door-leaf,
-.door-item.is-peeking .door-leaf {
-  transform: rotateY(-60deg);
-  box-shadow:
-    16px 14px 34px rgba(0, 0, 0, 0.64),
-    inset 3px 0 8px rgba(255, 236, 196, 0.24),
-    inset -3px 0 8px rgba(0, 0, 0, 0.36);
-}
-
-/* Click / Tap: Swing open further (-84deg) to reveal the full architectural doorway */
-.door-item.is-opening .door-leaf {
-  transform: rotateY(-84deg);
-  box-shadow: 24px 16px 46px rgba(0, 0, 0, 0.72);
-}
-
-/* Raised Beveled Carved Bungalow Panel Moldings (100% crisp at all angles) */
-.door-panel-bevel {
-  width: 100%;
-  border-radius: 4px;
-  backface-visibility: visible;
-  -webkit-backface-visibility: visible;
-  border-top: 2.5px solid var(--door-highlight);
-  border-left: 2.5px solid var(--door-highlight);
-  border-right: 2.5px solid var(--door-groove);
-  border-bottom: 2.5px solid var(--door-groove);
-  background:
-    linear-gradient(160deg, rgba(255, 232, 192, 0.1) 0%, rgba(0, 0, 0, 0.08) 54%, rgba(0, 0, 0, 0.24) 100%);
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.42),
-    0 0 0 1px rgba(0, 0, 0, 0.38),
-    inset 0 0 0 4px rgba(0, 0, 0, 0.14),
-    inset 0 2px 5px rgba(255, 234, 196, 0.12);
-}
-
-.door-panel-top {
-  padding: 15px 10px 13px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 9px;
+/* Selected State: Door Swings Open smoothly revealing the Illuminated Archway */
+.door-item.is-selected .door-leaf {
+  transform: rotateY(-76deg);
+  box-shadow: 20px 14px 40px rgba(0, 0, 0, 0.68);
 }
 
 .door-crest {
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #fce6a0;
-  background: linear-gradient(145deg, rgba(244, 212, 124, 0.24), rgba(20, 12, 4, 0.48));
+  background: rgba(12, 11, 10, 0.36);
   border: 1.25px solid rgba(244, 212, 124, 0.72);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.38);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
 
-.door-crest svg { width: 19px; height: 19px; }
+.door-crest svg { width: 21px; height: 21px; }
 
-/* Engraved Antique Brass Nameplate */
+/* Subtle Metallic Gold Nameplate Plaque */
 .door-nameplate {
-  width: 96%;
-  padding: 7px 6px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fff2c6 0%, #d9b244 48%, #9b6f14 100%);
+  width: 92%;
+  padding: 8px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff1c6 0%, #d8b244 48%, #9b7014 100%);
   border: 1px solid #faecbc;
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.72),
-    inset 0 -1px 1px rgba(84, 58, 6, 0.65);
+    0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #1c1203;
-  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6);
+  color: #1c1304;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
-}
-
-.door-panel-bottom {
-  flex: 1;
-  min-height: 110px;
-  padding: 15px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
 }
 
 .door-tagline {
-  font-size: 0.74rem;
-  line-height: 1.48;
-  color: rgba(252, 244, 228, 0.94);
-  font-weight: 400;
-  padding: 0 3px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  font-size: 0.72rem;
+  line-height: 1.44;
+  color: rgba(255, 248, 234, 0.9);
+  padding: 0 4px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
 
-/* Realistic Heavy Brass Lever Handle & Keyhole Rosette on Right Stile */
+/* Sleek Metallic Gold Lever Handle */
 .door-hardware {
   position: absolute;
-  right: 7px;
-  top: 50%;
+  right: 11px;
+  top: 56%;
   transform: translateY(-50%) translateZ(2px);
   z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   pointer-events: none;
 }
 
 .door-escutcheon {
   position: relative;
-  width: 12px;
-  height: 48px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #5d4008 0%, #efd27a 40%, #fff4cb 56%, #886110 100%);
-  border: 1px solid rgba(255, 244, 206, 0.62);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.72);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3c7 0%, #d4af37 60%, #7d5b12 100%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.65);
 }
 
 .door-lever {
   position: absolute;
-  right: 2px;
-  top: 11px;
-  width: 28px;
-  height: 7.5px;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 6px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #fff6d2 0%, #d4af37 52%, #76530a 100%);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.68);
+  background: linear-gradient(180deg, #fff5d0 0%, #d4af37 54%, #76530a 100%);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.58);
 }
 
-.door-keyhole {
-  position: absolute;
-  left: 50%;
-  bottom: 9px;
-  transform: translateX(-50%);
-  width: 3.5px;
-  height: 9px;
-  border-radius: 999px;
-  background: #130e05;
-}
-
-/* Heavy Granite/Stone Threshold Plinth */
+/* Grounded Neutral Threshold */
 .door-threshold {
-  width: min(100%, 250px);
-  height: 11px;
-  border-radius: 1px 1px 4px 4px;
-  background: linear-gradient(180deg, #544b42 0%, #2a2520 58%, #12100d 100%);
-  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
+  width: min(100%, 248px);
+  height: 9px;
+  border-radius: 2px 2px 6px 6px;
+  background: linear-gradient(180deg, #524a42 0%, #24201c 62%, #110f0d 100%);
+  box-shadow: 0 14px 28px -6px rgba(0, 0, 0, 0.78);
 }
 
-.door-floor-glow {
-  width: min(92%, 224px);
-  height: 14px;
+/* Slide-In Preview Card on the Right Side */
+.door-preview-panel {
+  width: 100%;
+  animation: previewSlideIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.door-preview-panel[hidden] {
+  display: none !important;
+}
+
+@keyframes previewSlideIn {
+  from { opacity: 0; transform: translateX(38px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.door-preview-card {
+  padding: clamp(26px, 4vw, 40px);
+  border-radius: 26px;
+  background: linear-gradient(155deg, rgba(22, 20, 26, 0.94) 0%, rgba(10, 9, 12, 0.96) 100%);
+  border: 1.5px solid rgba(212, 175, 55, 0.42);
+  box-shadow:
+    0 28px 60px -24px rgba(0, 0, 0, 0.85),
+    0 0 32px -18px rgba(212, 175, 55, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.back-all-doors-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.back-all-doors-btn:hover {
+  background: rgba(212, 175, 55, 0.16);
+  border-color: var(--gold-light);
+  color: #ffffff;
+}
+
+.door-preview-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+.door-preview-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.door-preview-desc {
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  max-width: 52ch;
+}
+
+.door-preview-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  width: 100%;
+  padding-top: 8px;
+  border-top: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.door-preview-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: #ece6d9;
+}
+
+.door-preview-list li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.24) 54%, transparent 80%);
-  margin-top: -2px;
+  flex-shrink: 0;
+  background: var(--gold-gradient);
 }
 
-.door-item.is-opening .door-floor-glow {
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.3) 56%, transparent 82%);
+.door-preview-actions {
+  margin-top: 8px;
 }
 
-/* Mobile Smooth Horizontal Carousel */
+/* Mobile Responsive Carousel + Stacked Selected View */
 @media (max-width: 860px) {
-  .doors-section { padding: 64px 0 calc(var(--bottom-nav-height) + 64px); }
-  .doors-grid {
+  .doors-section { padding: 64px 0 64px; }
+  .doors-stage:not(.has-selected) .doors-grid {
     display: flex;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
@@ -2605,13 +2600,23 @@ html[data-theme="light"] .home-intro-ring {
     scrollbar-width: thin;
     scrollbar-color: rgba(212, 175, 55, 0.38) transparent;
   }
-  .door-item {
-    flex: 0 0 218px;
+  .doors-stage:not(.has-selected) .door-item {
+    flex: 0 0 210px;
     scroll-snap-align: center;
+  }
+  .doors-stage.has-selected {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .doors-stage.has-selected .door-item.is-selected {
+    max-width: 230px;
+  }
+  .door-preview-list {
+    grid-template-columns: 1fr;
   }
 }
 
-/* Light Mode Support for Photorealistic Architectural Doors */
+/* Light Mode Support for Rounded-Arch Doors & Preview Panel */
 html[data-theme="light"] .doors-section {
   background:
     radial-gradient(ellipse at 50% 0%, rgba(197, 155, 39, 0.14) 0%, transparent 56%),
@@ -2623,30 +2628,33 @@ html[data-theme="light"] .doors-title { color: #111827; }
 html[data-theme="light"] .doors-subtitle { color: #4b5563; }
 html[data-theme="light"] .hero-scroll-cue { color: #8c6209; }
 
-html[data-theme="light"] .door-portal {
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.45) 0%, transparent 56%),
-    linear-gradient(180deg, #dfd7cb 0%, #c9bfb0 66%, #b5a998 100%);
-  box-shadow:
-    inset 0 10px 24px rgba(24, 18, 12, 0.28),
-    inset 8px 0 18px rgba(24, 18, 12, 0.18),
-    inset -8px 0 18px rgba(24, 18, 12, 0.18);
-}
-
-html[data-theme="light"] .door-portal::after {
-  background: linear-gradient(180deg, #8c7b67 0%, #635545 100%);
-}
-
 html[data-theme="light"] .door-frame {
   box-shadow:
-    0 24px 44px -18px rgba(17, 24, 39, 0.36),
-    0 0 0 1px rgba(96, 62, 26, 0.32),
-    inset 0 6px 14px rgba(0, 0, 0, 0.52);
+    0 24px 44px -18px rgba(17, 24, 39, 0.34),
+    inset 0 6px 14px rgba(0, 0, 0, 0.42);
 }
 
-html[data-theme="light"] .door-threshold {
-  box-shadow: 0 10px 22px rgba(17, 24, 39, 0.32);
+html[data-theme="light"] .door-preview-card {
+  background: linear-gradient(155deg, #FFFFFF 0%, #FAF7F0 100%);
+  border-color: #C59B27;
+  box-shadow: 0 24px 52px -22px rgba(17, 24, 39, 0.2);
 }
+
+html[data-theme="light"] .door-preview-title { color: #111827; }
+html[data-theme="light"] .door-preview-desc { color: #4B5563; }
+html[data-theme="light"] .door-preview-eyebrow { color: #8C6209; }
+html[data-theme="light"] .door-preview-list { border-top-color: rgba(197, 155, 39, 0.28); }
+html[data-theme="light"] .door-preview-list li { color: #1F2937; }
+html[data-theme="light"] .back-all-doors-btn {
+  background: #FFFFFF;
+  border-color: rgba(176, 128, 22, 0.55);
+  color: #7C5607;
+}
+html[data-theme="light"] .back-all-doors-btn:hover {
+  background: #FFF6E0;
+  color: #1C1914;
+}
+
 
 /* Weightless Floating Levitation Animation */
 .float-levitate {

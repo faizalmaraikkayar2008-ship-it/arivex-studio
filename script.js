@@ -736,6 +736,17 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
+  // Sync global top-right hanging pull-cord light bulb state
+  const bulbBtn = document.getElementById("hangingBulbToggle");
+  if (bulbBtn) {
+    bulbBtn.setAttribute("data-bulb-on", isLight ? "true" : "false");
+    bulbBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    bulbBtn.setAttribute(
+      "title",
+      isLight ? "Pull cord to switch to Dark Mode" : "Pull cord to switch to Light Mode"
+    );
+  }
+
   // Explicitly switch header brandLogo + footer logo + favicon between exact root PNG files
   const logoSrc = isLight ? "./logo-light.png" : "./logo-dark.png";
   const brandLogo = document.getElementById("brandLogo");
@@ -780,6 +791,24 @@ function initZoomLock() {
   document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
 }
 
+function initHangingBulb() {
+  const bulb = document.getElementById("hangingBulbToggle");
+  if (!bulb) return;
+  let pullTimer = null;
+
+  bulb.addEventListener("click", () => {
+    // Realistic spring pull-cord bounce animation
+    bulb.classList.remove("is-pulling");
+    void bulb.offsetWidth;
+    bulb.classList.add("is-pulling");
+    if (pullTimer) clearTimeout(pullTimer);
+    pullTimer = setTimeout(() => bulb.classList.remove("is-pulling"), 560);
+
+    const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
+    applyTheme(isCurrentlyLight ? "dark" : "light");
+  });
+}
+
 function initThemeSwitcher() {
   document.querySelectorAll(".theme-opt").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -790,6 +819,7 @@ function initThemeSwitcher() {
   let saved = "dark";
   try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch { /* ignore */ }
   applyTheme(saved);
+  initHangingBulb();
 }
 
 /* ============================================================
@@ -2275,47 +2305,28 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY INTRO: SINGLE GLOWING 'A'
-   -> ONE SLEEK CURSOR ARROW PRINTS:
-      1) ARIVEX STUDIO (letter by letter)
-      2) CREATIVE TECH & AI STUDIO (letter by letter)
-      3) Explore Services Button & 5 Doors Fade In
-   -> CURSOR ARROW HIDES COMPLETELY (ZERO background animations)
+   HOME-ONLY PAINT BRUSH INTRO (Gold, Royal Sapphire & Crimson)
+   Illustrated brushes sweep across ARIVEX STUDIO painting it
+   stroke-by-stroke, then subtitle & CTA fade in cleanly.
    ============================================================ */
-function initHomeCursorIntro() {
+function initHomePaintIntro() {
   const home = document.getElementById("home");
-  const canvas = document.getElementById("homeCursorCanvas");
+  const canvas = document.getElementById("homePaintCanvas");
   if (!home || !canvas) return;
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
   const titleEl = home.querySelector(".hero-3d-title");
-  const subTextEl = home.querySelector(".hero-sub-text");
-  const originalTitleText = titleEl
-    ? (titleEl.getAttribute("data-text") || titleEl.textContent || "ARIVEX STUDIO")
-    : "ARIVEX STUDIO";
-  const originalSubText = subTextEl
-    ? (subTextEl.textContent || "CREATIVE TECH & AI STUDIO").trim()
-    : "CREATIVE TECH & AI STUDIO";
-
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const clearIntroClasses = () => {
     home.classList.remove(
       "is-intro-playing",
-      "is-intro-printing",
-      "is-intro-dissolve",
       "is-intro-reveal-sub",
-      "is-intro-sub-left",
-      "is-intro-sub-right",
       "is-intro-reveal-cta"
     );
-  };
-
-  const restorePlainText = () => {
-    if (titleEl) titleEl.textContent = originalTitleText;
-    if (subTextEl) subTextEl.textContent = originalSubText;
+    if (titleEl) titleEl.style.removeProperty("--brush-p");
   };
 
   const hideCanvas = () => {
@@ -2323,37 +2334,13 @@ function initHomeCursorIntro() {
     canvas.style.display = "none";
   };
 
-  if (prefersReduced) {
+  if (prefersReduced || !titleEl) {
     clearIntroClasses();
-    restorePlainText();
     hideCanvas();
     return;
   }
 
-  // Wrap every character in inline spans (preserves metallic gradient & zero reflow)
-  const wrapChars = (el, text) => {
-    if (!el) return [];
-    const spans = [];
-    el.textContent = "";
-    for (const ch of text) {
-      const sp = document.createElement("span");
-      sp.className = "print-char";
-      sp.textContent = ch;
-      el.appendChild(sp);
-      spans.push(sp);
-    }
-    return spans;
-  };
-
-  const titleChars = wrapChars(titleEl, originalTitleText);
-  const subChars = wrapChars(subTextEl, originalSubText);
-
-  const printableTitleIdx = titleChars
-    .map((_, i) => (/\s/.test(originalTitleText[i]) ? -1 : i))
-    .filter((i) => i >= 0);
-  const printableSubIdx = subChars
-    .map((_, i) => (/\s/.test(originalSubText[i]) ? -1 : i))
-    .filter((i) => i >= 0);
+  titleEl.style.setProperty("--brush-p", "0");
 
   let w = home.clientWidth || window.innerWidth;
   let h = home.clientHeight || window.innerHeight;
@@ -2370,66 +2357,115 @@ function initHomeCursorIntro() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Draw a single crisp, sleek gold mouse cursor arrow (ZERO trails, ZERO extra arrows)
-  const drawSingleCursor = (x, y, alpha) => {
-    if (alpha <= 0.01) return;
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  // Offscreen stroke layer so bristle textures accumulate richly and fade out cleanly
+  const strokeLayer = document.createElement("canvas");
+  const sCtx = strokeLayer.getContext("2d");
+  const syncStrokeLayer = () => {
+    strokeLayer.width = canvas.width;
+    strokeLayer.height = canvas.height;
+    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  syncStrokeLayer();
+
+  // 3 rich sweeping bristle passes across ARIVEX STUDIO
+  const strokes = [
+    { start: 0.05, end: 0.96, yFrac: 0.34, dir: 1,  thickness: 34, colors: ["#F7DC88", "#D4AF37", "#FFF2C0"] }, // Metallic Gold
+    { start: 0.72, end: 1.65, yFrac: 0.62, dir: -1, thickness: 32, colors: ["#2563EB", "#1D4ED8", "#60A5FA"] }, // Royal Sapphire
+    { start: 1.42, end: 2.28, yFrac: 0.50, dir: 1,  thickness: 28, colors: ["#BE123C", "#E11D48", "#F4D47C"] }  // Crimson + Gold glaze
+  ];
+
+  // Draw multi-bristle paint dab segment
+  const paintSegment = (x0, y0, x1, y1, thickness, colors, alpha) => {
+    sCtx.save();
+    sCtx.lineCap = "round";
+    sCtx.lineJoin = "round";
+    const bristles = 9;
+    for (let b = 0; b < bristles; b++) {
+      const frac = b / (bristles - 1) - 0.5;
+      const offsetY = frac * thickness;
+      const col = colors[b % colors.length];
+      sCtx.strokeStyle = col;
+      sCtx.globalAlpha = alpha * (0.34 + (1 - Math.abs(frac) * 1.4) * 0.42);
+      sCtx.lineWidth = Math.max(2.5, (thickness / bristles) * (1.2 + Math.sin(b * 2.1) * 0.35));
+      sCtx.beginPath();
+      sCtx.moveTo(x0, y0 + offsetY);
+      sCtx.lineTo(x1, y1 + offsetY);
+      sCtx.stroke();
+    }
+    // Occasional tiny metallic paint fleck
+    if (Math.random() < 0.38) {
+      sCtx.fillStyle = colors[0];
+      sCtx.globalAlpha = alpha * 0.55;
+      sCtx.beginPath();
+      sCtx.arc(
+        x1 + (Math.random() - 0.5) * 28,
+        y1 + (Math.random() - 0.5) * thickness * 1.45,
+        1.2 + Math.random() * 2.4,
+        0,
+        Math.PI * 2
+      );
+      sCtx.fill();
+    }
+    sCtx.restore();
+  };
+
+  // Draw realistic illustrated paint brush (wooden handle, brass ferrule, paint-dipped bristles)
+  const drawBrush = (x, y, tipColor, angle, alpha) => {
+    if (alpha <= 0.02) return;
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(-0.08);
-    ctx.scale(1.18, 1.18);
+    ctx.rotate(angle);
     ctx.globalAlpha = alpha;
 
+    // Bristles dipped in active paint color
+    const brGrad = ctx.createLinearGradient(0, -10, 26, 0);
+    brGrad.addColorStop(0, tipColor);
+    brGrad.addColorStop(0.55, "#4a3826");
+    brGrad.addColorStop(1, "#2a1f15");
+    ctx.fillStyle = brGrad;
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, 18);
-    ctx.lineTo(4.6, 13.8);
-    ctx.lineTo(8.2, 20.6);
-    ctx.lineTo(10.8, 19.2);
-    ctx.lineTo(7.2, 12.6);
-    ctx.lineTo(13, 12.6);
+    ctx.moveTo(0, -11);
+    ctx.quadraticCurveTo(10, -13, 24, -9);
+    ctx.lineTo(24, 9);
+    ctx.quadraticCurveTo(10, 13, 0, 11);
     ctx.closePath();
-
-    ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
-    ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
-    ctx.shadowColor = isLight ? "rgba(201, 154, 36, 0.35)" : "rgba(244, 212, 124, 0.55)";
-    ctx.shadowBlur = 10;
-    ctx.lineWidth = 1;
     ctx.fill();
-    ctx.stroke();
+
+    // Brushed brass ferrule collar
+    const ferGrad = ctx.createLinearGradient(22, -10, 22, 10);
+    ferGrad.addColorStop(0, "#7c5b10");
+    ferGrad.addColorStop(0.42, "#fff0bd");
+    ferGrad.addColorStop(1, "#5c420a");
+    ctx.fillStyle = ferGrad;
+    ctx.fillRect(23, -10, 16, 20);
+
+    // Sculpted wooden brush handle
+    const handleGrad = ctx.createLinearGradient(39, -9, 39, 9);
+    handleGrad.addColorStop(0, "#8c5428");
+    handleGrad.addColorStop(0.45, "#c5864c");
+    handleGrad.addColorStop(1, "#4a2910");
+    ctx.fillStyle = handleGrad;
+    ctx.beginPath();
+    ctx.moveTo(39, -8.5);
+    ctx.quadraticCurveTo(64, -12, 108, -5.5);
+    ctx.quadraticCurveTo(116, 0, 108, 5.5);
+    ctx.quadraticCurveTo(64, 12, 39, 8.5);
+    ctx.closePath();
+    ctx.fill();
+
     ctx.restore();
   };
 
-  const getCharAnchor = (el) => {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    const hr = home.getBoundingClientRect();
-    return {
-      x: (r.right - hr.left) + 4,
-      y: (r.top - hr.top) + r.height * 0.52
-    };
-  };
-
-  const HOLD_A_END = 0.85;   // 0.00 - 0.85s: ONLY glowing gold 'A' centered on screen
-  const TITLE_END = 2.35;    // 0.85 - 2.35s: single cursor prints ARIVEX STUDIO letter-by-letter
-  const SUB_START = 2.45;    // 2.45 - 4.00s: single cursor prints CREATIVE TECH & AI STUDIO letter-by-letter
-  const SUB_END = 4.00;
-  const CTA_END = 4.65;      // 4.00 - 4.65s: smoothly fade in button & 5 Doors, hide cursor completely
-
+  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const lastPos = strokes.map(() => null);
   const startTime = performance.now();
-  let curX = w * 0.5;
-  let curY = h * 0.5 + 16;
-  let didDissolve = false;
-  let didSubLines = false;
-  let didSubRight = false;
-  let didRevealCta = false;
-  let revealedTitleCount = 0;
-  let revealedSubCount = 0;
+  const TOTAL_END = 3.25;
+  let didSub = false;
+  let didCta = false;
   let rafId = 0;
 
   const finishIntro = () => {
     clearIntroClasses();
-    restorePlainText();
     hideCanvas();
     window.removeEventListener("resize", resize);
     if (rafId) cancelAnimationFrame(rafId);
@@ -2437,89 +2473,61 @@ function initHomeCursorIntro() {
 
   const tick = (now) => {
     const elapsed = (now - startTime) / 1000;
-
-    if (activeView !== "home" || elapsed >= CTA_END) {
+    if (activeView !== "home" || elapsed >= TOTAL_END) {
       finishIntro();
       return;
     }
 
+    const r = titleEl.getBoundingClientRect();
+    const hr = home.getBoundingClientRect();
+    const left = r.left - hr.left;
+    const top = r.top - hr.top;
+    const width = Math.max(200, r.width);
+    const height = Math.max(54, r.height);
+    const pad = Math.min(36, width * 0.06);
+
+    // Progressive title paint reveal synced smoothly to the sweeping Gold pass
+    const revealP = Math.max(0, Math.min(1, (elapsed - 0.05) / 1.85));
+    titleEl.style.setProperty("--brush-p", revealP.toFixed(4));
+
+    // Gently fade accumulated strokes away cleanly once painting finishes
+    const fadeOut = elapsed > 2.15 ? Math.max(0, 1 - (elapsed - 2.15) / 1.05) : 1;
+
     ctx.clearRect(0, 0, w, h);
+    ctx.save();
+    ctx.globalAlpha = fadeOut * 0.68;
+    ctx.drawImage(strokeLayer, 0, 0, w, h);
+    ctx.restore();
 
-    if (elapsed < HOLD_A_END) {
-      // Phase 1: Pure calm centered gold 'A' — zero swarming arrows, zero noise
-      rafId = requestAnimationFrame(tick);
-      return;
+    strokes.forEach((s, idx) => {
+      if (elapsed < s.start) return;
+      const rawP = Math.min(1, (elapsed - s.start) / (s.end - s.start));
+      const p = easeInOutCubic(rawP);
+
+      const xStart = s.dir > 0 ? left - pad : left + width + pad;
+      const xEnd = s.dir > 0 ? left + width + pad : left - pad;
+      const x = xStart + (xEnd - xStart) * p;
+      const waveY = Math.sin(p * Math.PI * 2.2 + idx * 1.4) * (height * 0.14);
+      const y = top + height * s.yFrac + waveY;
+
+      if (rawP < 1) {
+        if (lastPos[idx]) {
+          paintSegment(lastPos[idx].x, lastPos[idx].y, x, y, s.thickness, s.colors, 0.92);
+        }
+        lastPos[idx] = { x, y };
+        const angle = s.dir > 0 ? -0.34 + Math.sin(p * 6) * 0.08 : -2.8 + Math.cos(p * 6) * 0.08;
+        drawBrush(x, y, s.colors[0], angle, fadeOut);
+      }
+    });
+
+    if (!didSub && elapsed > 2.05) {
+      didSub = true;
+      home.classList.add("is-intro-reveal-sub");
     }
-
-    if (!didDissolve) {
-      didDissolve = true;
-      home.classList.add("is-intro-printing", "is-intro-dissolve");
-      if (titleChars[0]) titleChars[0].classList.add("is-printed");
-      revealedTitleCount = 1;
-      const startAnchor = getCharAnchor(titleChars[0]);
-      if (startAnchor) { curX = startAnchor.x; curY = startAnchor.y; }
+    if (!didCta && elapsed > 2.38) {
+      didCta = true;
+      home.classList.add("is-intro-reveal-cta");
     }
-
-    let target = { x: curX, y: curY };
-    let cursorAlpha = 1;
-
-    if (elapsed < TITLE_END) {
-      // Phase 2A: Single cursor moves left-to-right printing ARIVEX STUDIO
-      const tProg = Math.min(1, (elapsed - HOLD_A_END) / (TITLE_END - HOLD_A_END));
-      const targetCount = Math.max(1, Math.min(printableTitleIdx.length, Math.ceil(tProg * printableTitleIdx.length)));
-      while (revealedTitleCount < targetCount) {
-        const idx = printableTitleIdx[revealedTitleCount];
-        if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
-        revealedTitleCount += 1;
-      }
-      const lastIdx = printableTitleIdx[Math.max(0, revealedTitleCount - 1)];
-      const anchor = getCharAnchor(titleChars[lastIdx]);
-      if (anchor) target = anchor;
-    } else {
-      while (revealedTitleCount < printableTitleIdx.length) {
-        const idx = printableTitleIdx[revealedTitleCount];
-        if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
-        revealedTitleCount += 1;
-      }
-      if (!didSubLines) {
-        didSubLines = true;
-        home.classList.add("is-intro-reveal-sub", "is-intro-sub-left");
-      }
-
-      if (elapsed < SUB_END) {
-        // Phase 2B: Single cursor moves left-to-right printing subtitle
-        const sProg = Math.max(0, Math.min(1, (elapsed - SUB_START) / (SUB_END - SUB_START)));
-        const targetSub = Math.min(printableSubIdx.length, Math.ceil(sProg * printableSubIdx.length));
-        while (revealedSubCount < targetSub) {
-          const idx = printableSubIdx[revealedSubCount];
-          if (subChars[idx]) subChars[idx].classList.add("is-printed");
-          revealedSubCount += 1;
-        }
-        const lastSubIdx = printableSubIdx[Math.max(0, revealedSubCount - 1)];
-        const anchor = getCharAnchor(subChars[lastSubIdx] || subTextEl);
-        if (anchor) target = anchor;
-      } else {
-        // Phase 2C: Reveal Explore Services button & 5 Doors; fade cursor out completely
-        while (revealedSubCount < printableSubIdx.length) {
-          const idx = printableSubIdx[revealedSubCount];
-          if (subChars[idx]) subChars[idx].classList.add("is-printed");
-          revealedSubCount += 1;
-        }
-        if (!didSubRight) {
-          didSubRight = true;
-          home.classList.add("is-intro-sub-right");
-        }
-        if (!didRevealCta) {
-          didRevealCta = true;
-          home.classList.add("is-intro-reveal-cta");
-        }
-        cursorAlpha = Math.max(0, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END - 0.1));
-      }
-    }
-
-    curX += (target.x - curX) * 0.36;
-    curY += (target.y - curY) * 0.36;
-    drawSingleCursor(curX, curY, cursorAlpha);
 
     rafId = requestAnimationFrame(tick);
   };
@@ -2528,55 +2536,124 @@ function initHomeCursorIntro() {
 }
 
 /* ============================================================
-   5 PHOTOREALISTIC LUXURY BUNGALOW CARVED WOODEN DOORS
-   (Rich Teak, Walnut, Mahogany, Dark Oak, Espresso)
-   Left-hinged side-swing (-60deg hover, -84deg click) with 3D edge thickness
-   NO blackout glitch, NO 'Tap to Open' badge
+   5 VIDEO-STYLE ROUNDED-ARCH 3D DOORS + PREVIEW SLIDE STAGE
+   (Royal Blue, Deep Plum, Sage Emerald, Terracotta, Charcoal Gold)
+   Click any door -> others fade out, chosen door slides left & opens,
+   preview card slides in on right with Enter + '← Back to all doors'.
    ============================================================ */
 const ARCH_DOORS = [
   {
     id: "services",
     title: "Services",
-    desc: "Explore our 10+ digital & AI solutions",
-    finish: "teak",
+    eyebrow: "What We Build",
+    desc: "Explore our full suite of 10+ creative, software, and AI-powered digital solutions crafted under one roof.",
+    tagline: "10+ digital & AI solutions",
+    highlights: ["Web & App Development", "AI Video Generation", "Video & Photo Editing", "Pitch Decks & Brand Design"],
+    finish: "royal",
     icon: "grid",
-    targetView: "services"
+    targetView: "services",
+    enterLabel: "Explore All Services"
   },
   {
     id: "portfolio",
     title: "Portfolio",
-    desc: "View our live client apps & projects",
-    finish: "walnut",
+    eyebrow: "Live Cloud Showcase",
+    desc: "Browse real client apps, websites, AI visuals, and creative edits synced live from Firebase Firestore.",
+    tagline: "Live client apps & projects",
+    highlights: ["Real-Time Cloud Gallery", "Filter by Service Category", "High-Res Project Previews", "Direct Inquiry Links"],
+    finish: "plum",
     icon: "briefcase",
-    targetView: "portfolio"
+    targetView: "portfolio",
+    enterLabel: "View Live Portfolio"
   },
   {
     id: "founders",
     title: "Founders",
-    desc: "Meet the 5 creators behind Arivex Studio",
-    finish: "mahogany",
+    eyebrow: "The 5 Creators",
+    desc: "Meet Mohammed Faizal, Jayapal, Rajashekar, Lingeshwaran, and Mothi — the five specialists leading Arivex Studio.",
+    tagline: "Meet our 5 co-founders",
+    highlights: ["Full-Stack & Mobile Devs", "AI Ad Video Specialists", "Motion & Color Editors", "Photo & Design Experts"],
+    finish: "sage",
     icon: "users",
-    targetView: "team"
+    targetView: "team",
+    enterLabel: "Meet the Founders"
   },
   {
     id: "contact",
     title: "Contact",
-    desc: "Start your project or send an inquiry",
-    finish: "oak",
+    eyebrow: "Start a Project",
+    desc: "Call any of our three direct studio numbers, connect on Instagram, or send a project inquiry straight to our inbox.",
+    tagline: "Start your next project",
+    highlights: ["3 Direct Phone Numbers", "Instagram Studio Profile", "Instant Inquiry Form", "Fast Team Response"],
+    finish: "terracotta",
     icon: "message",
-    targetView: "contact"
+    targetView: "contact",
+    enterLabel: "Open Contact Room"
   },
   {
     id: "settings",
     title: "Settings",
-    desc: "Switch Dark/Light mode, language & info",
-    finish: "espresso",
+    eyebrow: "Preferences & Info",
+    desc: "Switch between Dark and Light Mode, toggle English or Tamil language, view our Vision & Mission, and grab the site QR code.",
+    tagline: "Theme, language & QR code",
+    highlights: ["Dark & Light Theme", "English & தமிழ் Mode", "About Vision & Mission", "Scannable Website QR"],
+    finish: "charcoal",
     icon: "settings",
-    targetView: "settings"
+    targetView: "settings",
+    enterLabel: "Open Settings"
   }
 ];
 
-let doorSwingTimer = null;
+function openDoorPreview(door) {
+  const stage = document.getElementById("doorsStage");
+  const grid = document.getElementById("doorsGrid");
+  const panel = document.getElementById("doorPreviewPanel");
+  if (!stage || !grid || !panel || !door) return;
+
+  grid.querySelectorAll(".door-item").forEach((el) => {
+    const match = el.getAttribute("data-door-id") === door.id;
+    el.classList.toggle("is-selected", match);
+    el.classList.remove("is-peeking");
+  });
+
+  // Update preview card copy (include live Firebase count when Portfolio is opened)
+  const eyebrowEl = document.getElementById("doorPreviewEyebrow");
+  const titleEl = document.getElementById("doorPreviewTitle");
+  const descEl = document.getElementById("doorPreviewDesc");
+  const listEl = document.getElementById("doorPreviewList");
+  const enterLabelEl = document.getElementById("doorPreviewEnterLabel");
+  const enterBtn = document.getElementById("doorPreviewEnterBtn");
+
+  if (eyebrowEl) {
+    eyebrowEl.textContent =
+      door.id === "portfolio" && cloudProjects.length > 0
+        ? `${door.eyebrow} • ${cloudProjects.length} Live`
+        : door.eyebrow;
+  }
+  if (titleEl) titleEl.textContent = door.title;
+  if (descEl) descEl.textContent = door.desc;
+  if (listEl) {
+    listEl.innerHTML = door.highlights.map((item) => `<li>${item}</li>`).join("");
+  }
+  if (enterLabelEl) enterLabelEl.textContent = door.enterLabel;
+  if (enterBtn) enterBtn.setAttribute("data-enter-view", door.targetView);
+
+  stage.classList.add("has-selected");
+  panel.hidden = false;
+}
+
+function closeDoorPreview() {
+  const stage = document.getElementById("doorsStage");
+  const grid = document.getElementById("doorsGrid");
+  const panel = document.getElementById("doorPreviewPanel");
+  if (!stage || !grid || !panel) return;
+
+  stage.classList.remove("has-selected");
+  panel.hidden = true;
+  grid.querySelectorAll(".door-item").forEach((el) => {
+    el.classList.remove("is-selected", "is-peeking");
+  });
+}
 
 function renderHomeDoors() {
   const grid = document.getElementById("doorsGrid");
@@ -2588,11 +2665,11 @@ function renderHomeDoors() {
       type="button"
       class="door-item"
       role="listitem"
+      data-door-id="${door.id}"
       data-finish="${door.finish}"
       data-door-target="${door.targetView}"
-      aria-label="Open ${door.title}: ${door.desc}"
+      aria-label="Open ${door.title}: ${door.tagline}"
     >
-      <span class="door-crown" aria-hidden="true"></span>
       <div class="door-frame">
         <div class="door-portal" aria-hidden="true"></div>
         <div class="door-hinges" aria-hidden="true">
@@ -2601,61 +2678,44 @@ function renderHomeDoors() {
           <span class="door-hinge"></span>
         </div>
         <div class="door-leaf">
-          <div class="door-panel-bevel door-panel-top">
-            <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
-            <span class="door-nameplate">${door.title}</span>
-          </div>
-
+          <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
+          <span class="door-nameplate">${door.title}</span>
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
               <span class="door-lever"></span>
-              <span class="door-keyhole"></span>
             </div>
           </div>
-
-          <div class="door-panel-bevel door-panel-bottom">
-            <p class="door-tagline">${door.desc}</p>
-          </div>
+          <p class="door-tagline">${door.tagline}</p>
         </div>
       </div>
       <span class="door-threshold" aria-hidden="true"></span>
-      <span class="door-floor-glow" aria-hidden="true"></span>
     </button>`
   ).join("");
 
-  grid.querySelectorAll("[data-door-target]").forEach((btn) => {
-    // Touch-start side-swing preview (rotateY(-60deg)) matching desktop hover
+  grid.querySelectorAll("[data-door-id]").forEach((btn) => {
+    const id = btn.getAttribute("data-door-id");
+    const doorObj = ARCH_DOORS.find((d) => d.id === id);
+
     btn.addEventListener("touchstart", () => {
+      if (btn.classList.contains("is-selected")) return;
       grid.querySelectorAll(".door-item.is-peeking").forEach((el) => {
         if (el !== btn) el.classList.remove("is-peeking");
       });
       btn.classList.add("is-peeking");
     }, { passive: true });
 
-    const clearPeek = () => {
-      if (!btn.classList.contains("is-opening")) {
-        btn.classList.remove("is-peeking");
-      }
-    };
-    btn.addEventListener("touchcancel", clearPeek, { passive: true });
-    btn.addEventListener("mouseleave", clearPeek, { passive: true });
-
-    // Click / Tap: swing open further (-84deg) into the open doorway + smooth transition
     btn.addEventListener("click", () => {
-      const targetView = btn.getAttribute("data-door-target");
-      if (!targetView) return;
-
-      grid.querySelectorAll(".door-item.is-opening, .door-item.is-peeking").forEach((el) => {
-        el.classList.remove("is-opening", "is-peeking");
-      });
-      btn.classList.add("is-opening");
-
-      if (doorSwingTimer) clearTimeout(doorSwingTimer);
-      doorSwingTimer = setTimeout(() => {
-        switchView(targetView);
-        setTimeout(() => btn.classList.remove("is-opening", "is-peeking"), 380);
-      }, 620);
+      if (btn.classList.contains("is-selected") || !doorObj) return;
+      openDoorPreview(doorObj);
     });
+  });
+
+  document.getElementById("backToAllDoorsBtn")?.addEventListener("click", closeDoorPreview);
+
+  document.getElementById("doorPreviewEnterBtn")?.addEventListener("click", (e) => {
+    const targetView = e.currentTarget.getAttribute("data-enter-view");
+    if (!targetView) return;
+    switchView(targetView);
   });
 }
 
@@ -2688,7 +2748,7 @@ function initApp() {
   initAboutAccordion();
   initZoomLock();
   initWebsiteQrCode();
-  initHomeCursorIntro();
+  initHomePaintIntro();
   initHomeDoors();
   initPortfolioCanvas();
   initContactCanvas();

@@ -65,27 +65,71 @@
   </header>
 
   <!-- ========================================================
+       GLOBAL HANGING PULL-CORD LIGHT BULB (Dark / Light Toggle)
+       Pinned cleanly in top-right corner across ALL sections
+       ======================================================== -->
+  <button
+    type="button"
+    class="hanging-bulb-btn"
+    id="hangingBulbToggle"
+    data-bulb-on="false"
+    aria-pressed="false"
+    aria-label="Pull cord to switch between Dark Mode and Light Mode"
+    title="Pull to toggle Light / Dark Mode"
+  >
+    <span class="bulb-ambient-halo" aria-hidden="true"></span>
+    <span class="bulb-canopy" aria-hidden="true"></span>
+    <span class="bulb-swing-assembly" aria-hidden="true">
+      <span class="bulb-cord"></span>
+      <span class="bulb-socket"></span>
+      <svg class="bulb-glass-svg" viewBox="0 0 48 62" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bulbGlowGrad" cx="50%" cy="46%" r="52%">
+            <stop offset="0%" stop-color="#FFFDF0" />
+            <stop offset="48%" stop-color="#FFE07A" />
+            <stop offset="86%" stop-color="#F5B427" />
+            <stop offset="100%" stop-color="#C98A12" />
+          </radialGradient>
+          <radialGradient id="bulbOffGrad" cx="40%" cy="35%" r="60%">
+            <stop offset="0%" stop-color="rgba(225,228,235,0.42)" />
+            <stop offset="55%" stop-color="rgba(98,104,118,0.28)" />
+            <stop offset="100%" stop-color="rgba(30,32,38,0.45)" />
+          </radialGradient>
+        </defs>
+        <path
+          class="bulb-shell"
+          d="M24 3C11.8 3 3.5 11.9 3.5 22.8C3.5 30.8 8.3 36.7 13.1 41.3C15.1 43.2 16 45.8 16 48.5V50H32V48.5C32 45.8 32.9 43.2 34.9 41.3C39.7 36.7 44.5 30.8 44.5 22.8C44.5 11.9 36.2 3 24 3Z"
+        />
+        <path
+          class="bulb-filament"
+          d="M19 49V32C19 29.2 16.5 28 17.5 25.5C18.5 23 21.5 27.2 24 27.2C26.5 27.2 29.5 23 30.5 25.5C31.5 28 29 29.2 29 32V49"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <ellipse class="bulb-glint" cx="15.5" cy="18.5" rx="4.2" ry="7.2" transform="rotate(-24 15.5 18.5)" />
+        <rect class="bulb-base-cap" x="15.5" y="49.5" width="17" height="5" rx="2" />
+        <rect class="bulb-base-cap" x="17" y="55" width="14" height="4" rx="1.8" />
+      </svg>
+      <span class="bulb-pull-chain">
+        <span class="bulb-pull-bead"></span>
+      </span>
+    </span>
+  </button>
+
+  <!-- ========================================================
        NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
        ======================================================== -->
   <main class="views-stage" id="viewsStage">
-    <!-- 1. HOME — Ultra-Clean Minimal Background + Single-Cursor Letter-by-Letter Print -->
+    <!-- 1. HOME — Paint Brush Strokes Intro + Rounded-Arch 3D Doors -->
     <section
       class="view-panel view-home is-active is-intro-playing"
       id="home"
       data-view="home"
       aria-label="Home"
     >
-      <!-- Home-Only Intro Backdrop (Fades out smoothly after 'A' centerpiece dissolves) -->
-      <div class="home-intro-backdrop" id="homeIntroBackdrop" aria-hidden="true"></div>
-
-      <!-- Home-Only Single 'A' Metallic Gold Centerpiece -->
-      <div class="home-intro-letter-wrap" id="homeIntroLetterWrap" aria-hidden="true">
-        <span class="home-intro-ring"></span>
-        <span class="home-intro-letter" id="homeIntroLetter">A</span>
-      </div>
-
-      <!-- Home-Only Single Lead Cursor Arrow Printing Canvas (Hidden after intro finishes) -->
-      <canvas class="stage-canvas home-cursor-canvas" id="homeCursorCanvas" aria-hidden="true"></canvas>
+      <!-- Paint Brush Stroke Canvas (sweeps Gold, Royal Sapphire & Crimson, then clears) -->
+      <canvas class="stage-canvas home-paint-canvas" id="homePaintCanvas" aria-hidden="true"></canvas>
 
       <div class="view-scroll home-scroll" id="homeScroll">
         <div class="hero-center-stage home-hero-screen">
@@ -111,7 +155,7 @@
           </a>
         </div>
 
-        <!-- 3D ARCHITECTURAL LUXURY DOORS ("Magic happens behind the doors") -->
+        <!-- ROUNDED-ARCH 3D DOORS ("Magic happens behind the doors") -->
         <div class="doors-section" id="doorsSection" aria-labelledby="doorsHeading">
           <div class="container doors-inner">
             <div class="doors-head">
@@ -119,11 +163,33 @@
               <h2 class="doors-title" id="doorsHeading">
                 Magic happens <span class="gold-gradient-text">behind the doors</span>
               </h2>
-              <p class="doors-subtitle">Tap any doorway to step directly into each room of Arivex Studio.</p>
+              <p class="doors-subtitle">Select any doorway to reveal what lives inside Arivex Studio.</p>
             </div>
 
-            <div class="doors-grid" id="doorsGrid" role="list">
-              <!-- Populated dynamically with 5 photorealistic 3D architectural doors -->
+            <div class="doors-stage" id="doorsStage">
+              <div class="doors-grid" id="doorsGrid" role="list">
+                <!-- Populated dynamically with 5 rounded-arch 3D doors -->
+              </div>
+
+              <!-- Slides in on the right side when a door is opened -->
+              <aside class="door-preview-panel" id="doorPreviewPanel" aria-live="polite" hidden>
+                <div class="door-preview-card" id="doorPreviewCard">
+                  <button type="button" class="back-all-doors-btn ripple-btn" id="backToAllDoorsBtn">
+                    <span aria-hidden="true">&larr;</span>
+                    <span>Back to all doors</span>
+                  </button>
+                  <span class="door-preview-eyebrow" id="doorPreviewEyebrow">Arivex Studio</span>
+                  <h3 class="door-preview-title" id="doorPreviewTitle">Section</h3>
+                  <p class="door-preview-desc" id="doorPreviewDesc"></p>
+                  <ul class="door-preview-list" id="doorPreviewList"></ul>
+                  <div class="door-preview-actions">
+                    <button type="button" class="btn btn-gold btn-lg ripple-btn" id="doorPreviewEnterBtn">
+                      <span id="doorPreviewEnterLabel">Enter Section</span>
+                      <span class="btn-icon" data-icon="arrow-right" aria-hidden="true"></span>
+                    </button>
+                  </div>
+                </div>
+              </aside>
             </div>
           </div>
         </div>
@@ -583,6 +649,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=21"></script>
+  <script type="module" src="./script.js?v=22"></script>
 </body>
 </html>
