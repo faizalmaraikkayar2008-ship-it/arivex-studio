@@ -477,14 +477,15 @@ html[data-theme="light"] .brand-logo-img,
 }
 
 /* ============================================================
-   GLOBAL HANGING PULL-CORD LIGHT BULB (Dark / Light Toggle)
+   GLOBAL HANGING PULL-CORD ARIVEX LOGO CHARM (Dark / Light Toggle)
+   Reaches ~35% down viewport height across ALL sections
    ============================================================ */
-.hanging-bulb-btn {
+.hanging-charm-btn {
   position: fixed;
   top: 0;
   right: clamp(14px, 3vw, 34px);
   z-index: 260;
-  width: 56px;
+  width: 54px;
   padding: 0;
   border: none;
   background: transparent;
@@ -496,22 +497,22 @@ html[data-theme="light"] .brand-logo-img,
   touch-action: manipulation;
 }
 
-.hanging-bulb-btn:focus-visible {
+.hanging-charm-btn:focus-visible {
   outline: 2px solid var(--gold-light);
   outline-offset: 4px;
-  border-radius: 12px;
+  border-radius: 999px;
 }
 
-.bulb-canopy {
-  width: 24px;
-  height: 7px;
+.charm-canopy {
+  width: 18px;
+  height: 6px;
   border-radius: 0 0 8px 8px;
   background: linear-gradient(180deg, #3c3426 0%, #9b7a2c 60%, #e5c66c 100%);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   z-index: 2;
 }
 
-.bulb-swing-assembly {
+.charm-swing-assembly {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -521,141 +522,109 @@ html[data-theme="light"] .brand-logo-img,
   z-index: 2;
 }
 
-.hanging-bulb-btn:hover .bulb-swing-assembly {
-  transform: rotate(3.2deg);
+.hanging-charm-btn:hover .charm-swing-assembly {
+  transform: rotate(3.4deg);
 }
 
-.hanging-bulb-btn.is-pulling .bulb-swing-assembly {
-  animation: pullCordBounce 540ms cubic-bezier(0.34, 1.56, 0.64, 1);
+.hanging-charm-btn.is-pulling .charm-swing-assembly {
+  animation: pullCordBounce 560ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @keyframes pullCordBounce {
   0%   { transform: translateY(0) scaleY(1); }
-  28%  { transform: translateY(18px) scaleY(1.06); }
-  54%  { transform: translateY(-6px) scaleY(0.97); }
+  28%  { transform: translateY(20px) scaleY(1.05); }
+  54%  { transform: translateY(-7px) scaleY(0.97); }
   76%  { transform: translateY(5px) scaleY(1.02); }
   100% { transform: translateY(0) scaleY(1); }
 }
 
-.bulb-cord {
-  width: 2px;
-  height: 196px;
-  background: linear-gradient(180deg, #4b4338 0%, #7d6d56 50%, #9b8258 100%);
-  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
+/* Thin vertical wire reaching ~35% down screen height */
+.charm-cord {
+  width: 1.8px;
+  height: clamp(148px, 31vh, 290px);
+  background: linear-gradient(180deg, rgba(112, 98, 76, 0.85) 0%, #a5894f 62%, #d8b865 100%);
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
 }
 
-.bulb-socket {
-  width: 14px;
-  height: 8px;
+/* Brass eyelet clasp connecting wire to circular charm */
+.charm-bail {
+  width: 9px;
+  height: 11px;
+  margin-top: -1px;
   margin-bottom: -3px;
-  border-radius: 3px 3px 1px 1px;
-  background: linear-gradient(90deg, #5e430c 0%, #e6c66f 48%, #7d5b12 100%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  border: 2px solid #e6c66f;
+  background: transparent;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
   z-index: 2;
 }
 
-.bulb-glass-svg {
-  width: 34px;
-  height: 44px;
-  overflow: visible;
-  transition: filter 360ms ease;
-}
-
-.bulb-shell {
-  fill: url(#bulbOffGrad);
-  stroke: rgba(210, 214, 224, 0.45);
-  stroke-width: 1.4;
-  transition: fill 320ms ease, stroke 320ms ease;
-}
-
-.bulb-filament {
-  stroke: rgba(180, 172, 152, 0.52);
-  transition: stroke 320ms ease, filter 320ms ease;
-}
-
-.bulb-glint {
-  fill: rgba(255, 255, 255, 0.42);
-}
-
-.bulb-base-cap {
-  fill: #8d6e26;
-  stroke: #503a0b;
-  stroke-width: 0.7;
-}
-
-/* Pull-chain tassel dangling right beside the bulb socket */
-.bulb-pull-chain {
-  position: absolute;
-  top: 200px;
-  right: -3px;
-  width: 1.5px;
-  height: 30px;
-  background: repeating-linear-gradient(180deg, #f3d783 0 2.5px, #856213 2.5px 4px);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.bulb-pull-bead {
-  width: 7px;
-  height: 10px;
+/* Sleek Circular Pendant Badge displaying actual Arivex Studio logo */
+.charm-pendant {
+  position: relative;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #fff4cf 0%, #d4af37 55%, #7a5810 100%);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
-  transform: translateY(4px);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #171614 0%, #090807 100%);
+  border: 2px solid rgba(244, 212, 124, 0.72);
+  box-shadow:
+    0 12px 26px -8px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(255, 244, 212, 0.35);
+  transition:
+    background 320ms ease,
+    border-color 320ms ease,
+    box-shadow 380ms ease;
 }
 
-/* Warm Golden Radial Light Halo centered right around the low-hanging glowing bulb */
-.bulb-ambient-halo {
-  position: fixed;
-  top: 66px;
-  right: -130px;
-  width: 360px;
-  height: 360px;
+.charm-glow-ring {
+  position: absolute;
+  inset: -18px;
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
     circle,
-    rgba(255, 232, 148, 0.58) 0%,
-    rgba(255, 208, 92, 0.24) 38%,
-    rgba(255, 198, 72, 0.06) 64%,
-    transparent 76%
+    rgba(255, 224, 124, 0.62) 0%,
+    rgba(212, 175, 55, 0.28) 42%,
+    rgba(212, 175, 55, 0.06) 66%,
+    transparent 78%
   );
   opacity: 0;
   transform: scale(0.7);
-  transition: opacity 480ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 0;
+  transition: opacity 420ms ease, transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
 }
 
-.hanging-bulb-btn[data-bulb-on="true"] .bulb-ambient-halo {
+.charm-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  display: block;
+}
+
+/* Light Mode Active: soft golden glow around charm & crisp light backing */
+.hanging-charm-btn[data-charm-light="true"] .charm-pendant {
+  background: linear-gradient(145deg, #FFFFFF 0%, #FAF5E8 100%);
+  border-color: #D4AF37;
+  box-shadow:
+    0 10px 26px -6px rgba(197, 155, 39, 0.58),
+    0 0 18px rgba(244, 212, 124, 0.68),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hanging-charm-btn[data-charm-light="true"] .charm-glow-ring {
   opacity: 1;
   transform: scale(1);
 }
 
-.hanging-bulb-btn[data-bulb-on="true"] .bulb-glass-svg {
-  filter: drop-shadow(0 0 12px rgba(255, 214, 90, 0.92)) drop-shadow(0 0 28px rgba(255, 194, 58, 0.6));
-}
-
-.hanging-bulb-btn[data-bulb-on="true"] .bulb-shell {
-  fill: url(#bulbGlowGrad);
-  stroke: #fff3c0;
-}
-
-.hanging-bulb-btn[data-bulb-on="true"] .bulb-filament {
-  stroke: #ffffff;
-}
-
-.hanging-bulb-btn[data-bulb-on="true"] .bulb-cord {
-  background: linear-gradient(180deg, #6b583a 0%, #b08a38 100%);
-}
-
 @media (max-width: 520px) {
-  .hanging-bulb-btn { right: 8px; width: 44px; }
-  .bulb-cord { height: 150px; }
-  .bulb-glass-svg { width: 30px; height: 38px; }
-  .bulb-pull-chain { top: 154px; height: 24px; }
-  .bulb-ambient-halo { top: 20px; right: -150px; width: 320px; height: 320px; }
+  .hanging-charm-btn { right: 8px; width: 46px; }
+  .charm-cord { height: clamp(132px, 28vh, 210px); }
+  .charm-pendant { width: 40px; height: 40px; padding: 3px; }
   .topbar-right { padding-right: 48px; }
 }
 
@@ -2313,45 +2282,45 @@ html[data-theme="light"] .hero-logo-frame {
   pointer-events: none;
 }
 
-/* 5 Clean Matte Video-Style Rounded-Arch Tones */
+/* 5 Clean Matte Palette — Dark Mode (Steel Blue, Muted Purple, Sage, Terracotta, Deep Slate Gold) */
 .door-item[data-finish="royal"] {
-  --door-base: #365f8e;
-  --door-mid: #28486e;
-  --door-dark: #1b324e;
-  --door-frame: #172b42;
-  --door-edge: #1e3754;
+  --door-base: #3f668c;
+  --door-mid: #2f4f6e;
+  --door-dark: #20374d;
+  --door-frame: #1b2e40;
+  --door-edge: #243e57;
 }
 
 .door-item[data-finish="plum"] {
-  --door-base: #6e5785;
-  --door-mid: #534066;
-  --door-dark: #3a2b49;
-  --door-frame: #2e223b;
-  --door-edge: #402f52;
+  --door-base: #725a85;
+  --door-mid: #564266;
+  --door-dark: #3d2e4a;
+  --door-frame: #30243b;
+  --door-edge: #433252;
 }
 
 .door-item[data-finish="sage"] {
-  --door-base: #527862;
-  --door-mid: #3d5b4a;
-  --door-dark: #293e32;
-  --door-frame: #213228;
-  --door-edge: #2f4739;
+  --door-base: #577a66;
+  --door-mid: #405c4c;
+  --door-dark: #2c4034;
+  --door-frame: #233329;
+  --door-edge: #324a3b;
 }
 
 .door-item[data-finish="terracotta"] {
-  --door-base: #bc6c42;
+  --door-base: #bc6d44;
   --door-mid: #965230;
-  --door-dark: #6c381e;
-  --door-frame: #522915;
-  --door-edge: #773f23;
+  --door-dark: #6d391f;
+  --door-frame: #542b17;
+  --door-edge: #784023;
 }
 
 .door-item[data-finish="charcoal"] {
-  --door-base: #3b3833;
-  --door-mid: #2a2723;
-  --door-dark: #1b1916;
-  --door-frame: #141311;
-  --door-edge: #272420;
+  --door-base: #47443c;
+  --door-mid: #32302a;
+  --door-dark: #211f1b;
+  --door-frame: #1a1815;
+  --door-edge: #2d2b25;
 }
 
 /* Tall Sleek Rounded-Arch Outer Frame */
@@ -2414,35 +2383,34 @@ html[data-theme="light"] .hero-logo-frame {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* Tall Rounded-Arch Door Leaf with Vertical Grooved Matte/Wood Slats */
+/* Tall Minimal Rounded-Arch Door Leaf with Fine Vertical Fluted Lines */
 .door-leaf {
   position: relative;
   z-index: 4;
   width: 100%;
   height: 100%;
-  padding: 58px 14px 20px;
+  padding: 20px 14px;
   border-radius: 999px 999px 8px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: center;
   background:
-    linear-gradient(115deg, rgba(255, 250, 238, 0.14) 0%, transparent 40%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(115deg, rgba(255, 252, 244, 0.08) 0%, transparent 44%, rgba(0, 0, 0, 0.14) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 10px,
-      var(--door-slat-dark) 10px,
-      var(--door-slat-dark) 12px,
-      var(--door-slat-light) 12px,
-      var(--door-slat-light) 13px
+      transparent 5px,
+      rgba(0, 0, 0, 0.24) 5px,
+      rgba(0, 0, 0, 0.24) 6px,
+      rgba(255, 248, 232, 0.07) 6px,
+      rgba(255, 248, 232, 0.07) 7px
     ),
-    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 54%, var(--door-dark) 100%);
-  border: 1px solid rgba(255, 234, 194, 0.28);
+    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 56%, var(--door-dark) 100%);
+  border: 1px solid rgba(255, 234, 194, 0.24);
   box-shadow:
-    inset 2px 0 6px rgba(255, 244, 220, 0.18),
-    inset -3px 0 10px rgba(0, 0, 0, 0.38);
+    inset 2px 0 6px rgba(255, 244, 220, 0.12),
+    inset -3px 0 10px rgba(0, 0, 0, 0.34);
   transform-origin: left center;
   transform-style: preserve-3d;
   backface-visibility: visible;
@@ -2494,22 +2462,23 @@ html[data-theme="light"] .hero-logo-frame {
 
 .door-crest svg { width: 21px; height: 21px; }
 
-/* Subtle Metallic Gold Nameplate Plaque */
+/* Clean Centered Rectangular Nameplate Plaque */
 .door-nameplate {
-  width: 92%;
-  padding: 8px 6px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #fff1c6 0%, #d8b244 48%, #9b7014 100%);
-  border: 1px solid #faecbc;
+  width: 84%;
+  padding: 10px 8px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fff3cc 0%, #dfc06a 48%, #b38928 100%);
+  border: 1px solid #faeec6;
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    0 5px 14px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.78);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #1c1304;
+  color: #191205;
+  transform: translateY(-22%);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
@@ -2713,9 +2682,31 @@ html[data-theme="light"] .doors-subtitle { color: #4b5563; }
 html[data-theme="light"] .hero-scroll-cue { color: #8c6209; }
 
 html[data-theme="light"] .door-frame {
+  background: linear-gradient(160deg, rgba(212, 175, 55, 0.48) 0%, #17171a 38%, #09090b 100%);
+  border-color: rgba(197, 155, 39, 0.48);
   box-shadow:
-    0 24px 44px -18px rgba(17, 24, 39, 0.34),
-    inset 0 6px 14px rgba(0, 0, 0, 0.42);
+    0 24px 44px -18px rgba(17, 24, 39, 0.36),
+    inset 0 6px 14px rgba(0, 0, 0, 0.52);
+}
+
+/* Light Mode: All 5 Doors Switch to Sleek Matte Black / Obsidian with Crisp Gold/Cream Plaques */
+html[data-theme="light"] .door-item,
+html[data-theme="light"] .door-item[data-finish] {
+  --door-base: #232428;
+  --door-mid: #16171a;
+  --door-dark: #0c0d0f;
+  --door-frame: #0f1012;
+  --door-edge: #141518;
+}
+
+html[data-theme="light"] .door-item .door-leaf {
+  border-color: rgba(244, 212, 124, 0.24);
+}
+
+html[data-theme="light"] .door-item .door-nameplate {
+  background: linear-gradient(180deg, #fff8e2 0%, #f1d98c 48%, #c9a13b 100%);
+  border-color: #fff3c6;
+  color: #11100c;
 }
 
 html[data-theme="light"] .door-preview-card {

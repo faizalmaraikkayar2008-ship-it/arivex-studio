@@ -736,12 +736,12 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Sync global top-right hanging pull-cord light bulb state
-  const bulbBtn = document.getElementById("hangingBulbToggle");
-  if (bulbBtn) {
-    bulbBtn.setAttribute("data-bulb-on", isLight ? "true" : "false");
-    bulbBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
-    bulbBtn.setAttribute(
+  // Sync global top-right hanging pull-cord Arivex logo charm state
+  const charmBtn = document.getElementById("hangingCharmToggle");
+  if (charmBtn) {
+    charmBtn.setAttribute("data-charm-light", isLight ? "true" : "false");
+    charmBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    charmBtn.setAttribute(
       "title",
       isLight ? "Pull cord to switch to Dark Mode" : "Pull cord to switch to Light Mode"
     );
@@ -791,18 +791,18 @@ function initZoomLock() {
   document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
 }
 
-function initHangingBulb() {
-  const bulb = document.getElementById("hangingBulbToggle");
-  if (!bulb) return;
+function initHangingCharm() {
+  const charm = document.getElementById("hangingCharmToggle");
+  if (!charm) return;
   let pullTimer = null;
 
-  bulb.addEventListener("click", () => {
+  charm.addEventListener("click", () => {
     // Realistic spring pull-cord bounce animation
-    bulb.classList.remove("is-pulling");
-    void bulb.offsetWidth;
-    bulb.classList.add("is-pulling");
+    charm.classList.remove("is-pulling");
+    void charm.offsetWidth;
+    charm.classList.add("is-pulling");
     if (pullTimer) clearTimeout(pullTimer);
-    pullTimer = setTimeout(() => bulb.classList.remove("is-pulling"), 560);
+    pullTimer = setTimeout(() => charm.classList.remove("is-pulling"), 580);
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
     applyTheme(isCurrentlyLight ? "dark" : "light");
@@ -819,7 +819,7 @@ function initThemeSwitcher() {
   let saved = "dark";
   try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch { /* ignore */ }
   applyTheme(saved);
-  initHangingBulb();
+  initHangingCharm();
 }
 
 /* ============================================================
@@ -2546,14 +2546,12 @@ function renderHomeDoors() {
           <span class="door-hinge"></span>
         </div>
         <div class="door-leaf">
-          <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
           <span class="door-nameplate">${door.title}</span>
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
               <span class="door-lever"></span>
             </div>
           </div>
-          <p class="door-tagline">${door.tagline}</p>
         </div>
       </div>
       <span class="door-threshold" aria-hidden="true"></span>

@@ -65,54 +65,32 @@
   </header>
 
   <!-- ========================================================
-       GLOBAL HANGING PULL-CORD LIGHT BULB (Dark / Light Toggle)
-       Pinned cleanly in top-right corner across ALL sections
+       GLOBAL HANGING PULL-CORD ARIVEX LOGO CHARM (Dark / Light Toggle)
+       Thin vertical wire ~35% screen height across ALL sections
        ======================================================== -->
   <button
     type="button"
-    class="hanging-bulb-btn"
-    id="hangingBulbToggle"
-    data-bulb-on="false"
+    class="hanging-charm-btn"
+    id="hangingCharmToggle"
+    data-charm-light="false"
     aria-pressed="false"
     aria-label="Pull cord to switch between Dark Mode and Light Mode"
     title="Pull to toggle Light / Dark Mode"
   >
-    <span class="bulb-ambient-halo" aria-hidden="true"></span>
-    <span class="bulb-canopy" aria-hidden="true"></span>
-    <span class="bulb-swing-assembly" aria-hidden="true">
-      <span class="bulb-cord"></span>
-      <span class="bulb-socket"></span>
-      <svg class="bulb-glass-svg" viewBox="0 0 48 62" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <radialGradient id="bulbGlowGrad" cx="50%" cy="46%" r="52%">
-            <stop offset="0%" stop-color="#FFFDF0" />
-            <stop offset="48%" stop-color="#FFE07A" />
-            <stop offset="86%" stop-color="#F5B427" />
-            <stop offset="100%" stop-color="#C98A12" />
-          </radialGradient>
-          <radialGradient id="bulbOffGrad" cx="40%" cy="35%" r="60%">
-            <stop offset="0%" stop-color="rgba(225,228,235,0.42)" />
-            <stop offset="55%" stop-color="rgba(98,104,118,0.28)" />
-            <stop offset="100%" stop-color="rgba(30,32,38,0.45)" />
-          </radialGradient>
-        </defs>
-        <path
-          class="bulb-shell"
-          d="M24 3C11.8 3 3.5 11.9 3.5 22.8C3.5 30.8 8.3 36.7 13.1 41.3C15.1 43.2 16 45.8 16 48.5V50H32V48.5C32 45.8 32.9 43.2 34.9 41.3C39.7 36.7 44.5 30.8 44.5 22.8C44.5 11.9 36.2 3 24 3Z"
+    <span class="charm-canopy" aria-hidden="true"></span>
+    <span class="charm-swing-assembly" aria-hidden="true">
+      <span class="charm-cord"></span>
+      <span class="charm-bail"></span>
+      <span class="charm-pendant">
+        <span class="charm-glow-ring"></span>
+        <img
+          src="./logo-dark.png"
+          alt=""
+          class="charm-logo-img js-brand-logo"
+          width="38"
+          height="38"
+          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
         />
-        <path
-          class="bulb-filament"
-          d="M19 49V32C19 29.2 16.5 28 17.5 25.5C18.5 23 21.5 27.2 24 27.2C26.5 27.2 29.5 23 30.5 25.5C31.5 28 29 29.2 29 32V49"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <ellipse class="bulb-glint" cx="15.5" cy="18.5" rx="4.2" ry="7.2" transform="rotate(-24 15.5 18.5)" />
-        <rect class="bulb-base-cap" x="15.5" y="49.5" width="17" height="5" rx="2" />
-        <rect class="bulb-base-cap" x="17" y="55" width="14" height="4" rx="1.8" />
-      </svg>
-      <span class="bulb-pull-chain">
-        <span class="bulb-pull-bead"></span>
       </span>
     </span>
   </button>
@@ -659,6 +637,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=23"></script>
+  <script type="module" src="./script.js?v=24"></script>
 </body>
 </html>
