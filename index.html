@@ -724,14 +724,31 @@
       </button>
 
       <div class="founder-modal-body">
-        <div class="team-crest founder-modal-crest" aria-hidden="true">
-          <span class="team-monogram" id="founderModalMonogram">MF</span>
+        <div class="founder-avatar-wrap" aria-hidden="true">
+          <div class="founder-avatar-badge" id="founderModalAvatar"></div>
           <span class="team-crest-icon founder-modal-icon" id="founderModalIcon"></span>
         </div>
 
         <span class="founder-pill" id="founderModalBadge">Co-Founder</span>
         <h3 class="founder-modal-name" id="founderModalName">Founder Name</h3>
         <span class="team-role-pill founder-modal-role" id="founderModalRole">Specialty</span>
+
+        <button
+          type="button"
+          class="founder-voice-btn ripple-btn"
+          id="founderVoiceBtn"
+          aria-pressed="false"
+          aria-label="Listen to founder voice introduction"
+        >
+          <span class="voice-icon" id="founderVoiceIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </span>
+          <span class="voice-eq" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span id="founderVoiceLabel">Listen Intro</span>
+        </button>
+
         <div class="founder-modal-divider" aria-hidden="true"></div>
         <p class="founder-modal-bio" id="founderModalBio"></p>
 
@@ -750,6 +767,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=33"></script>
+  <script type="module" src="./script.js?v=34"></script>
 </body>
 </html>

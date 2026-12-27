@@ -843,6 +843,9 @@ function initWindChime() {
   const lastNoteTime = FREQS.map(() => 0);
 
   const playChimeNote = (idx, intensity = 0.7) => {
+    // Play metallic chime sound ONLY on the main Home / 5-Doors exterior screen
+    if (activeView !== "home") return;
+
     const nowMs = performance.now();
     if (nowMs - lastNoteTime[idx] < 340) return;
     lastNoteTime[idx] = nowMs;
@@ -959,10 +962,12 @@ function initWindChime() {
     });
     clapper.omega += 1.4;
 
-    // Peaceful cascading pentatonic arpeggio
-    [9, 7, 5, 4].forEach((noteIdx, k) => {
-      setTimeout(() => playChimeNote(noteIdx, 0.8), k * 110);
-    });
+    // Peaceful cascading pentatonic arpeggio ONLY when on Home / 5-Doors exterior screen
+    if (activeView === "home") {
+      [9, 7, 5, 4].forEach((noteIdx, k) => {
+        setTimeout(() => playChimeNote(noteIdx, 0.8), k * 110);
+      });
+    }
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
     applyTheme(isCurrentlyLight ? "dark" : "light");
@@ -1296,7 +1301,10 @@ function switchView(targetView, { animate = true, fromPopstate = false, scrollTo
   saveActiveView(targetView);
 
   if (!fromPopstate) {
+    stopFounderSpeech();
     pushAppHistory({ view: targetView, modal: null }, `#${targetView}`);
+  } else if (targetView !== activeView) {
+    stopFounderSpeech();
   }
 
   nextPanel.classList.remove("is-leaving");
@@ -2179,20 +2187,195 @@ function renderTeam() {
   });
 }
 
+/* ============================================================
+   FOUNDER STYLIZED MALE TECH-CREATOR AVATARS & VOICE INTROS
+   (Web Speech API male voice + animated soundwave equalizer)
+   ============================================================ */
+const FOUNDER_VOICE_SCRIPTS = {
+  "Mohammed Faizal":
+    "Hi, I'm Mohammed Faizal, Co-Founder of Arivex Studio, specializing in Web and App Development. I architect custom websites, full-stack web applications, and high-performance mobile apps.",
+  "Jayapal":
+    "Hi, I'm Jayapal, Co-Founder of Arivex Studio, specializing in Web and App Development. I craft sleek user interfaces, responsive web platforms, and scalable full-stack solutions.",
+  "Rajashekar":
+    "Hi, I'm Rajashekar, Co-Founder of Arivex Studio, specializing in AI Video Generation and AI Ad Videos. I produce next-generation AI commercial ads and cinematic brand visuals.",
+  "Lingeshwaran":
+    "Hi, I'm Lingeshwaran, Co-Founder of Arivex Studio, specializing in Creative Video Editing. I deliver high-retention Reels, YouTube videos, motion graphics, and color grading.",
+  "Mothi":
+    "Hi, I'm Mothi, Co-Founder of Arivex Studio, specializing in Photo Editing and Visual Retouching. I craft studio-grade photo retouching, thumbnails, and luxury brand designs."
+};
+
+function buildFounderAvatarSvg(name) {
+  const hasGlasses = name === "Mohammed Faizal" || name === "Rajashekar";
+  const hasHeadset = name === "Lingeshwaran";
+  const hairPath =
+    name === "Jayapal"
+      ? "M29 44c0-17 9-26 21-26s21 9 21 26c-4-7-10-12-21-12s-17 5-21 12z"
+      : name === "Mothi"
+        ? "M28 46c-1-16 8-28 22-28 13 0 22 10 22 27-5-10-12-15-21-14-9 0-17 5-23 15z"
+        : "M28 45c0-16 9-27 22-27 14 0 22 11 22 27-4-9-11-14-22-14-10 0-18 5-22 14z";
+
+  return `
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="fa-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF4CE"/>
+          <stop offset="52%" stop-color="#D4AF37"/>
+          <stop offset="100%" stop-color="#8C6209"/>
+        </linearGradient>
+        <linearGradient id="fa-jacket" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#222129"/>
+          <stop offset="100%" stop-color="#0D0C10"/>
+        </linearGradient>
+        <linearGradient id="fa-skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E7BA92"/>
+          <stop offset="100%" stop-color="#C69268"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="url(#fa-gold)" stroke-width="1" opacity="0.35"/>
+      <!-- Shoulders / Luxury Tech Blazer -->
+      <path d="M16 100c2-19 15-31 34-31s32 12 34 31H16z" fill="url(#fa-jacket)"/>
+      <path d="M40 69l10 15 10-15" stroke="url(#fa-gold)" stroke-width="2" stroke-linejoin="round"/>
+      <!-- Neck -->
+      <rect x="43" y="59" width="14" height="14" rx="5" fill="url(#fa-skin)"/>
+      <!-- Ears -->
+      <circle cx="29" cy="48" r="4.5" fill="#D5A379"/>
+      <circle cx="71" cy="48" r="4.5" fill="#D5A379"/>
+      <!-- Stylized Young Male Face -->
+      <path d="M31 44c0-13 8.5-21 19-21s19 8 19 21c0 12.5-8 21-19 21s-19-8.5-19-21z" fill="url(#fa-skin)"/>
+      <!-- Modern Hair -->
+      <path d="${hairPath}" fill="#17151B"/>
+      <path d="M35 28c6-5 20-7 29-2" stroke="url(#fa-gold)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
+      <!-- Brows & Confident Eyes -->
+      <path d="M38 42.5c2-1.4 5-1.4 7 0" stroke="#1F1A17" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M55 42.5c2-1.4 5-1.4 7 0" stroke="#1F1A17" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="42" cy="47.5" r="2.1" fill="#17151B"/>
+      <circle cx="58" cy="47.5" r="2.1" fill="#17151B"/>
+      <!-- Subtle Friendly Smile -->
+      <path d="M44 56.5c3 2.4 9 2.4 12 0" stroke="#7A492F" stroke-width="1.9" stroke-linecap="round"/>
+      ${
+        hasGlasses
+          ? `<rect x="36" y="43.5" width="11.5" height="8" rx="3" stroke="url(#fa-gold)" stroke-width="1.6" fill="rgba(255,255,255,0.06)"/>
+             <rect x="52.5" y="43.5" width="11.5" height="8" rx="3" stroke="url(#fa-gold)" stroke-width="1.6" fill="rgba(255,255,255,0.06)"/>
+             <line x1="47.5" y1="47" x2="52.5" y2="47" stroke="url(#fa-gold)" stroke-width="1.5"/>`
+          : ""
+      }
+      ${
+        hasHeadset
+          ? `<path d="M26 48a24 24 0 0 1 48 0" stroke="url(#fa-gold)" stroke-width="2.4" fill="none"/>
+             <rect x="23" y="44" width="6" height="11" rx="3" fill="url(#fa-gold)"/>
+             <rect x="71" y="44" width="6" height="11" rx="3" fill="url(#fa-gold)"/>`
+          : ""
+      }
+    </svg>`;
+}
+
+const SPEAKER_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+const REPLAY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>`;
+
+let activeFounderScript = "";
+let hasPlayedFounderOnce = false;
+
+function setVoiceBtnState(state) {
+  const btn = document.getElementById("founderVoiceBtn");
+  const icon = document.getElementById("founderVoiceIcon");
+  const label = document.getElementById("founderVoiceLabel");
+  if (!btn || !label) return;
+
+  btn.classList.toggle("is-speaking", state === "speaking");
+  btn.setAttribute("aria-pressed", String(state === "speaking"));
+
+  if (state === "speaking") {
+    label.textContent = "Speaking...";
+  } else if (state === "replay") {
+    label.textContent = "Replay Audio";
+    if (icon) icon.innerHTML = REPLAY_ICON_SVG;
+  } else {
+    label.textContent = "Listen Intro";
+    if (icon) icon.innerHTML = SPEAKER_ICON_SVG;
+  }
+}
+
+function stopFounderSpeech() {
+  try {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  } catch { /* ignore */ }
+  setVoiceBtnState(hasPlayedFounderOnce ? "replay" : "idle");
+}
+
+function pickMaleVoice() {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+  const preferred = [
+    /google uk english male/i,
+    /microsoft (david|mark|guy|ryan|george|richard)/i,
+    /\b(daniel|alex|aaron|oliver|thomas|rishi|prabhat)\b/i,
+    /\bmale\b/i
+  ];
+  for (const re of preferred) {
+    const found = voices.find((v) => v.lang.startsWith("en") && re.test(v.name));
+    if (found) return found;
+  }
+  return voices.find((v) => v.lang.startsWith("en")) || voices[0];
+}
+
+function playFounderSpeech() {
+  if (!activeFounderScript || !("speechSynthesis" in window)) return;
+  const btn = document.getElementById("founderVoiceBtn");
+  if (btn?.classList.contains("is-speaking")) {
+    stopFounderSpeech();
+    return;
+  }
+
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(activeFounderScript);
+    const voice = pickMaleVoice();
+    if (voice) utter.voice = voice;
+    utter.lang = "en-US";
+    utter.rate = 0.98;
+    utter.pitch = 0.94;
+
+    utter.onstart = () => {
+      hasPlayedFounderOnce = true;
+      setVoiceBtnState("speaking");
+    };
+    utter.onend = () => setVoiceBtnState("replay");
+    utter.onerror = () => setVoiceBtnState(hasPlayedFounderOnce ? "replay" : "idle");
+
+    hasPlayedFounderOnce = true;
+    setVoiceBtnState("speaking");
+    window.speechSynthesis.speak(utter);
+  } catch {
+    setVoiceBtnState("idle");
+  }
+}
+
 function openFounderModal(member) {
   const modal = document.getElementById("founderModal");
   if (!modal || !member) return;
+
+  stopFounderSpeech();
+  hasPlayedFounderOnce = false;
+  activeFounderScript =
+    FOUNDER_VOICE_SCRIPTS[member.name] ||
+    `Hi, I'm ${member.name}, Co-Founder of Arivex Studio, specializing in ${member.role}. ${member.bio || ""}`;
 
   const setText = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
 
-  setText("founderModalMonogram", member.monogram || "");
+  const avatarEl = document.getElementById("founderModalAvatar");
+  if (avatarEl) avatarEl.innerHTML = buildFounderAvatarSvg(member.name || "");
+
   setText("founderModalBadge", member.badge || "Co-Founder");
   setText("founderModalName", member.name || "");
   setText("founderModalRole", `${member.badge || "Co-Founder"} — ${member.role || ""}`);
   setText("founderModalBio", member.bio || member.focus || "");
+  setVoiceBtnState("idle");
 
   const iconEl = document.getElementById("founderModalIcon");
   if (iconEl) iconEl.innerHTML = ICONS[member.icon] || ICONS.sparkles;
@@ -2212,6 +2395,7 @@ function closeFounderModal({ fromPopstate = false } = {}) {
   const modal = document.getElementById("founderModal");
   if (!modal) return;
   const wasOpen = modal.classList.contains("open");
+  stopFounderSpeech();
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
   if (wasOpen && !fromPopstate && window.history.state?.modal === "founder") {
@@ -2440,6 +2624,11 @@ function initModalEvents() {
   document.getElementById("modalBackdrop")?.addEventListener("click", () => closeProjectModal());
   document.getElementById("founderModalClose")?.addEventListener("click", () => closeFounderModal());
   document.getElementById("founderModalBackdrop")?.addEventListener("click", () => closeFounderModal());
+  document.getElementById("founderVoiceBtn")?.addEventListener("click", playFounderSpeech);
+  // Preload browser speech voices cleanly so male voice picks reliably on first click
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) {
+    window.speechSynthesis.onvoiceschanged = () => { pickMaleVoice(); };
+  }
   document.getElementById("modalInquireBtn")?.addEventListener("click", () => {
     closeProjectModal({ fromPopstate: true });
     switchView("contact");

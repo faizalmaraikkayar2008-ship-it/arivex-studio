@@ -4367,6 +4367,148 @@ html[data-theme="light"] .file-drop {
   padding: 7px 16px;
 }
 
+/* Stylized Male Tech-Creator Avatar Badge + Gold Bezel */
+.founder-avatar-wrap {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin-bottom: 4px;
+}
+
+.founder-avatar-badge {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 32% 24%, #2d261a 0%, #141318 62%, #0a090d 100%);
+  border: 2.5px solid #d4af37;
+  box-shadow:
+    0 14px 32px -12px rgba(0, 0, 0, 0.85),
+    0 0 24px -8px rgba(212, 175, 55, 0.45),
+    inset 0 1px 0 rgba(255, 242, 198, 0.45);
+}
+
+.founder-avatar-badge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.founder-avatar-wrap .founder-modal-icon {
+  position: absolute;
+  right: -4px;
+  bottom: -2px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #141318;
+  border: 1.5px solid #e7c768;
+  color: #f6dc8e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.72);
+}
+
+/* Interactive Voice Intro Button + Animated Soundwave Equalizer */
+.founder-voice-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 2px;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, rgba(16, 14, 18, 0.92) 100%);
+  border: 1.4px solid rgba(244, 212, 124, 0.62);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -12px rgba(212, 175, 55, 0.48);
+  transition: background 220ms ease, border-color 220ms ease, box-shadow 220ms ease, color 220ms ease;
+}
+
+.founder-voice-btn:hover {
+  background: var(--gold-gradient);
+  border-color: transparent;
+  color: #0b0a08;
+  box-shadow: 0 12px 26px -10px rgba(212, 175, 55, 0.72);
+}
+
+.founder-voice-btn.is-speaking {
+  background: var(--gold-gradient);
+  border-color: transparent;
+  color: #0b0a08;
+  box-shadow: 0 0 22px -4px rgba(244, 212, 124, 0.75);
+}
+
+.voice-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.voice-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.voice-eq {
+  display: none;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 14px;
+}
+
+.founder-voice-btn.is-speaking .voice-icon {
+  display: none;
+}
+
+.founder-voice-btn.is-speaking .voice-eq {
+  display: inline-flex;
+}
+
+.voice-eq span {
+  width: 3px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: eqPulse 720ms ease-in-out infinite;
+}
+
+.voice-eq span:nth-child(1) { animation-delay: 0ms; }
+.voice-eq span:nth-child(2) { animation-delay: 140ms; }
+.voice-eq span:nth-child(3) { animation-delay: 280ms; }
+.voice-eq span:nth-child(4) { animation-delay: 180ms; }
+
+@keyframes eqPulse {
+  0%, 100% { height: 4px; opacity: 0.7; }
+  50%      { height: 14px; opacity: 1; }
+}
+
+html[data-theme="light"] .founder-avatar-badge {
+  border-color: #c59b27;
+  box-shadow: 0 12px 26px -12px rgba(17, 24, 39, 0.35);
+}
+
+html[data-theme="light"] .founder-voice-btn {
+  background: #fff9eb;
+  border-color: #c59b27;
+  color: #7c5607;
+}
+
+html[data-theme="light"] .founder-voice-btn:hover,
+html[data-theme="light"] .founder-voice-btn.is-speaking {
+  background: linear-gradient(135deg, #c99a24 0%, #9e7110 100%);
+  color: #ffffff;
+}
+
 .founder-modal-divider {
   width: 68px;
   height: 2px;
