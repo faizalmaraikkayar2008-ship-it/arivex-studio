@@ -1441,12 +1441,8 @@ html[data-theme="light"] .about-card {
   border-color: rgba(182, 134, 24, 0.28);
 }
 
-html[data-theme="light"] .home-liquid-canvas {
-  filter: invert(0.92) hue-rotate(180deg) saturate(1.25) brightness(1.06);
-}
-
-html[data-theme="light"] .home-liquid-vignette {
-  background: radial-gradient(ellipse at 50% 50%, rgba(250, 247, 240, 0.22) 25%, rgba(250, 247, 240, 0.78) 100%);
+html[data-theme="light"] .view-home {
+  background: #faf7f0;
 }
 
 html[data-theme="light"] .hero-3d-title {
@@ -1784,34 +1780,16 @@ html[data-theme="light"] .inbox-item.unread {
       + Untouched 3D ARIVEX STUDIO Title & Floating Button
    ============================================================ */
 .view-home {
-  background: #040405;
+  background: #060608;
 }
 
 .view-home.is-active {
-  animation: homeFadeIn 680ms var(--ease-cinematic) both;
+  animation: homeFadeIn 540ms var(--ease-cinematic) both;
 }
 
 @keyframes homeFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
-}
-
-.home-liquid-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.home-liquid-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  background: radial-gradient(ellipse at 50% 50%, rgba(3, 3, 5, 0.08) 28%, rgba(2, 2, 4, 0.78) 100%);
 }
 
 /* ============================================================
@@ -2151,15 +2129,21 @@ html[data-theme="light"] .home-intro-ring {
 }
 
 .door-item {
-  --door-base: #3a2417;
-  --door-dark: #1d110a;
-  --door-grain: rgba(255, 224, 180, 0.055);
-  --door-groove: rgba(0, 0, 0, 0.52);
-  --door-highlight: rgba(255, 232, 185, 0.14);
-  --door-jamb: #211811;
-  --door-jamb-edge: #4e3b24;
+  --door-base: #6e4222;
+  --door-mid: #4d2c15;
+  --door-dark: #2c1709;
+  --door-grain: rgba(255, 224, 180, 0.085);
+  --door-grain-dark: rgba(20, 8, 2, 0.2);
+  --door-groove: rgba(24, 10, 4, 0.72);
+  --door-highlight: rgba(255, 228, 186, 0.24);
+  --door-jamb-outer: #26140a;
+  --door-jamb-inner: #57331a;
+  --door-jamb-trim: #82522d;
+  --door-edge-light: #7c4d2a;
+  --door-edge-dark: #381e0c;
 
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2168,7 +2152,16 @@ html[data-theme="light"] .home-intro-ring {
   border: none;
   padding: 0;
   text-align: center;
-  perspective: 1200px;
+  perspective: 1400px;
+}
+
+.door-item:hover,
+.door-item.is-peeking {
+  z-index: 12;
+}
+
+.door-item.is-opening {
+  z-index: 25;
 }
 
 .door-item:focus-visible {
@@ -2177,199 +2170,300 @@ html[data-theme="light"] .home-intro-ring {
   border-radius: 14px;
 }
 
-/* Realistic Wood & Stone Finishes */
-.door-item[data-finish="walnut"] {
-  --door-base: #4a2e1d;
-  --door-dark: #23140c;
-  --door-grain: rgba(255, 210, 160, 0.075);
-  --door-jamb: #24170f;
-  --door-jamb-edge: #6b4b2a;
+/* 5 Rich Luxury Bungalow Wood Finishes */
+.door-item[data-finish="teak"] {
+  --door-base: #8b5428;
+  --door-mid: #633818;
+  --door-dark: #3c1f0b;
+  --door-grain: rgba(255, 222, 168, 0.11);
+  --door-jamb-outer: #2f1808;
+  --door-jamb-inner: #6e411d;
+  --door-jamb-trim: #9e6532;
+  --door-edge-light: #965d2d;
+  --door-edge-dark: #45250e;
 }
 
-.door-item[data-finish="obsidian"] {
-  --door-base: #1f2026;
-  --door-dark: #0d0d11;
-  --door-grain: rgba(255, 255, 255, 0.032);
-  --door-jamb: #121216;
-  --door-jamb-edge: #574a2b;
+.door-item[data-finish="walnut"] {
+  --door-base: #603c26;
+  --door-mid: #432717;
+  --door-dark: #28150b;
+  --door-grain: rgba(242, 206, 168, 0.09);
+  --door-jamb-outer: #1e1109;
+  --door-jamb-inner: #4d301d;
+  --door-jamb-trim: #764c30;
+  --door-edge-light: #6b452b;
+  --door-edge-dark: #2e190d;
 }
 
 .door-item[data-finish="mahogany"] {
-  --door-base: #4f1f1c;
-  --door-dark: #240c0b;
-  --door-grain: rgba(255, 190, 160, 0.068);
-  --door-jamb: #26100e;
-  --door-jamb-edge: #73402f;
+  --door-base: #6e2920;
+  --door-mid: #4d1912;
+  --door-dark: #2d0c08;
+  --door-grain: rgba(255, 198, 168, 0.095);
+  --door-jamb-outer: #220906;
+  --door-jamb-inner: #5a2018;
+  --door-jamb-trim: #86382b;
+  --door-edge-light: #7c3024;
+  --door-edge-dark: #35100b;
 }
 
-.door-item[data-finish="navy"] {
-  --door-base: #182b46;
-  --door-dark: #0b1524;
-  --door-grain: rgba(186, 214, 255, 0.055);
-  --door-jamb: #0d1624;
-  --door-jamb-edge: #4e5d75;
+.door-item[data-finish="oak"] {
+  --door-base: #765332;
+  --door-mid: #54381f;
+  --door-dark: #332010;
+  --door-grain: rgba(255, 230, 186, 0.1);
+  --door-jamb-outer: #26180b;
+  --door-jamb-inner: #5f4226;
+  --door-jamb-trim: #8c663d;
+  --door-edge-light: #825e37;
+  --door-edge-dark: #3a2613;
 }
 
 .door-item[data-finish="espresso"] {
-  --door-base: #362519;
-  --door-dark: #19100a;
-  --door-grain: rgba(242, 206, 158, 0.07);
-  --door-jamb: #1c130c;
-  --door-jamb-edge: #634828;
+  --door-base: #4d3321;
+  --door-mid: #352114;
+  --door-dark: #1f120a;
+  --door-grain: rgba(235, 198, 152, 0.085);
+  --door-jamb-outer: #170d07;
+  --door-jamb-inner: #402a1b;
+  --door-jamb-trim: #66452d;
+  --door-edge-light: #5c3e28;
+  --door-edge-dark: #24150c;
 }
 
-/* Outer Architectural Lintel Cap (Crown Molding) */
+/* Heavy Carved Bungalow Crown Architrave / Lintel */
 .door-crown {
-  width: min(100%, 242px);
-  height: 11px;
+  width: min(100%, 250px);
+  height: 15px;
   border-radius: 5px 5px 1px 1px;
-  background: linear-gradient(180deg, #e7c96f 0%, #8f6814 35%, #2b2115 100%);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
+  background:
+    linear-gradient(180deg, var(--door-jamb-trim) 0%, var(--door-jamb-inner) 46%, var(--door-jamb-outer) 100%);
+  border-top: 1px solid rgba(255, 234, 196, 0.3);
+  border-bottom: 1.5px solid rgba(0, 0, 0, 0.72);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.65);
   margin-bottom: -1px;
-  z-index: 3;
+  z-index: 4;
 }
 
-/* Inward-Opening 3D Door Frame (smooth forward camera zoom on click) */
+/* Thick Solid Carved Wooden Door Frame (perspective: 1400px) */
 .door-frame {
   position: relative;
-  width: min(100%, 228px);
+  width: min(100%, 234px);
   aspect-ratio: 3 / 5.05;
-  padding: 9px 9px 0;
+  padding: 13px 13px 0;
   background:
-    linear-gradient(90deg, #0b0907 0%, var(--door-jamb) 14%, var(--door-jamb-edge) 50%, var(--door-jamb) 86%, #0b0907 100%);
-  border-left: 1.5px solid rgba(244, 212, 124, 0.34);
-  border-right: 1.5px solid rgba(244, 212, 124, 0.34);
-  border-top: 1.5px solid rgba(244, 212, 124, 0.48);
+    linear-gradient(
+      90deg,
+      var(--door-jamb-outer) 0%,
+      var(--door-jamb-trim) 18%,
+      var(--door-jamb-inner) 50%,
+      var(--door-jamb-trim) 82%,
+      var(--door-jamb-outer) 100%
+    );
+  border-left: 1px solid rgba(255, 232, 192, 0.24);
+  border-right: 1px solid rgba(255, 232, 192, 0.24);
+  border-top: 1px solid rgba(255, 232, 192, 0.28);
   box-shadow:
-    0 28px 52px -18px rgba(0, 0, 0, 0.94),
-    0 0 0 1px rgba(0, 0, 0, 0.85),
-    inset 0 6px 14px rgba(0, 0, 0, 0.78);
-  perspective: 1200px;
+    0 28px 50px -18px rgba(0, 0, 0, 0.88),
+    0 0 0 1px rgba(0, 0, 0, 0.78),
+    inset 0 6px 14px rgba(0, 0, 0, 0.62);
+  perspective: 1400px;
   transform-style: preserve-3d;
-  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
+  transition: transform 580ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
 }
 
 .door-item.is-opening .door-frame {
-  transform: perspective(1200px) scale(1.22) translateZ(36px);
-  z-index: 20;
+  transform: perspective(1400px) scale(1.12) translateZ(26px);
+  z-index: 25;
 }
 
-.door-item.is-opening {
-  z-index: 20;
-}
-
-/* Realistic Dark Room Interior Behind Doorway (NO Golden Glow / Yellow Tint) */
+/* Subtle Dimly-Lit Architectural Vestibule Behind Door (NO blackout void, NO yellow glare) */
 .door-portal {
   position: absolute;
-  inset: 9px 9px 0;
+  inset: 13px 13px 0;
   overflow: hidden;
   background:
-    linear-gradient(180deg, #0b0b0e 0%, #050507 58%, #020203 100%);
+    radial-gradient(ellipse at 50% 0%, rgba(255, 248, 236, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, #2d2925 0%, #1f1c19 64%, #151311 100%);
   box-shadow:
-    inset 0 14px 36px rgba(0, 0, 0, 0.94),
-    inset -12px 0 26px rgba(0, 0, 0, 0.78),
-    inset 6px 0 18px rgba(0, 0, 0, 0.65);
+    inset 0 12px 26px rgba(0, 0, 0, 0.56),
+    inset 10px 0 20px rgba(0, 0, 0, 0.45),
+    inset -10px 0 20px rgba(0, 0, 0, 0.45);
   opacity: 1;
+}
+
+/* Architectural Baseboard Trim Inside Room */
+.door-portal::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18px;
+  background: linear-gradient(180deg, #3c352f 0%, #231e1a 100%);
+  border-top: 1px solid rgba(255, 244, 224, 0.14);
 }
 
 .door-portal-beam {
   display: none;
 }
 
-/* 3 Brushed-Gold Cylindrical Barrel Hinges on Left Jamb */
+/* 3 Heavy Antique Brass Barrel Hinges on Left Jamb */
 .door-hinges {
   position: absolute;
-  left: 5px;
+  left: 7px;
   top: 0;
   bottom: 0;
-  width: 7px;
-  z-index: 5;
+  width: 8px;
+  z-index: 7;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 26% 0 22%;
+  padding: 23% 0 20%;
   pointer-events: none;
 }
 
 .door-hinge {
-  width: 7px;
-  height: 22px;
+  width: 8px;
+  height: 26px;
   border-radius: 3px;
-  background: linear-gradient(90deg, #5e4309 0%, #e9c96d 42%, #fff2c2 56%, #8f6912 100%);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+  background: linear-gradient(90deg, #4e370a 0%, #e6c66f 38%, #fff1c0 54%, #7a5813 100%);
+  border: 0.5px solid rgba(60, 38, 6, 0.72);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.72);
 }
 
-/* Solid Carved Wood-Grain 3D Door Leaf */
+/* Heavy Carved Bungalow Wooden Door Leaf — 100% Crisp at Every Angle */
 .door-leaf {
   position: relative;
-  z-index: 3;
+  z-index: 4;
   width: 100%;
   height: 100%;
-  padding: 16px 14px 18px;
+  padding: 15px 14px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  /* Realistic vertical wood-grain + satin specular sheen */
+  gap: 11px;
+  /* Rich cathedral teak/walnut wood grain + satin varnish finish */
   background:
-    linear-gradient(115deg, rgba(255, 246, 224, 0.08) 0%, transparent 36%, rgba(0, 0, 0, 0.18) 100%),
+    linear-gradient(122deg, rgba(255, 244, 222, 0.14) 0%, rgba(255, 244, 222, 0.03) 34%, rgba(0, 0, 0, 0.14) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 3px,
-      var(--door-grain) 3px,
+      transparent 2px,
+      var(--door-grain) 2px,
       var(--door-grain) 4px,
       transparent 4px,
-      transparent 9px,
-      rgba(0, 0, 0, 0.06) 9px,
-      rgba(0, 0, 0, 0.06) 11px
+      transparent 8px,
+      var(--door-grain-dark) 8px,
+      var(--door-grain-dark) 10px,
+      transparent 10px,
+      transparent 16px
     ),
-    linear-gradient(180deg, var(--door-base) 0%, var(--door-dark) 100%);
-  border: 1.5px solid rgba(244, 212, 124, 0.28);
+    repeating-linear-gradient(
+      87deg,
+      transparent 0px,
+      transparent 22px,
+      rgba(255, 220, 176, 0.05) 22px,
+      rgba(255, 220, 176, 0.05) 24px
+    ),
+    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 48%, var(--door-dark) 100%);
+  border: 1.5px solid rgba(255, 226, 180, 0.24);
   box-shadow:
-    inset 2px 0 6px rgba(255, 240, 200, 0.12),
-    inset -3px 0 10px rgba(0, 0, 0, 0.55),
-    inset 0 2px 4px rgba(255, 240, 200, 0.1);
+    inset 3px 0 6px rgba(255, 232, 188, 0.18),
+    inset -3px 0 8px rgba(0, 0, 0, 0.42),
+    inset 0 2px 5px rgba(255, 232, 188, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.44);
   transform-origin: left center;
   transform-style: preserve-3d;
-  transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 420ms ease;
 }
 
-/* Hover / Touch-start: crack open strictly INWARD (rotateY(30deg), NO golden glow) */
+/* Solid 3D Wooden Door Edge Thickness (18px thick slab exposed when swung open!) */
+.door-leaf::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 18px;
+  height: 100%;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 224, 176, 0.08) 0px,
+      rgba(255, 224, 176, 0.08) 2px,
+      rgba(0, 0, 0, 0.18) 2px,
+      rgba(0, 0, 0, 0.18) 7px
+    ),
+    linear-gradient(90deg, var(--door-edge-light) 0%, var(--door-edge-dark) 100%);
+  border-top: 1px solid rgba(255, 232, 190, 0.24);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  pointer-events: none;
+}
+
+/* Antique Brass Latch Bolt Strike Plate Mounted on the Wooden Edge */
+.door-leaf::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 10px;
+  height: 28px;
+  margin-top: -14px;
+  border-radius: 1.5px;
+  background: linear-gradient(180deg, #fff0c0 0%, #d4af37 46%, #7c5910 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform-origin: right center;
+  transform: rotateY(-90deg) translateX(-4px);
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Hover / Touch-peek: Swing realistically OUT to the side (-60deg) on left hinges */
 .door-item:hover .door-leaf,
 .door-item.is-peeking .door-leaf {
-  transform: rotateY(30deg);
+  transform: rotateY(-60deg);
   box-shadow:
-    -10px 10px 28px rgba(0, 0, 0, 0.68),
-    inset 2px 0 6px rgba(255, 255, 255, 0.06);
+    16px 14px 34px rgba(0, 0, 0, 0.64),
+    inset 3px 0 8px rgba(255, 236, 196, 0.24),
+    inset -3px 0 8px rgba(0, 0, 0, 0.36);
 }
 
-/* Click / Tap: swing FULLY INWARD (rotateY(85deg)) into dark room interior */
+/* Click / Tap: Swing open further (-84deg) to reveal the full architectural doorway */
 .door-item.is-opening .door-leaf {
-  transform: rotateY(85deg);
-  box-shadow: -18px 12px 44px rgba(0, 0, 0, 0.82);
+  transform: rotateY(-84deg);
+  box-shadow: 24px 16px 46px rgba(0, 0, 0, 0.72);
 }
 
-/* Deep Recessed Beveled Carved Panels */
+/* Raised Beveled Carved Bungalow Panel Moldings (100% crisp at all angles) */
 .door-panel-bevel {
   width: 100%;
   border-radius: 4px;
-  border: 1.5px solid var(--door-groove);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  border-top: 2.5px solid var(--door-highlight);
+  border-left: 2.5px solid var(--door-highlight);
+  border-right: 2.5px solid var(--door-groove);
+  border-bottom: 2.5px solid var(--door-groove);
+  background:
+    linear-gradient(160deg, rgba(255, 232, 192, 0.1) 0%, rgba(0, 0, 0, 0.08) 54%, rgba(0, 0, 0, 0.24) 100%);
   box-shadow:
-    inset 0 3px 8px rgba(0, 0, 0, 0.55),
-    inset 0 -1px 0 var(--door-highlight),
-    0 1px 0 rgba(255, 236, 186, 0.16),
-    0 0 0 1px rgba(244, 212, 124, 0.14);
-  background: rgba(0, 0, 0, 0.14);
+    0 4px 10px rgba(0, 0, 0, 0.42),
+    0 0 0 1px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 4px rgba(0, 0, 0, 0.14),
+    inset 0 2px 5px rgba(255, 234, 196, 0.12);
 }
 
 .door-panel-top {
-  padding: 16px 10px 14px;
+  padding: 15px 10px 13px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .door-crest {
@@ -2379,38 +2473,42 @@ html[data-theme="light"] .home-intro-ring {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f6dc8e;
-  background: linear-gradient(145deg, rgba(244, 212, 124, 0.18), rgba(0, 0, 0, 0.35));
-  border: 1px solid rgba(244, 212, 124, 0.58);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  color: #fce6a0;
+  background: linear-gradient(145deg, rgba(244, 212, 124, 0.24), rgba(20, 12, 4, 0.48));
+  border: 1.25px solid rgba(244, 212, 124, 0.72);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 
 .door-crest svg { width: 19px; height: 19px; }
 
-/* Engraved Metallic Brushed-Gold Nameplate */
+/* Engraved Antique Brass Nameplate */
 .door-nameplate {
-  width: 94%;
+  width: 96%;
   padding: 7px 6px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #fff0c0 0%, #d4af37 46%, #9b7012 100%);
-  border: 1px solid #f9eab4;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fff2c6 0%, #d9b244 48%, #9b6f14 100%);
+  border: 1px solid #faecbc;
   box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.6),
-    inset 0 1px 0 rgba(255, 255, 255, 0.68),
-    inset 0 -1px 1px rgba(84, 58, 6, 0.6);
+    0 3px 8px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 1px rgba(84, 58, 6, 0.65);
   font-family: var(--font-display);
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #1c1304;
-  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.55);
+  color: #1c1203;
+  text-shadow: 0 1px 0 rgba(255, 246, 214, 0.6);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 
 .door-panel-bottom {
   flex: 1;
-  min-height: 112px;
-  padding: 16px 10px;
+  min-height: 110px;
+  padding: 15px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2420,18 +2518,21 @@ html[data-theme="light"] .home-intro-ring {
 .door-tagline {
   font-size: 0.74rem;
   line-height: 1.48;
-  color: rgba(246, 238, 220, 0.86);
+  color: rgba(252, 244, 228, 0.94);
   font-weight: 400;
-  padding: 0 4px;
+  padding: 0 3px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
 }
 
-/* Realistic Brushed-Gold Lever Handle & Keyhole Escutcheon */
+/* Realistic Heavy Brass Lever Handle & Keyhole Rosette on Right Stile */
 .door-hardware {
   position: absolute;
-  right: 8px;
+  right: 7px;
   top: 50%;
-  transform: translateY(-50%);
-  z-index: 4;
+  transform: translateY(-50%) translateZ(2px);
+  z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2440,22 +2541,22 @@ html[data-theme="light"] .home-intro-ring {
 
 .door-escutcheon {
   position: relative;
-  width: 11px;
-  height: 44px;
+  width: 12px;
+  height: 48px;
   border-radius: 5px;
-  background: linear-gradient(90deg, #6e4f0b 0%, #f2d57c 42%, #fff3c7 56%, #946c12 100%);
-  border: 1px solid rgba(255, 246, 214, 0.55);
+  background: linear-gradient(90deg, #5d4008 0%, #efd27a 40%, #fff4cb 56%, #886110 100%);
+  border: 1px solid rgba(255, 244, 206, 0.62);
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.72);
 }
 
 .door-lever {
   position: absolute;
   right: 2px;
-  top: 10px;
-  width: 26px;
-  height: 7px;
+  top: 11px;
+  width: 28px;
+  height: 7.5px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #fff5d0 0%, #d4af37 52%, #7d590a 100%);
+  background: linear-gradient(180deg, #fff6d2 0%, #d4af37 52%, #76530a 100%);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.68);
 }
 
@@ -2464,32 +2565,31 @@ html[data-theme="light"] .home-intro-ring {
   left: 50%;
   bottom: 9px;
   transform: translateX(-50%);
-  width: 3px;
-  height: 8px;
+  width: 3.5px;
+  height: 9px;
   border-radius: 999px;
-  background: #140f05;
+  background: #130e05;
 }
 
-/* Grounded Architectural Threshold Plinth */
+/* Heavy Granite/Stone Threshold Plinth */
 .door-threshold {
-  width: min(100%, 242px);
-  height: 9px;
+  width: min(100%, 250px);
+  height: 11px;
   border-radius: 1px 1px 4px 4px;
-  background: linear-gradient(180deg, #5c4b2c 0%, #241d12 60%, #0d0a07 100%);
+  background: linear-gradient(180deg, #544b42 0%, #2a2520 58%, #12100d 100%);
   box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85);
 }
 
 .door-floor-glow {
-  width: min(92%, 220px);
+  width: min(92%, 224px);
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 54%, transparent 80%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.24) 54%, transparent 80%);
   margin-top: -2px;
-  transition: opacity 320ms ease;
 }
 
 .door-item.is-opening .door-floor-glow {
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 82%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.3) 56%, transparent 82%);
 }
 
 /* Mobile Smooth Horizontal Carousel */
@@ -2523,11 +2623,25 @@ html[data-theme="light"] .doors-title { color: #111827; }
 html[data-theme="light"] .doors-subtitle { color: #4b5563; }
 html[data-theme="light"] .hero-scroll-cue { color: #8c6209; }
 
+html[data-theme="light"] .door-portal {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.45) 0%, transparent 56%),
+    linear-gradient(180deg, #dfd7cb 0%, #c9bfb0 66%, #b5a998 100%);
+  box-shadow:
+    inset 0 10px 24px rgba(24, 18, 12, 0.28),
+    inset 8px 0 18px rgba(24, 18, 12, 0.18),
+    inset -8px 0 18px rgba(24, 18, 12, 0.18);
+}
+
+html[data-theme="light"] .door-portal::after {
+  background: linear-gradient(180deg, #8c7b67 0%, #635545 100%);
+}
+
 html[data-theme="light"] .door-frame {
   box-shadow:
     0 24px 44px -18px rgba(17, 24, 39, 0.36),
-    0 0 0 1px rgba(120, 88, 22, 0.35),
-    inset 0 6px 14px rgba(0, 0, 0, 0.65);
+    0 0 0 1px rgba(96, 62, 26, 0.32),
+    inset 0 6px 14px rgba(0, 0, 0, 0.52);
 }
 
 html[data-theme="light"] .door-threshold {

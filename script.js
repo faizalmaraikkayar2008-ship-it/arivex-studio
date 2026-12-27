@@ -1910,345 +1910,6 @@ function closeFounderModal() {
 }
 
 /* ============================================================
-   CANVAS 1: HOME — WebGL 3D Golden & Platinum Liquid Light Waves
-   (Interactive Mouse & Touch-Drag Bending + Champagne Refraction Glow)
-   With silky Canvas 2D fallback if WebGL is unavailable.
-   ============================================================ */
-function initHomeLiquidShader() {
-  const canvas = document.getElementById("homeLiquidCanvas");
-  if (!canvas) return;
-
-  let w = window.innerWidth;
-  let h = window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-
-  // Smooth interactive pointer state (mouse + touch drag)
-  let targetX = 0.52;
-  let targetY = 0.5;
-  let smoothX = 0.52;
-  let smoothY = 0.5;
-  let targetPresence = 0.0;
-  let smoothPresence = 0.0;
-  let velocity = 0.0;
-  let lastRawX = 0.52;
-  let lastRawY = 0.5;
-
-  const updatePointer = (clientX, clientY) => {
-    const rect = canvas.getBoundingClientRect();
-    const nx = (clientX - rect.left) / (rect.width || 1);
-    const ny = 1.0 - (clientY - rect.top) / (rect.height || 1);
-    const moveDist = Math.hypot(nx - lastRawX, ny - lastRawY);
-    lastRawX = nx;
-    lastRawY = ny;
-    targetX = Math.max(0, Math.min(1, nx));
-    targetY = Math.max(0, Math.min(1, ny));
-    targetPresence = 1.0;
-    velocity = Math.min(1.6, velocity + moveDist * 14.0);
-  };
-
-  window.addEventListener("mousemove", (e) => {
-    if (activeView !== "home") return;
-    updatePointer(e.clientX, e.clientY);
-  }, { passive: true });
-
-  window.addEventListener("touchmove", (e) => {
-    if (activeView !== "home" || !e.touches.length) return;
-    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-
-  window.addEventListener("touchstart", (e) => {
-    if (activeView !== "home" || !e.touches.length) return;
-    updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-
-  document.addEventListener("mouseleave", () => {
-    targetPresence = 0.0;
-  });
-
-  // Try WebGL first for true silky 3D liquid metallic shading
-  const gl = canvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" })
-          || canvas.getContext("experimental-webgl", { alpha: false, antialias: true });
-
-  if (gl) {
-    const vertexSrc = `
-      attribute vec2 a_pos;
-      void main() {
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-      }
-    `;
-
-    const fragmentSrc = `
-      precision highp float;
-      uniform vec2 u_res;
-      uniform float u_time;
-      uniform vec2 u_mouse;
-      uniform float u_presence;
-      uniform float u_energy;
-
-      // Soft value noise for seamless silky warping
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-      }
-
-      float fbm(vec2 p) {
-        float val = 0.0;
-        float amp = 0.52;
-        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-        for (int i = 0; i < 4; i++) {
-          val += amp * noise(p);
-          p = rot * p * 1.92 + vec2(1.7, 9.2);
-          amp *= 0.48;
-        }
-        return val;
-      }
-
-      // Evaluates one translucent silky 3D liquid ribbon with specular ridge
-      vec2 ribbon(vec2 p, float baseOffset, float freq, float speed, float width, float phase) {
-        float t = u_time * speed;
-        float warp = fbm(vec2(p.x * 0.72 + t * 0.16, p.y * 0.55 - t * 0.12 + phase));
-        float wave =
-          sin(p.x * freq + t + warp * 2.4 + phase) * 0.24 +
-          cos(p.x * (freq * 0.55) - t * 0.72 + warp * 1.6) * 0.14;
-        float dist = abs((p.y - baseOffset) - wave);
-
-        // Soft volumetric body + ultra-crisp liquid specular crest
-        float body = exp(-pow(dist / width, 1.65));
-        float crest = exp(-pow(dist / (width * 0.22), 2.0));
-        return vec2(body, crest);
-      }
-
-      void main() {
-        vec2 uv = gl_FragCoord.xy / u_res.xy;
-        float aspect = u_res.x / max(u_res.y, 1.0);
-        vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
-        vec2 m = vec2((u_mouse.x - 0.5) * aspect, u_mouse.y - 0.5);
-
-        // Cursor-reactive bending & liquid ripple distortion
-        vec2 delta = p - m;
-        float mDist = length(delta);
-        float influence = exp(-mDist * mDist * 5.2) * u_presence;
-        float ripple = sin(mDist * 18.0 - u_time * 4.4) * exp(-mDist * 3.8) * (0.018 + u_energy * 0.036) * u_presence;
-        vec2 bendDir = normalize(delta + vec2(0.0001));
-        vec2 distorted = p - bendDir * (influence * 0.11) + bendDir * ripple;
-
-        // Slight diagonal luxury composition angle
-        float ang = -0.34;
-        float ca = cos(ang);
-        float sa = sin(ang);
-        vec2 q = mat2(ca, -sa, sa, ca) * distorted;
-
-        // Deep obsidian studio backdrop
-        vec3 col = vec3(0.012, 0.012, 0.016);
-
-        // Soft ambient champagne & platinum depth pool
-        col += vec3(0.045, 0.036, 0.018) * exp(-length(p * vec2(0.85, 1.15)) * 1.45);
-        col += vec3(0.022, 0.025, 0.034) * exp(-length(p - vec2(-0.35, 0.25)) * 1.6);
-
-        // Luxury Gold & Liquid Platinum palette
-        vec3 goldRich = vec3(0.84, 0.66, 0.22);
-        vec3 goldChampagne = vec3(1.0, 0.90, 0.62);
-        vec3 goldDeep = vec3(0.54, 0.36, 0.09);
-        vec3 platMid = vec3(0.68, 0.72, 0.80);
-        vec3 platBright = vec3(0.95, 0.96, 1.0);
-
-        // Flowing translucent 3D liquid waves
-        vec2 r1 = ribbon(q, -0.22, 2.15, 0.38, 0.19, 0.2);
-        vec2 r2 = ribbon(q,  0.04, 1.85, -0.31, 0.15, 1.8);
-        vec2 r3 = ribbon(q,  0.24, 2.45, 0.27, 0.18, 3.6);
-        vec2 r4 = ribbon(q, -0.06, 2.85, 0.44, 0.11, 5.1);
-        vec2 r5 = ribbon(q,  0.14, 1.60, -0.24, 0.22, 7.0);
-
-        // Layer Golden silk waves
-        col += mix(goldDeep, goldRich, r1.x) * r1.x * 0.52;
-        col += goldChampagne * r1.y * 0.72;
-
-        // Layer Liquid Platinum counter wave
-        col += platMid * r2.x * 0.36;
-        col += platBright * r2.y * 0.58;
-
-        // Layer Champagne Gold upper sweep
-        col += mix(goldRich, goldChampagne, r3.x) * r3.x * 0.42;
-        col += goldChampagne * r3.y * 0.62;
-
-        // Crisp slender silk glint filament
-        col += mix(platBright, goldChampagne, 0.55) * r4.x * 0.28;
-        col += vec3(1.0, 0.96, 0.85) * r4.y * 0.68;
-
-        // Broad atmospheric platinum sheen wave
-        col += platMid * r5.x * 0.19;
-        col += goldRich * r5.y * 0.34;
-
-        // Soft Champagne Gold refraction glow illuminating around the cursor
-        float refHalo = exp(-mDist * mDist * 8.5) * u_presence;
-        float refCore = exp(-mDist * mDist * 28.0) * u_presence;
-        col += goldRich * refHalo * (0.34 + u_energy * 0.22);
-        col += goldChampagne * refCore * 0.28;
-
-        // Subtle cinematic vignette & ACES-style soft tone curve so highlights gleam silky
-        col *= 1.0 - smoothstep(0.45, 1.25, length(p * vec2(0.75, 1.05))) * 0.58;
-        col = col / (col + vec3(0.88));
-        col = pow(max(col, vec3(0.0)), vec3(0.95));
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    const compile = (type, src) => {
-      const sh = gl.createShader(type);
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh);
-        return null;
-      }
-      return sh;
-    };
-
-    const vs = compile(gl.VERTEX_SHADER, vertexSrc);
-    const fs = compile(gl.FRAGMENT_SHADER, fragmentSrc);
-
-    if (vs && fs) {
-      const prog = gl.createProgram();
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-
-      if (gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        gl.useProgram(prog);
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(
-          gl.ARRAY_BUFFER,
-          new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-          gl.STATIC_DRAW
-        );
-        const posLoc = gl.getAttribLocation(prog, "a_pos");
-        gl.enableVertexAttribArray(posLoc);
-        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
-
-        const uRes = gl.getUniformLocation(prog, "u_res");
-        const uTime = gl.getUniformLocation(prog, "u_time");
-        const uMouse = gl.getUniformLocation(prog, "u_mouse");
-        const uPresence = gl.getUniformLocation(prog, "u_presence");
-        const uEnergy = gl.getUniformLocation(prog, "u_energy");
-
-        const resize = () => {
-          dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-          w = window.innerWidth;
-          h = window.innerHeight;
-          canvas.width = Math.max(1, Math.floor(w * dpr));
-          canvas.height = Math.max(1, Math.floor(h * dpr));
-          gl.viewport(0, 0, canvas.width, canvas.height);
-        };
-        resize();
-        window.addEventListener("resize", resize);
-
-        const start = performance.now();
-        const render = (now) => {
-          if (activeView === "home") {
-            smoothX += (targetX - smoothX) * 0.08;
-            smoothY += (targetY - smoothY) * 0.08;
-            smoothPresence += (targetPresence - smoothPresence) * 0.06;
-            velocity *= 0.92;
-
-            gl.uniform2f(uRes, canvas.width, canvas.height);
-            gl.uniform1f(uTime, (now - start) * 0.001);
-            gl.uniform2f(uMouse, smoothX, smoothY);
-            gl.uniform1f(uPresence, smoothPresence);
-            gl.uniform1f(uEnergy, velocity);
-            gl.drawArrays(gl.TRIANGLES, 0, 6);
-          }
-          requestAnimationFrame(render);
-        };
-        requestAnimationFrame(render);
-        return;
-      }
-    }
-  }
-
-  // Graceful Canvas 2D fallback (zero dots or spider-web lines)
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  let t = 0;
-
-  const resize2d = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize2d();
-  window.addEventListener("resize", resize2d);
-
-  const ribbons2d = [
-    { y: 0.36, amp: 65, freq: 1.8, speed: 0.75, width: 120, color: ["rgba(212,175,55,0)", "rgba(248,218,124,0.42)", "rgba(212,175,55,0)"] },
-    { y: 0.52, amp: 78, freq: 1.5, speed: -0.62, width: 140, color: ["rgba(220,226,238,0)", "rgba(235,240,248,0.28)", "rgba(220,226,238,0)"] },
-    { y: 0.66, amp: 58, freq: 2.1, speed: 0.52, width: 100, color: ["rgba(180,126,28,0)", "rgba(255,232,164,0.34)", "rgba(180,126,28,0)"] }
-  ];
-
-  const render2d = () => {
-    if (activeView === "home") {
-      t += 0.012;
-      smoothX += (targetX - smoothX) * 0.08;
-      smoothY += (targetY - smoothY) * 0.08;
-      smoothPresence += (targetPresence - smoothPresence) * 0.06;
-
-      ctx.fillStyle = "#040406";
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.filter = "blur(32px)";
-      for (const rb of ribbons2d) {
-        const grad = ctx.createLinearGradient(0, 0, w, 0);
-        grad.addColorStop(0, rb.color[0]);
-        grad.addColorStop(0.5, rb.color[1]);
-        grad.addColorStop(1, rb.color[2]);
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 28) {
-          const u = x / (w || 1);
-          const md = Math.abs(u - smoothX);
-          const pull = Math.exp(-md * md * 12) * ((0.5 - smoothY) * 90) * smoothPresence;
-          const y = h * rb.y + Math.sin(u * Math.PI * rb.freq + t * rb.speed) * rb.amp + pull;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = rb.width;
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      if (smoothPresence > 0.02) {
-        const gx = smoothX * w;
-        const gy = (1 - smoothY) * h;
-        const halo = ctx.createRadialGradient(gx, gy, 8, gx, gy, 280);
-        halo.addColorStop(0, `rgba(255,232,158,${0.2 * smoothPresence})`);
-        halo.addColorStop(1, "transparent");
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, w, h);
-      }
-    }
-    requestAnimationFrame(render2d);
-  };
-  requestAnimationFrame(render2d);
-}
-
-/* ============================================================
    CANVAS 2: PORTFOLIO — Floating Golden Stardust
    ============================================================ */
 function initPortfolioCanvas() {
@@ -2614,10 +2275,12 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY INTRO: SINGLE 'A' -> 28 SWARMING CURSOR ARROWS
-   -> TRUE LETTER-BY-LETTER PRINTING (Lead Cursor Moves Left-to-Right)
-      A -> ARIVEX STUDIO -> CREATIVE TECH & AI STUDIO -> Button & 5 Doors
-   -> CLEAN AMBIENT BACKGROUND ARROWS (ZERO LINES / DRAWINGS)
+   HOME-ONLY INTRO: SINGLE GLOWING 'A'
+   -> ONE SLEEK CURSOR ARROW PRINTS:
+      1) ARIVEX STUDIO (letter by letter)
+      2) CREATIVE TECH & AI STUDIO (letter by letter)
+      3) Explore Services Button & 5 Doors Fade In
+   -> CURSOR ARROW HIDES COMPLETELY (ZERO background animations)
    ============================================================ */
 function initHomeCursorIntro() {
   const home = document.getElementById("home");
@@ -2628,8 +2291,12 @@ function initHomeCursorIntro() {
 
   const titleEl = home.querySelector(".hero-3d-title");
   const subTextEl = home.querySelector(".hero-sub-text");
-  const originalTitleText = titleEl ? (titleEl.getAttribute("data-text") || titleEl.textContent || "ARIVEX STUDIO") : "ARIVEX STUDIO";
-  const originalSubText = subTextEl ? (subTextEl.textContent || "CREATIVE TECH & AI STUDIO").trim() : "CREATIVE TECH & AI STUDIO";
+  const originalTitleText = titleEl
+    ? (titleEl.getAttribute("data-text") || titleEl.textContent || "ARIVEX STUDIO")
+    : "ARIVEX STUDIO";
+  const originalSubText = subTextEl
+    ? (subTextEl.textContent || "CREATIVE TECH & AI STUDIO").trim()
+    : "CREATIVE TECH & AI STUDIO";
 
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2651,13 +2318,19 @@ function initHomeCursorIntro() {
     if (subTextEl) subTextEl.textContent = originalSubText;
   };
 
+  const hideCanvas = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = "none";
+  };
+
   if (prefersReduced) {
     clearIntroClasses();
     restorePlainText();
+    hideCanvas();
     return;
   }
 
-  // Wrap every character in inline spans (preserves metallic gradient & exact layout width)
+  // Wrap every character in inline spans (preserves metallic gradient & zero reflow)
   const wrapChars = (el, text) => {
     if (!el) return [];
     const spans = [];
@@ -2676,28 +2349,15 @@ function initHomeCursorIntro() {
   const subChars = wrapChars(subTextEl, originalSubText);
 
   const printableTitleIdx = titleChars
-    .map((el, i) => (/\s/.test(originalTitleText[i]) ? -1 : i))
+    .map((_, i) => (/\s/.test(originalTitleText[i]) ? -1 : i))
     .filter((i) => i >= 0);
   const printableSubIdx = subChars
-    .map((el, i) => (/\s/.test(originalSubText[i]) ? -1 : i))
+    .map((_, i) => (/\s/.test(originalSubText[i]) ? -1 : i))
     .filter((i) => i >= 0);
 
-  let w = window.innerWidth;
-  let h = window.innerHeight;
+  let w = home.clientWidth || window.innerWidth;
+  let h = home.clientHeight || window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-  // Live pointer/touch coordinates so ambient arrows react smoothly
-  const pointer = { x: w * 0.5, y: h * 0.5, active: false };
-  const onMove = (x, y) => {
-    pointer.x = x;
-    pointer.y = y;
-    pointer.active = true;
-  };
-  home.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY), { passive: true });
-  home.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
-  home.addEventListener("pointerleave", () => { pointer.active = false; });
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2710,45 +2370,14 @@ function initHomeCursorIntro() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Spawn 28 sleek white & gold mouse cursor arrows (index 0 = lead printer arrow)
-  const CURSOR_COUNT = 28;
-  const cursors = Array.from({ length: CURSOR_COUNT }, (_, i) => {
-    const edge = i % 4;
-    let sx = 0, sy = 0;
-    if (edge === 0) { sx = Math.random() * w; sy = -40; }
-    else if (edge === 1) { sx = w + 40; sy = Math.random() * h; }
-    else if (edge === 2) { sx = Math.random() * w; sy = h + 40; }
-    else { sx = -40; sy = Math.random() * h; }
-
-    return {
-      x: sx,
-      y: sy,
-      angle: Math.random() * Math.PI * 2,
-      radius: 74 + (i % 5) * 28 + Math.random() * 18,
-      speed: (i % 2 === 0 ? 1 : -1) * (2.1 + Math.random() * 1.9),
-      phase: (Math.PI * 2 * i) / CURSOR_COUNT,
-      isLead: i === 0,
-      isGold: i === 0 || i % 3 === 0,
-      scale: i === 0 ? 1.24 : 0.78 + Math.random() * 0.36,
-      offsetX: (Math.random() - 0.5) * 140,
-      offsetY: (Math.random() - 0.5) * 70,
-      // Ambient gentle floating state
-      ax: Math.random() * w,
-      ay: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.44,
-      vy: (Math.random() - 0.5) * 0.34,
-      rot: -0.25 + (Math.random() - 0.5) * 0.4,
-      ambient: i < 20
-    };
-  });
-
-  // Draw clean mouse cursor arrow silhouette ONLY — zero lines, zero trails
-  const drawCursorArrow = (x, y, rot, scale, isGold, alpha) => {
+  // Draw a single crisp, sleek gold mouse cursor arrow (ZERO trails, ZERO extra arrows)
+  const drawSingleCursor = (x, y, alpha) => {
+    if (alpha <= 0.01) return;
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(rot);
-    ctx.scale(scale, scale);
+    ctx.rotate(-0.08);
+    ctx.scale(1.18, 1.18);
     ctx.globalAlpha = alpha;
 
     ctx.beginPath();
@@ -2761,16 +2390,10 @@ function initHomeCursorIntro() {
     ctx.lineTo(13, 12.6);
     ctx.closePath();
 
-    if (isGold) {
-      ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
-      ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
-      ctx.shadowColor = "rgba(244, 212, 124, 0.58)";
-    } else {
-      ctx.fillStyle = isLight ? "#1F2937" : "#FFFFFF";
-      ctx.strokeStyle = isLight ? "#FFFFFF" : "rgba(255, 240, 194, 0.45)";
-      ctx.shadowColor = isLight ? "rgba(17, 24, 39, 0.2)" : "rgba(255, 255, 255, 0.45)";
-    }
-    ctx.shadowBlur = alpha > 0.45 ? 11 : 4;
+    ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
+    ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
+    ctx.shadowColor = isLight ? "rgba(201, 154, 36, 0.35)" : "rgba(244, 212, 124, 0.55)";
+    ctx.shadowBlur = 10;
     ctx.lineWidth = 1;
     ctx.fill();
     ctx.stroke();
@@ -2782,219 +2405,140 @@ function initHomeCursorIntro() {
     const r = el.getBoundingClientRect();
     const hr = home.getBoundingClientRect();
     return {
-      x: (r.right - hr.left) + 2,
+      x: (r.right - hr.left) + 4,
       y: (r.top - hr.top) + r.height * 0.52
     };
   };
 
-  const SWARM_END = 1.15;    // 0.00 - 1.15s: glowing gold 'A' + 28 swarming arrows
-  const TITLE_END = 2.55;    // 1.15 - 2.55s: print A-R-I-V-E-X  S-T-U-D-I-O letter by letter
-  const SUB_START = 2.65;    // 2.65 - 4.05s: print CREATIVE TECH & AI STUDIO letter by letter
-  const SUB_END = 4.05;
-  const CTA_END = 4.75;      // 4.05 - 4.75s: smoothly reveal Explore button & 5 Doors
+  const HOLD_A_END = 0.85;   // 0.00 - 0.85s: ONLY glowing gold 'A' centered on screen
+  const TITLE_END = 2.35;    // 0.85 - 2.35s: single cursor prints ARIVEX STUDIO letter-by-letter
+  const SUB_START = 2.45;    // 2.45 - 4.00s: single cursor prints CREATIVE TECH & AI STUDIO letter-by-letter
+  const SUB_END = 4.00;
+  const CTA_END = 4.65;      // 4.00 - 4.65s: smoothly fade in button & 5 Doors, hide cursor completely
 
   const startTime = performance.now();
+  let curX = w * 0.5;
+  let curY = h * 0.5 + 16;
   let didDissolve = false;
   let didSubLines = false;
   let didSubRight = false;
   let didRevealCta = false;
-  let didFinish = false;
   let revealedTitleCount = 0;
   let revealedSubCount = 0;
+  let rafId = 0;
+
+  const finishIntro = () => {
+    clearIntroClasses();
+    restorePlainText();
+    hideCanvas();
+    window.removeEventListener("resize", resize);
+    if (rafId) cancelAnimationFrame(rafId);
+  };
 
   const tick = (now) => {
     const elapsed = (now - startTime) / 1000;
 
-    // Keep arrows strictly on Home tab — zero clutter on other tabs
-    if (activeView !== "home") {
-      if (!didFinish && elapsed > 0.25) {
-        clearIntroClasses();
-        restorePlainText();
-        didFinish = true;
-      }
-      ctx.clearRect(0, 0, w, h);
-      requestAnimationFrame(tick);
+    if (activeView !== "home" || elapsed >= CTA_END) {
+      finishIntro();
       return;
     }
 
     ctx.clearRect(0, 0, w, h);
-    const cx = w * 0.5;
-    const cy = h * 0.5 + 32;
 
-    if (!didFinish) {
-      if (elapsed < SWARM_END) {
-        // Phase 1: 28 sleek cursor arrows swarm & orbit around glowing gold 'A' (ZERO lines)
-        cursors.forEach((c) => {
-          const ang = c.phase + elapsed * c.speed * 1.65;
-          const pull = Math.min(1, elapsed / 0.5);
-          const rr = c.radius * (1 - 0.14 * Math.sin(elapsed * 5 + c.phase));
-          const tx = cx + Math.cos(ang) * rr;
-          const ty = cy + Math.sin(ang) * (rr * 0.62);
-          c.x += (tx - c.x) * (0.09 + pull * 0.15);
-          c.y += (ty - c.y) * (0.09 + pull * 0.15);
-          c.angle = ang + Math.PI * 0.5;
-          drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.95);
-        });
-      } else if (elapsed < CTA_END) {
-        if (!didDissolve) {
-          didDissolve = true;
-          home.classList.add("is-intro-printing", "is-intro-dissolve");
-          // Immediately preserve the opening 'A' seamlessly as centerpiece 'A' dissolves
-          if (titleChars[0]) titleChars[0].classList.add("is-printed");
-          revealedTitleCount = 1;
-        }
-
-        let leadTarget = { x: cx, y: cy };
-        let leadAlpha = 1;
-
-        if (elapsed < TITLE_END) {
-          // Phase 2A: True letter-by-letter reveal of ARIVEX STUDIO
-          const tProg = Math.min(1, (elapsed - SWARM_END) / (TITLE_END - SWARM_END));
-          const targetCount = Math.max(1, Math.min(printableTitleIdx.length, Math.ceil(tProg * printableTitleIdx.length)));
-          while (revealedTitleCount < targetCount) {
-            const idx = printableTitleIdx[revealedTitleCount];
-            if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
-            revealedTitleCount += 1;
-          }
-          const lastIdx = printableTitleIdx[Math.max(0, revealedTitleCount - 1)];
-          const anchor = getCharAnchor(titleChars[lastIdx]);
-          if (anchor) leadTarget = anchor;
-        } else {
-          // Ensure full title is printed cleanly
-          while (revealedTitleCount < printableTitleIdx.length) {
-            const idx = printableTitleIdx[revealedTitleCount];
-            if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
-            revealedTitleCount += 1;
-          }
-          if (!didSubLines) {
-            didSubLines = true;
-            home.classList.add("is-intro-reveal-sub", "is-intro-sub-left");
-          }
-
-          if (elapsed < SUB_END) {
-            // Phase 2B: True letter-by-letter reveal of CREATIVE TECH & AI STUDIO
-            const sProg = Math.max(0, Math.min(1, (elapsed - SUB_START) / (SUB_END - SUB_START)));
-            const targetSub = Math.min(printableSubIdx.length, Math.ceil(sProg * printableSubIdx.length));
-            while (revealedSubCount < targetSub) {
-              const idx = printableSubIdx[revealedSubCount];
-              if (subChars[idx]) subChars[idx].classList.add("is-printed");
-              revealedSubCount += 1;
-            }
-            const lastSubIdx = printableSubIdx[Math.max(0, revealedSubCount - 1)];
-            const anchor = getCharAnchor(subChars[lastSubIdx] || subTextEl);
-            if (anchor) leadTarget = anchor;
-          } else {
-            // Ensure all subtitle characters are revealed + expand right accent line + reveal button/doors
-            while (revealedSubCount < printableSubIdx.length) {
-              const idx = printableSubIdx[revealedSubCount];
-              if (subChars[idx]) subChars[idx].classList.add("is-printed");
-              revealedSubCount += 1;
-            }
-            if (!didSubRight) {
-              didSubRight = true;
-              home.classList.add("is-intro-sub-right");
-            }
-            if (!didRevealCta) {
-              didRevealCta = true;
-              home.classList.add("is-intro-reveal-cta");
-            }
-            const btnRect = home.querySelector(".hero-explore-btn")?.getBoundingClientRect();
-            const hr = home.getBoundingClientRect();
-            if (btnRect) {
-              leadTarget = {
-                x: (btnRect.right - hr.left) + 12,
-                y: (btnRect.top - hr.top) + btnRect.height * 0.5
-              };
-            }
-            leadAlpha = Math.max(0.28, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END));
-          }
-        }
-
-        const fadeOutOthers = elapsed > SUB_END
-          ? Math.max(0, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END))
-          : 0.72;
-
-        // Move lead gold cursor precisely left-to-right; helper cursors drift gracefully nearby
-        cursors.forEach((c) => {
-          if (c.isLead) {
-            c.x += (leadTarget.x - c.x) * 0.34;
-            c.y += (leadTarget.y - c.y) * 0.34;
-            drawCursorArrow(c.x, c.y, -0.08, c.scale, true, leadAlpha);
-          } else {
-            const waveX = Math.sin(elapsed * 2.2 + c.phase) * 26;
-            const waveY = Math.cos(elapsed * 1.9 + c.phase) * 18;
-            const tx = elapsed < SUB_END
-              ? leadTarget.x + c.offsetX + waveX
-              : c.ax;
-            const ty = elapsed < SUB_END
-              ? leadTarget.y + c.offsetY + waveY
-              : c.ay;
-            c.x += (tx - c.x) * (elapsed < SUB_END ? 0.08 : 0.05);
-            c.y += (ty - c.y) * (elapsed < SUB_END ? 0.08 : 0.05);
-            const alpha = c.ambient ? 0.28 + fadeOutOthers * 0.48 : fadeOutOthers * 0.68;
-            drawCursorArrow(c.x, c.y, -0.18 + Math.sin(c.phase) * 0.25, c.scale * 0.88, c.isGold, alpha);
-          }
-        });
-      } else {
-        // Done! Restore clean plain text, drop arrows to subtle background layer (ZERO lines/drawings)
-        didFinish = true;
-        clearIntroClasses();
-        restorePlainText();
-        cursors.forEach((c) => {
-          c.ax = c.x;
-          c.ay = c.y;
-        });
-      }
-    } else {
-      // Phase 3: PURE ambient floating cursor arrows in background (ZERO lines, ZERO drawings)
-      cursors.forEach((c) => {
-        if (!c.ambient) return;
-
-        let pushX = 0;
-        let pushY = 0;
-        let targetRot = c.rot;
-        if (pointer.active) {
-          const dx = c.ax - pointer.x;
-          const dy = c.ay - pointer.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist > 1 && dist < 170) {
-            const strength = (1 - dist / 170) * 1.45;
-            pushX = (dx / dist) * strength;
-            pushY = (dy / dist) * strength;
-            targetRot = Math.atan2(dy, dx) + Math.PI * 0.5;
-          }
-        }
-
-        c.ax += c.vx + pushX;
-        c.ay += c.vy + pushY;
-        if (c.ax < -30) c.ax = w + 24;
-        if (c.ax > w + 30) c.ax = -24;
-        if (c.ay < -30) c.ay = h + 24;
-        if (c.ay > h + 30) c.ay = -24;
-
-        c.rot += (targetRot - c.rot) * 0.06;
-        const bobY = Math.sin(now * 0.0009 + c.phase) * 7;
-        drawCursorArrow(c.ax, c.ay + bobY, c.rot, c.scale * 0.8, c.isGold, 0.28);
-      });
+    if (elapsed < HOLD_A_END) {
+      // Phase 1: Pure calm centered gold 'A' — zero swarming arrows, zero noise
+      rafId = requestAnimationFrame(tick);
+      return;
     }
 
-    requestAnimationFrame(tick);
+    if (!didDissolve) {
+      didDissolve = true;
+      home.classList.add("is-intro-printing", "is-intro-dissolve");
+      if (titleChars[0]) titleChars[0].classList.add("is-printed");
+      revealedTitleCount = 1;
+      const startAnchor = getCharAnchor(titleChars[0]);
+      if (startAnchor) { curX = startAnchor.x; curY = startAnchor.y; }
+    }
+
+    let target = { x: curX, y: curY };
+    let cursorAlpha = 1;
+
+    if (elapsed < TITLE_END) {
+      // Phase 2A: Single cursor moves left-to-right printing ARIVEX STUDIO
+      const tProg = Math.min(1, (elapsed - HOLD_A_END) / (TITLE_END - HOLD_A_END));
+      const targetCount = Math.max(1, Math.min(printableTitleIdx.length, Math.ceil(tProg * printableTitleIdx.length)));
+      while (revealedTitleCount < targetCount) {
+        const idx = printableTitleIdx[revealedTitleCount];
+        if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
+        revealedTitleCount += 1;
+      }
+      const lastIdx = printableTitleIdx[Math.max(0, revealedTitleCount - 1)];
+      const anchor = getCharAnchor(titleChars[lastIdx]);
+      if (anchor) target = anchor;
+    } else {
+      while (revealedTitleCount < printableTitleIdx.length) {
+        const idx = printableTitleIdx[revealedTitleCount];
+        if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
+        revealedTitleCount += 1;
+      }
+      if (!didSubLines) {
+        didSubLines = true;
+        home.classList.add("is-intro-reveal-sub", "is-intro-sub-left");
+      }
+
+      if (elapsed < SUB_END) {
+        // Phase 2B: Single cursor moves left-to-right printing subtitle
+        const sProg = Math.max(0, Math.min(1, (elapsed - SUB_START) / (SUB_END - SUB_START)));
+        const targetSub = Math.min(printableSubIdx.length, Math.ceil(sProg * printableSubIdx.length));
+        while (revealedSubCount < targetSub) {
+          const idx = printableSubIdx[revealedSubCount];
+          if (subChars[idx]) subChars[idx].classList.add("is-printed");
+          revealedSubCount += 1;
+        }
+        const lastSubIdx = printableSubIdx[Math.max(0, revealedSubCount - 1)];
+        const anchor = getCharAnchor(subChars[lastSubIdx] || subTextEl);
+        if (anchor) target = anchor;
+      } else {
+        // Phase 2C: Reveal Explore Services button & 5 Doors; fade cursor out completely
+        while (revealedSubCount < printableSubIdx.length) {
+          const idx = printableSubIdx[revealedSubCount];
+          if (subChars[idx]) subChars[idx].classList.add("is-printed");
+          revealedSubCount += 1;
+        }
+        if (!didSubRight) {
+          didSubRight = true;
+          home.classList.add("is-intro-sub-right");
+        }
+        if (!didRevealCta) {
+          didRevealCta = true;
+          home.classList.add("is-intro-reveal-cta");
+        }
+        cursorAlpha = Math.max(0, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END - 0.1));
+      }
+    }
+
+    curX += (target.x - curX) * 0.36;
+    curY += (target.y - curY) * 0.36;
+    drawSingleCursor(curX, curY, cursorAlpha);
+
+    rafId = requestAnimationFrame(tick);
   };
 
-  requestAnimationFrame(tick);
+  rafId = requestAnimationFrame(tick);
 }
 
 /* ============================================================
-   5 PHOTOREALISTIC 3D ARCHITECTURAL LUXURY DOORS
-   (Dark Walnut, Matte Obsidian, Deep Mahogany, Royal Navy, Espresso)
-   Strictly inward-opening into dark room — NO golden glow / NO 'Tap to Open'
+   5 PHOTOREALISTIC LUXURY BUNGALOW CARVED WOODEN DOORS
+   (Rich Teak, Walnut, Mahogany, Dark Oak, Espresso)
+   Left-hinged side-swing (-60deg hover, -84deg click) with 3D edge thickness
+   NO blackout glitch, NO 'Tap to Open' badge
    ============================================================ */
 const ARCH_DOORS = [
   {
     id: "services",
     title: "Services",
     desc: "Explore our 10+ digital & AI solutions",
-    finish: "walnut",
+    finish: "teak",
     icon: "grid",
     targetView: "services"
   },
@@ -3002,7 +2546,7 @@ const ARCH_DOORS = [
     id: "portfolio",
     title: "Portfolio",
     desc: "View our live client apps & projects",
-    finish: "obsidian",
+    finish: "walnut",
     icon: "briefcase",
     targetView: "portfolio"
   },
@@ -3018,7 +2562,7 @@ const ARCH_DOORS = [
     id: "contact",
     title: "Contact",
     desc: "Start your project or send an inquiry",
-    finish: "navy",
+    finish: "oak",
     icon: "message",
     targetView: "contact"
   },
@@ -3080,7 +2624,7 @@ function renderHomeDoors() {
   ).join("");
 
   grid.querySelectorAll("[data-door-target]").forEach((btn) => {
-    // Touch-start inward crack preview (rotateY(30deg)) matching desktop hover
+    // Touch-start side-swing preview (rotateY(-60deg)) matching desktop hover
     btn.addEventListener("touchstart", () => {
       grid.querySelectorAll(".door-item.is-peeking").forEach((el) => {
         if (el !== btn) el.classList.remove("is-peeking");
@@ -3096,7 +2640,7 @@ function renderHomeDoors() {
     btn.addEventListener("touchcancel", clearPeek, { passive: true });
     btn.addEventListener("mouseleave", clearPeek, { passive: true });
 
-    // Click / Tap: swing fully inward (rotateY(85deg)) into dark room + forward camera zoom
+    // Click / Tap: swing open further (-84deg) into the open doorway + smooth transition
     btn.addEventListener("click", () => {
       const targetView = btn.getAttribute("data-door-target");
       if (!targetView) return;
@@ -3109,8 +2653,8 @@ function renderHomeDoors() {
       if (doorSwingTimer) clearTimeout(doorSwingTimer);
       doorSwingTimer = setTimeout(() => {
         switchView(targetView);
-        setTimeout(() => btn.classList.remove("is-opening", "is-peeking"), 360);
-      }, 580);
+        setTimeout(() => btn.classList.remove("is-opening", "is-peeking"), 380);
+      }, 620);
     });
   });
 }
@@ -3144,7 +2688,6 @@ function initApp() {
   initAboutAccordion();
   initZoomLock();
   initWebsiteQrCode();
-  initHomeLiquidShader();
   initHomeCursorIntro();
   initHomeDoors();
   initPortfolioCanvas();

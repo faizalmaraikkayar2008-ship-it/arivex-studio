@@ -68,17 +68,14 @@
        NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
        ======================================================== -->
   <main class="views-stage" id="viewsStage">
-    <!-- 1. HOME — Full-Screen 3D Golden & Platinum Liquid Light Waves (WebGL/Canvas) -->
+    <!-- 1. HOME — Ultra-Clean Minimal Background + Single-Cursor Letter-by-Letter Print -->
     <section
       class="view-panel view-home is-active is-intro-playing"
       id="home"
       data-view="home"
       aria-label="Home"
     >
-      <canvas class="stage-canvas home-liquid-canvas" id="homeLiquidCanvas" aria-hidden="true"></canvas>
-      <div class="home-liquid-vignette" aria-hidden="true"></div>
-
-      <!-- Home-Only Intro Backdrop (Fades out smoothly after wireframe print) -->
+      <!-- Home-Only Intro Backdrop (Fades out smoothly after 'A' centerpiece dissolves) -->
       <div class="home-intro-backdrop" id="homeIntroBackdrop" aria-hidden="true"></div>
 
       <!-- Home-Only Single 'A' Metallic Gold Centerpiece -->
@@ -87,7 +84,7 @@
         <span class="home-intro-letter" id="homeIntroLetter">A</span>
       </div>
 
-      <!-- Home-Only Swarming Cursor Arrows + Wireframe Printing + Ambient Drift Canvas -->
+      <!-- Home-Only Single Lead Cursor Arrow Printing Canvas (Hidden after intro finishes) -->
       <canvas class="stage-canvas home-cursor-canvas" id="homeCursorCanvas" aria-hidden="true"></canvas>
 
       <div class="view-scroll home-scroll" id="homeScroll">
@@ -586,6 +583,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=20"></script>
+  <script type="module" src="./script.js?v=21"></script>
 </body>
 </html>
