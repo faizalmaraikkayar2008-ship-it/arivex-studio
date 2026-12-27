@@ -51,19 +51,8 @@
         <span class="brand-name">Arivex <span class="gold-text">Studio</span></span>
       </a>
 
-      <!-- Desktop Inline Navigation Tabs + Private Founder Return Pill -->
+      <!-- Private Founder Return Pill (Only visible when logged in as Founder) -->
       <div class="topbar-right">
-        <nav class="desktop-nav" id="desktopNav" aria-label="Primary Navigation">
-          <a href="#home" class="desktop-nav-link active" data-view-target="home" data-i18n="navHome">Home</a>
-          <a href="#services" class="desktop-nav-link" data-view-target="services" data-i18n="navServices">Services</a>
-          <a href="#portfolio" class="desktop-nav-link" data-view-target="portfolio" data-i18n="navPortfolio">Portfolio</a>
-          <a href="#team" class="desktop-nav-link" data-view-target="team" data-i18n="navTeam">Founders</a>
-          <a href="#contact" class="desktop-nav-link" data-view-target="contact" data-i18n="navContact">Contact</a>
-          <a href="#settings" class="desktop-nav-link desktop-nav-settings" data-view-target="settings">
-            <span data-i18n="settingsTitle">Settings</span>
-          </a>
-        </nav>
-
         <a
           href="./admin.html"
           class="back-admin-pill ripple-btn"
@@ -155,6 +144,10 @@
       <div class="services-backdrop" aria-hidden="true"></div>
       <div class="view-scroll">
         <div class="container section-inner">
+          <button type="button" class="back-to-doors-btn ripple-btn" data-back-to-doors>
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="backToDoors">Back to Doors</span>
+          </button>
           <div class="section-head">
             <span class="eyebrow">Arivex Studio</span>
             <h2 class="section-title" id="servicesHeading">
@@ -183,6 +176,10 @@
 
       <div class="view-scroll">
         <div class="container section-inner portfolio-inner">
+          <button type="button" class="back-to-doors-btn ripple-btn" data-back-to-doors>
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="backToDoors">Back to Doors</span>
+          </button>
           <div class="section-head section-head-split">
             <div>
               <span class="eyebrow">Arivex Studio</span>
@@ -213,6 +210,10 @@
       <div class="team-ambient" aria-hidden="true"></div>
       <div class="view-scroll">
         <div class="container section-inner team-inner">
+          <button type="button" class="back-to-doors-btn ripple-btn" data-back-to-doors>
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="backToDoors">Back to Doors</span>
+          </button>
           <div class="section-head">
             <span class="eyebrow">Arivex Studio</span>
             <h2 class="section-title" id="teamHeading">
@@ -239,6 +240,10 @@
       <div class="contact-vignette" aria-hidden="true"></div>
       <div class="view-scroll">
         <div class="container section-inner section-inner-contact">
+          <button type="button" class="back-to-doors-btn ripple-btn" data-back-to-doors>
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="backToDoors">Back to Doors</span>
+          </button>
           <div class="contact-shell">
             <div class="contact-info">
               <div class="contact-head-row">
@@ -423,6 +428,10 @@
       <div class="settings-ambient" aria-hidden="true"></div>
       <div class="view-scroll">
         <div class="container section-inner">
+          <button type="button" class="back-to-doors-btn ripple-btn" data-back-to-doors>
+            <span aria-hidden="true">&larr;</span>
+            <span data-i18n="backToDoors">Back to Doors</span>
+          </button>
           <div class="section-head">
             <span class="eyebrow">Arivex Studio</span>
             <h2 class="section-title" id="settingsHeading">
@@ -570,34 +579,6 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Mobile-App Navigation Bar (Centered App Frame) -->
-  <nav class="app-bottom-nav" id="bottomNav" aria-label="App Navigation">
-    <a href="#home" class="app-tab active" data-view-target="home">
-      <span class="app-tab-icon" data-icon="home" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navHome">Home</span>
-    </a>
-    <a href="#services" class="app-tab" data-view-target="services">
-      <span class="app-tab-icon" data-icon="grid" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navServices">Services</span>
-    </a>
-    <a href="#portfolio" class="app-tab" data-view-target="portfolio">
-      <span class="app-tab-icon" data-icon="briefcase" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navPortfolio">Portfolio</span>
-    </a>
-    <a href="#team" class="app-tab" data-view-target="team">
-      <span class="app-tab-icon" data-icon="users" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navTeam">Founders</span>
-    </a>
-    <a href="#contact" class="app-tab" data-view-target="contact">
-      <span class="app-tab-icon" data-icon="message" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="navContact">Contact</span>
-    </a>
-    <a href="#settings" class="app-tab" data-view-target="settings">
-      <span class="app-tab-icon" data-icon="settings" aria-hidden="true"></span>
-      <span class="app-tab-label" data-i18n="settingsTitle">Settings</span>
-    </a>
-  </nav>
-
   <!-- Luxury Toast Confirmation Alert (Inquiry Sent / Status) -->
   <div class="inquiry-toast" id="inquiryToast" role="alert" aria-live="assertive" hidden>
     <span class="toast-icon" data-icon="check" aria-hidden="true"></span>
@@ -605,6 +586,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=19"></script>
+  <script type="module" src="./script.js?v=20"></script>
 </body>
 </html>

@@ -150,6 +150,7 @@ let currentLang = "en";
    ============================================================ */
 const I18N = {
   en: {
+    backToDoors: "Back to Doors",
     navHome: "Home",
     navServices: "Services",
     navPortfolio: "Portfolio",
@@ -342,6 +343,7 @@ const I18N = {
     phProjDesc: "Briefly describe what you built or created..."
   },
   ta: {
+    backToDoors: "கதவுகளுக்குத் திரும்பு",
     navHome: "முகப்பு",
     navServices: "சேவைகள்",
     navPortfolio: "படைப்புகள்",
@@ -2574,11 +2576,48 @@ function initBackToAdminPill() {
   window.addEventListener("pageshow", sync);
 }
 
+/* Hidden Founder Admin Trigger: 5 rapid taps on brand logo -> ./admin.html */
+function initHiddenAdminLogoTrigger() {
+  const brand = document.querySelector(".app-topbar .brand");
+  if (!brand) return;
+  let tapCount = 0;
+  let tapTimer = null;
+
+  brand.addEventListener("click", () => {
+    tapCount += 1;
+    if (tapTimer) clearTimeout(tapTimer);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      window.location.href = "./admin.html";
+      return;
+    }
+    tapTimer = setTimeout(() => { tapCount = 0; }, 1800);
+  });
+}
+
+/* Inner pages '← Back to Doors' button -> return to Home & scroll smoothly to Doors */
+function initBackToDoorsButtons() {
+  document.querySelectorAll("[data-back-to-doors]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      switchView("home");
+      setTimeout(() => {
+        const doors = document.getElementById("doorsSection");
+        const scroller = document.getElementById("homeScroll");
+        if (doors && scroller) {
+          scroller.scrollTo({ top: doors.offsetTop, behavior: "smooth" });
+        } else {
+          doors?.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 120);
+    });
+  });
+}
+
 /* ============================================================
    HOME-ONLY INTRO: SINGLE 'A' -> 28 SWARMING CURSOR ARROWS
-   -> SEQUENTIAL TOP-TO-BOTTOM CLIP-PATH PRINT WITH SCANLINE
-   -> CLEAN AMBIENT BACKGROUND ARROWS (ZERO LINES/DRAWINGS)
-   (Leaves .hero-3d-title animation & all other tabs untouched)
+   -> TRUE LETTER-BY-LETTER PRINTING (Lead Cursor Moves Left-to-Right)
+      A -> ARIVEX STUDIO -> CREATIVE TECH & AI STUDIO -> Button & 5 Doors
+   -> CLEAN AMBIENT BACKGROUND ARROWS (ZERO LINES / DRAWINGS)
    ============================================================ */
 function initHomeCursorIntro() {
   const home = document.getElementById("home");
@@ -2587,28 +2626,13 @@ function initHomeCursorIntro() {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
 
+  const titleEl = home.querySelector(".hero-3d-title");
+  const subTextEl = home.querySelector(".hero-sub-text");
+  const originalTitleText = titleEl ? (titleEl.getAttribute("data-text") || titleEl.textContent || "ARIVEX STUDIO") : "ARIVEX STUDIO";
+  const originalSubText = subTextEl ? (subTextEl.textContent || "CREATIVE TECH & AI STUDIO").trim() : "CREATIVE TECH & AI STUDIO";
+
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const PRINT_SELECTORS = [
-    ".hero-3d-title",
-    ".hero-sub-badge",
-    ".hero-explore-btn",
-    "#doorsSection"
-  ];
-
-  const getPrintEls = () =>
-    PRINT_SELECTORS.map((sel) => home.querySelector(sel)).filter(Boolean);
-
-  const setPrintProgress = (selector, p) => {
-    const el = home.querySelector(selector);
-    if (!el) return;
-    el.style.setProperty("--print-p", String(Math.max(0, Math.min(1, p)).toFixed(4)));
-  };
-
-  const clearPrintProps = () => {
-    getPrintEls().forEach((el) => el.style.removeProperty("--print-p"));
-  };
 
   const clearIntroClasses = () => {
     home.classList.remove(
@@ -2616,18 +2640,47 @@ function initHomeCursorIntro() {
       "is-intro-printing",
       "is-intro-dissolve",
       "is-intro-reveal-sub",
+      "is-intro-sub-left",
+      "is-intro-sub-right",
       "is-intro-reveal-cta"
     );
   };
 
+  const restorePlainText = () => {
+    if (titleEl) titleEl.textContent = originalTitleText;
+    if (subTextEl) subTextEl.textContent = originalSubText;
+  };
+
   if (prefersReduced) {
     clearIntroClasses();
-    clearPrintProps();
+    restorePlainText();
     return;
   }
 
-  // Ensure all 4 elements start fully masked for progressive printing
-  PRINT_SELECTORS.forEach((sel) => setPrintProgress(sel, 0));
+  // Wrap every character in inline spans (preserves metallic gradient & exact layout width)
+  const wrapChars = (el, text) => {
+    if (!el) return [];
+    const spans = [];
+    el.textContent = "";
+    for (const ch of text) {
+      const sp = document.createElement("span");
+      sp.className = "print-char";
+      sp.textContent = ch;
+      el.appendChild(sp);
+      spans.push(sp);
+    }
+    return spans;
+  };
+
+  const titleChars = wrapChars(titleEl, originalTitleText);
+  const subChars = wrapChars(subTextEl, originalSubText);
+
+  const printableTitleIdx = titleChars
+    .map((el, i) => (/\s/.test(originalTitleText[i]) ? -1 : i))
+    .filter((i) => i >= 0);
+  const printableSubIdx = subChars
+    .map((el, i) => (/\s/.test(originalSubText[i]) ? -1 : i))
+    .filter((i) => i >= 0);
 
   let w = window.innerWidth;
   let h = window.innerHeight;
@@ -2657,7 +2710,7 @@ function initHomeCursorIntro() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Spawn 28 sleek white & gold mouse cursor arrows (ZERO trails, ZERO boxes)
+  // Spawn 28 sleek white & gold mouse cursor arrows (index 0 = lead printer arrow)
   const CURSOR_COUNT = 28;
   const cursors = Array.from({ length: CURSOR_COUNT }, (_, i) => {
     const edge = i % 4;
@@ -2674,20 +2727,22 @@ function initHomeCursorIntro() {
       radius: 74 + (i % 5) * 28 + Math.random() * 18,
       speed: (i % 2 === 0 ? 1 : -1) * (2.1 + Math.random() * 1.9),
       phase: (Math.PI * 2 * i) / CURSOR_COUNT,
-      isGold: i % 3 === 0,
-      scale: 0.78 + Math.random() * 0.4,
-      lane: (i + 0.5) / CURSOR_COUNT,
+      isLead: i === 0,
+      isGold: i === 0 || i % 3 === 0,
+      scale: i === 0 ? 1.24 : 0.78 + Math.random() * 0.36,
+      offsetX: (Math.random() - 0.5) * 140,
+      offsetY: (Math.random() - 0.5) * 70,
       // Ambient gentle floating state
       ax: Math.random() * w,
       ay: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.46,
-      vy: (Math.random() - 0.5) * 0.36,
+      vx: (Math.random() - 0.5) * 0.44,
+      vy: (Math.random() - 0.5) * 0.34,
       rot: -0.25 + (Math.random() - 0.5) * 0.4,
       ambient: i < 20
     };
   });
 
-  // Draw clean mouse cursor arrow silhouette ONLY
+  // Draw clean mouse cursor arrow silhouette ONLY — zero lines, zero trails
   const drawCursorArrow = (x, y, rot, scale, isGold, alpha) => {
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     ctx.save();
@@ -2709,85 +2764,43 @@ function initHomeCursorIntro() {
     if (isGold) {
       ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
       ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
-      ctx.shadowColor = "rgba(244, 212, 124, 0.55)";
+      ctx.shadowColor = "rgba(244, 212, 124, 0.58)";
     } else {
       ctx.fillStyle = isLight ? "#1F2937" : "#FFFFFF";
       ctx.strokeStyle = isLight ? "#FFFFFF" : "rgba(255, 240, 194, 0.45)";
       ctx.shadowColor = isLight ? "rgba(17, 24, 39, 0.2)" : "rgba(255, 255, 255, 0.45)";
     }
-    ctx.shadowBlur = alpha > 0.4 ? 10 : 4;
+    ctx.shadowBlur = alpha > 0.45 ? 11 : 4;
     ctx.lineWidth = 1;
     ctx.fill();
     ctx.stroke();
     ctx.restore();
   };
 
-  // Draw sleek glowing gold & cyan horizontal print scanline at the wipe edge
-  const drawPrintScanline = (left, right, y, alpha) => {
-    if (alpha <= 0.01 || y < -24 || y > h + 24) return;
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    const spanLeft = Math.max(0, left - 26);
-    const spanRight = Math.min(w, right + 26);
-    const spanWidth = Math.max(40, spanRight - spanLeft);
-
-    ctx.save();
-    ctx.globalAlpha = alpha;
-
-    // Soft glow band trailing directly above the scanline
-    const bandGrad = ctx.createLinearGradient(0, y - 22, 0, y + 6);
-    bandGrad.addColorStop(0, "rgba(244, 212, 124, 0)");
-    bandGrad.addColorStop(0.68, isLight ? "rgba(201, 154, 36, 0.14)" : "rgba(56, 189, 248, 0.12)");
-    bandGrad.addColorStop(1, "rgba(244, 212, 124, 0)");
-    ctx.fillStyle = bandGrad;
-    ctx.fillRect(spanLeft, y - 22, spanWidth, 28);
-
-    // Crisp luminous gold/cyan scanline core
-    const lineGrad = ctx.createLinearGradient(spanLeft, y, spanRight, y);
-    lineGrad.addColorStop(0, "rgba(244, 212, 124, 0)");
-    lineGrad.addColorStop(0.18, isLight ? "rgba(14, 165, 233, 0.85)" : "rgba(56, 189, 248, 0.92)");
-    lineGrad.addColorStop(0.5, isLight ? "rgba(201, 154, 36, 1)" : "rgba(255, 243, 196, 1)");
-    lineGrad.addColorStop(0.82, isLight ? "rgba(201, 154, 36, 0.92)" : "rgba(244, 212, 124, 0.95)");
-    lineGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
-
-    ctx.shadowColor = isLight ? "rgba(201, 154, 36, 0.5)" : "rgba(244, 212, 124, 0.82)";
-    ctx.shadowBlur = 14;
-    ctx.fillStyle = lineGrad;
-    ctx.fillRect(spanLeft, y - 1.5, spanWidth, 3);
-
-    // Razor-thin bright highlight filament
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.8)" : "rgba(255, 255, 255, 0.95)";
-    ctx.fillRect(spanLeft + spanWidth * 0.14, y - 0.5, spanWidth * 0.72, 1);
-
-    ctx.restore();
-  };
-
-  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
-
-  const SWARM_END = 1.15;   // 0.00 - 1.15s: swarm around glowing gold 'A'
-  const STEP1_END = 1.90;   // 1.15 - 1.90s: Step 1 -> Print 'ARIVEX STUDIO' title
-  const STEP2_END = 2.45;   // 1.90 - 2.45s: Step 2 -> Print subtitle line
-  const STEP3_END = 3.15;   // 2.45 - 3.15s: Step 3 -> Print Explore button & 3D Doors
-  const PRINT_END = 3.25;   // 3.25s+: push arrows to clean ambient background
-
-  const startTime = performance.now();
-  let didDissolve = false;
-  let didRevealCta = false;
-  let didFinish = false;
-
-  const getRelRect = (selector) => {
-    const el = home.querySelector(selector);
+  const getCharAnchor = (el) => {
     if (!el) return null;
     const r = el.getBoundingClientRect();
     const hr = home.getBoundingClientRect();
     return {
-      left: r.left - hr.left,
-      right: r.right - hr.left,
-      top: r.top - hr.top,
-      width: r.width,
-      height: r.height
+      x: (r.right - hr.left) + 2,
+      y: (r.top - hr.top) + r.height * 0.52
     };
   };
+
+  const SWARM_END = 1.15;    // 0.00 - 1.15s: glowing gold 'A' + 28 swarming arrows
+  const TITLE_END = 2.55;    // 1.15 - 2.55s: print A-R-I-V-E-X  S-T-U-D-I-O letter by letter
+  const SUB_START = 2.65;    // 2.65 - 4.05s: print CREATIVE TECH & AI STUDIO letter by letter
+  const SUB_END = 4.05;
+  const CTA_END = 4.75;      // 4.05 - 4.75s: smoothly reveal Explore button & 5 Doors
+
+  const startTime = performance.now();
+  let didDissolve = false;
+  let didSubLines = false;
+  let didSubRight = false;
+  let didRevealCta = false;
+  let didFinish = false;
+  let revealedTitleCount = 0;
+  let revealedSubCount = 0;
 
   const tick = (now) => {
     const elapsed = (now - startTime) / 1000;
@@ -2796,7 +2809,7 @@ function initHomeCursorIntro() {
     if (activeView !== "home") {
       if (!didFinish && elapsed > 0.25) {
         clearIntroClasses();
-        clearPrintProps();
+        restorePlainText();
         didFinish = true;
       }
       ctx.clearRect(0, 0, w, h);
@@ -2820,97 +2833,113 @@ function initHomeCursorIntro() {
           c.x += (tx - c.x) * (0.09 + pull * 0.15);
           c.y += (ty - c.y) * (0.09 + pull * 0.15);
           c.angle = ang + Math.PI * 0.5;
-          drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.94);
+          drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.95);
         });
-      } else if (elapsed < PRINT_END) {
+      } else if (elapsed < CTA_END) {
         if (!didDissolve) {
           didDissolve = true;
           home.classList.add("is-intro-printing", "is-intro-dissolve");
+          // Immediately preserve the opening 'A' seamlessly as centerpiece 'A' dissolves
+          if (titleChars[0]) titleChars[0].classList.add("is-printed");
+          revealedTitleCount = 1;
         }
 
-        const activeScans = [];
-        if (elapsed < STEP1_END) {
-          // Step 1: Print 'ARIVEX STUDIO' title top-to-bottom
-          const p1 = easeOutCubic((elapsed - SWARM_END) / (STEP1_END - SWARM_END));
-          setPrintProgress(".hero-3d-title", p1);
-          setPrintProgress(".hero-sub-badge", 0);
-          setPrintProgress(".hero-explore-btn", 0);
-          setPrintProgress("#doorsSection", 0);
-          const rect = getRelRect(".hero-3d-title");
-          if (rect) activeScans.push({ rect, p: p1 });
-        } else if (elapsed < STEP2_END) {
-          // Step 2: Print subtitle line below title
-          const p2 = easeOutCubic((elapsed - STEP1_END) / (STEP2_END - STEP1_END));
-          setPrintProgress(".hero-3d-title", 1);
-          setPrintProgress(".hero-sub-badge", p2);
-          setPrintProgress(".hero-explore-btn", 0);
-          setPrintProgress("#doorsSection", 0);
-          const rect = getRelRect(".hero-sub-badge");
-          if (rect) activeScans.push({ rect, p: p2 });
+        let leadTarget = { x: cx, y: cy };
+        let leadAlpha = 1;
+
+        if (elapsed < TITLE_END) {
+          // Phase 2A: True letter-by-letter reveal of ARIVEX STUDIO
+          const tProg = Math.min(1, (elapsed - SWARM_END) / (TITLE_END - SWARM_END));
+          const targetCount = Math.max(1, Math.min(printableTitleIdx.length, Math.ceil(tProg * printableTitleIdx.length)));
+          while (revealedTitleCount < targetCount) {
+            const idx = printableTitleIdx[revealedTitleCount];
+            if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
+            revealedTitleCount += 1;
+          }
+          const lastIdx = printableTitleIdx[Math.max(0, revealedTitleCount - 1)];
+          const anchor = getCharAnchor(titleChars[lastIdx]);
+          if (anchor) leadTarget = anchor;
         } else {
-          // Step 3: Print 'Explore Services' button and 3D Doors section below
-          const p3 = easeOutCubic(Math.min(1, (elapsed - STEP2_END) / (STEP3_END - STEP2_END)));
-          setPrintProgress(".hero-3d-title", 1);
-          setPrintProgress(".hero-sub-badge", 1);
-          setPrintProgress(".hero-explore-btn", p3);
-          setPrintProgress("#doorsSection", p3);
-          if (!didRevealCta && p3 > 0.65) {
-            didRevealCta = true;
-            home.classList.add("is-intro-reveal-cta");
+          // Ensure full title is printed cleanly
+          while (revealedTitleCount < printableTitleIdx.length) {
+            const idx = printableTitleIdx[revealedTitleCount];
+            if (titleChars[idx]) titleChars[idx].classList.add("is-printed");
+            revealedTitleCount += 1;
           }
-          const btnRect = getRelRect(".hero-explore-btn");
-          if (btnRect) activeScans.push({ rect: btnRect, p: p3 });
-          const doorsRect = getRelRect("#doorsSection");
-          if (doorsRect && doorsRect.top < h) {
-            activeScans.push({ rect: doorsRect, p: p3 });
+          if (!didSubLines) {
+            didSubLines = true;
+            home.classList.add("is-intro-reveal-sub", "is-intro-sub-left");
+          }
+
+          if (elapsed < SUB_END) {
+            // Phase 2B: True letter-by-letter reveal of CREATIVE TECH & AI STUDIO
+            const sProg = Math.max(0, Math.min(1, (elapsed - SUB_START) / (SUB_END - SUB_START)));
+            const targetSub = Math.min(printableSubIdx.length, Math.ceil(sProg * printableSubIdx.length));
+            while (revealedSubCount < targetSub) {
+              const idx = printableSubIdx[revealedSubCount];
+              if (subChars[idx]) subChars[idx].classList.add("is-printed");
+              revealedSubCount += 1;
+            }
+            const lastSubIdx = printableSubIdx[Math.max(0, revealedSubCount - 1)];
+            const anchor = getCharAnchor(subChars[lastSubIdx] || subTextEl);
+            if (anchor) leadTarget = anchor;
+          } else {
+            // Ensure all subtitle characters are revealed + expand right accent line + reveal button/doors
+            while (revealedSubCount < printableSubIdx.length) {
+              const idx = printableSubIdx[revealedSubCount];
+              if (subChars[idx]) subChars[idx].classList.add("is-printed");
+              revealedSubCount += 1;
+            }
+            if (!didSubRight) {
+              didSubRight = true;
+              home.classList.add("is-intro-sub-right");
+            }
+            if (!didRevealCta) {
+              didRevealCta = true;
+              home.classList.add("is-intro-reveal-cta");
+            }
+            const btnRect = home.querySelector(".hero-explore-btn")?.getBoundingClientRect();
+            const hr = home.getBoundingClientRect();
+            if (btnRect) {
+              leadTarget = {
+                x: (btnRect.right - hr.left) + 12,
+                y: (btnRect.top - hr.top) + btnRect.height * 0.5
+              };
+            }
+            leadAlpha = Math.max(0.28, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END));
           }
         }
 
-        // Draw luminous gold/cyan scanline on every actively printing element
-        const scanAlpha = elapsed > STEP3_END
-          ? Math.max(0, 1 - (elapsed - STEP3_END) / (PRINT_END - STEP3_END))
-          : 1;
+        const fadeOutOthers = elapsed > SUB_END
+          ? Math.max(0, 1 - (elapsed - SUB_END) / (CTA_END - SUB_END))
+          : 0.72;
 
-        activeScans.forEach((scan) => {
-          if (scan.p > 0.01 && scan.p < 0.999) {
-            const scanY = Math.min(h - 14, Math.max(14, scan.rect.top + scan.rect.height * scan.p));
-            drawPrintScanline(scan.rect.left, scan.rect.right, scanY, scanAlpha);
+        // Move lead gold cursor precisely left-to-right; helper cursors drift gracefully nearby
+        cursors.forEach((c) => {
+          if (c.isLead) {
+            c.x += (leadTarget.x - c.x) * 0.34;
+            c.y += (leadTarget.y - c.y) * 0.34;
+            drawCursorArrow(c.x, c.y, -0.08, c.scale, true, leadAlpha);
+          } else {
+            const waveX = Math.sin(elapsed * 2.2 + c.phase) * 26;
+            const waveY = Math.cos(elapsed * 1.9 + c.phase) * 18;
+            const tx = elapsed < SUB_END
+              ? leadTarget.x + c.offsetX + waveX
+              : c.ax;
+            const ty = elapsed < SUB_END
+              ? leadTarget.y + c.offsetY + waveY
+              : c.ay;
+            c.x += (tx - c.x) * (elapsed < SUB_END ? 0.08 : 0.05);
+            c.y += (ty - c.y) * (elapsed < SUB_END ? 0.08 : 0.05);
+            const alpha = c.ambient ? 0.28 + fadeOutOthers * 0.48 : fadeOutOthers * 0.68;
+            drawCursorArrow(c.x, c.y, -0.18 + Math.sin(c.phase) * 0.25, c.scale * 0.88, c.isGold, alpha);
           }
-        });
-
-        // Cursor arrows sweep horizontally along the active scanline edge
-        const primary = activeScans[0];
-        const fadeToAmbient = elapsed > STEP3_END
-          ? Math.max(0, 1 - (elapsed - STEP3_END) / (PRINT_END - STEP3_END))
-          : 1;
-
-        cursors.forEach((c, idx) => {
-          let tx = cx;
-          let ty = cy;
-          const scanTarget = (activeScans.length > 1 && idx % 3 === 0) ? activeScans[1] : primary;
-          if (scanTarget) {
-            const rawY = scanTarget.rect.top + scanTarget.rect.height * scanTarget.p;
-            const scanY = Math.min(h - 24, Math.max(20, rawY));
-            const sweep = Math.sin(elapsed * 8.5 + c.phase * 1.4) * 0.44 + 0.5;
-            const mix = c.lane * 0.65 + sweep * 0.35;
-            const pad = 18;
-            tx = (scanTarget.rect.left - pad) + (scanTarget.rect.width + pad * 2) * mix;
-            ty = scanY + Math.sin(elapsed * 14 + idx) * 6;
-          }
-          const dx = tx - c.x;
-          const dy = ty - c.y;
-          c.x += dx * 0.2;
-          c.y += dy * 0.2;
-          const targetAngle = Math.atan2(dy, dx) + Math.PI * 0.5;
-          c.angle = targetAngle;
-          const alpha = c.ambient ? 0.28 + fadeToAmbient * 0.66 : fadeToAmbient * 0.9;
-          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.9, c.isGold, alpha);
         });
       } else {
-        // Done! Clear all intro classes & clip-paths so zero lines/scanlines remain
+        // Done! Restore clean plain text, drop arrows to subtle background layer (ZERO lines/drawings)
         didFinish = true;
         clearIntroClasses();
-        clearPrintProps();
+        restorePlainText();
         cursors.forEach((c) => {
           c.ax = c.x;
           c.ay = c.y;
@@ -2921,7 +2950,6 @@ function initHomeCursorIntro() {
       cursors.forEach((c) => {
         if (!c.ambient) return;
 
-        // Gentle pointer/touch breeze reaction
         let pushX = 0;
         let pushY = 0;
         let targetRot = c.rot;
@@ -2959,7 +2987,7 @@ function initHomeCursorIntro() {
 /* ============================================================
    5 PHOTOREALISTIC 3D ARCHITECTURAL LUXURY DOORS
    (Dark Walnut, Matte Obsidian, Deep Mahogany, Royal Navy, Espresso)
-   Pure inward-opening doors — NO 'Tap to Open' badge/pill
+   Strictly inward-opening into dark room — NO golden glow / NO 'Tap to Open'
    ============================================================ */
 const ARCH_DOORS = [
   {
@@ -3022,9 +3050,7 @@ function renderHomeDoors() {
     >
       <span class="door-crown" aria-hidden="true"></span>
       <div class="door-frame">
-        <div class="door-portal" aria-hidden="true">
-          <span class="door-portal-beam"></span>
-        </div>
+        <div class="door-portal" aria-hidden="true"></div>
         <div class="door-hinges" aria-hidden="true">
           <span class="door-hinge"></span>
           <span class="door-hinge"></span>
@@ -3054,7 +3080,7 @@ function renderHomeDoors() {
   ).join("");
 
   grid.querySelectorAll("[data-door-target]").forEach((btn) => {
-    // Touch-start inward crack preview (rotateY(28deg)) matching desktop hover
+    // Touch-start inward crack preview (rotateY(30deg)) matching desktop hover
     btn.addEventListener("touchstart", () => {
       grid.querySelectorAll(".door-item.is-peeking").forEach((el) => {
         if (el !== btn) el.classList.remove("is-peeking");
@@ -3070,7 +3096,7 @@ function renderHomeDoors() {
     btn.addEventListener("touchcancel", clearPeek, { passive: true });
     btn.addEventListener("mouseleave", clearPeek, { passive: true });
 
-    // Click / Tap: swing fully inward (rotateY(85deg)) + forward camera zoom
+    // Click / Tap: swing fully inward (rotateY(85deg)) into dark room + forward camera zoom
     btn.addEventListener("click", () => {
       const targetView = btn.getAttribute("data-door-target");
       if (!targetView) return;
@@ -3100,6 +3126,8 @@ function initHomeDoors() {
 function initApp() {
   initAntiCopyProtection();
   initBackToAdminPill();
+  initHiddenAdminLogoTrigger();
+  initBackToDoorsButtons();
   hydrateIcons();
   applyContactLinks();
   initCloudContact();

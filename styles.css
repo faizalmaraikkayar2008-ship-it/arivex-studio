@@ -32,7 +32,7 @@
   --font-body: "Inter", system-ui, -apple-system, sans-serif;
 
   --nav-height: 76px;
-  --bottom-nav-height: 72px;
+  --bottom-nav-height: 0px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
@@ -502,25 +502,54 @@ html[data-theme="light"] .brand-logo-img,
   box-shadow: 0 8px 22px -8px rgba(212, 175, 55, 0.68);
 }
 
+/* Sleek '← Back to Doors' Pill Button inside Inner Pages */
+.back-to-doors-btn {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(18, 16, 14, 0.88);
+  border: 1.25px solid rgba(212, 175, 55, 0.45);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 220ms ease, border-color 220ms ease, color 220ms ease;
+}
+
+.back-to-doors-btn:hover {
+  background: rgba(212, 175, 55, 0.14);
+  border-color: var(--gold-light);
+  color: #ffffff;
+}
+
+html[data-theme="light"] .back-to-doors-btn {
+  background: #ffffff;
+  border-color: rgba(176, 128, 22, 0.55);
+  color: #7c5607;
+  box-shadow: 0 6px 18px -12px rgba(17, 24, 39, 0.25);
+}
+
+html[data-theme="light"] .back-to-doors-btn:hover {
+  background: #fff8e6;
+  border-color: #8c6209;
+  color: #1c1914;
+}
+
 .nav-actions { display: flex; align-items: center; gap: 10px; }
 
-/* Bottom Mobile Navigation Bar (Shown on Phone/Compact Viewports Only) */
-.app-bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: var(--bottom-nav-height);
-  padding: 5px 2px calc(5px + env(safe-area-inset-bottom, 0px));
-  z-index: 120;
-  display: none;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 2px;
-  align-items: center;
-  background: rgba(7, 7, 10, 0.94);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-top: 1px solid rgba(212, 175, 55, 0.22);
+/* Bottom Mobile Navigation Bar (Completely Removed) */
+.app-bottom-nav,
+.desktop-nav {
+  display: none !important;
 }
 
 .desktop-nav-settings {
@@ -1957,24 +1986,72 @@ html[data-theme="light"] .home-intro-ring {
   padding-bottom: 64px;
 }
 
-/* Progressive top-to-bottom printing wipe (cleared cleanly after intro) */
+/* True Letter-by-Letter Printing Reveal (Zero layout jump, preserves metallic gradient) */
 .view-home.is-intro-playing .hero-center-stage {
   opacity: 1 !important;
   pointer-events: none;
 }
 
-.view-home.is-intro-playing .hero-3d-title,
-.view-home.is-intro-playing .hero-sub-badge,
-.view-home.is-intro-playing .hero-explore-btn,
-.view-home.is-intro-playing #doorsSection {
-  clip-path: inset(0 0 calc((1 - var(--print-p, 0)) * 100%) 0);
-  will-change: clip-path;
+.view-home.is-intro-playing .hero-3d-title {
+  clip-path: none;
 }
 
-.view-home.is-intro-playing .hero-sub-badge,
-.view-home.is-intro-playing .hero-explore-btn {
+.view-home.is-intro-playing .hero-3d-title::after {
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+
+.view-home.is-intro-playing.is-intro-reveal-sub .hero-3d-title::after {
+  opacity: 0.72;
+}
+
+.view-home.is-intro-playing .hero-sub-badge {
   opacity: 1 !important;
   transform: none !important;
+}
+
+.view-home.is-intro-playing .hero-sub-line {
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-playing .hero-sub-line:last-child {
+  transform-origin: left center;
+}
+
+.view-home.is-intro-playing.is-intro-sub-left .hero-sub-line:first-child,
+.view-home.is-intro-playing.is-intro-sub-right .hero-sub-line:last-child {
+  transform: scaleX(1);
+}
+
+/* Inline character spans inherit parent's metallic background-clip text seamlessly */
+.print-char {
+  display: inline;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.print-char.is-printed {
+  visibility: visible;
+  opacity: 1;
+}
+
+.hero-sub-text .print-char {
+  transition: opacity 140ms ease;
+}
+
+.view-home.is-intro-playing .hero-explore-btn,
+.view-home.is-intro-playing #doorsSection {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 580ms cubic-bezier(0.22, 1, 0.36, 1), transform 580ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-playing.is-intro-reveal-cta .hero-explore-btn,
+.view-home.is-intro-playing.is-intro-reveal-cta #doorsSection {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .hero-scroll-cue {
@@ -2181,24 +2258,22 @@ html[data-theme="light"] .home-intro-ring {
   z-index: 20;
 }
 
-/* Warm Architectural Sanctuary Light Behind Doorway */
+/* Realistic Dark Room Interior Behind Doorway (NO Golden Glow / Yellow Tint) */
 .door-portal {
   position: absolute;
   inset: 9px 9px 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 32% 48%, #fff7dd 0%, #f6cf73 24%, #b57b1b 52%, #241608 92%);
-  box-shadow: inset 0 0 38px rgba(0, 0, 0, 0.45);
-  opacity: 0.72;
-  transition: opacity 420ms ease;
+    linear-gradient(180deg, #0b0b0e 0%, #050507 58%, #020203 100%);
+  box-shadow:
+    inset 0 14px 36px rgba(0, 0, 0, 0.94),
+    inset -12px 0 26px rgba(0, 0, 0, 0.78),
+    inset 6px 0 18px rgba(0, 0, 0, 0.65);
+  opacity: 1;
 }
 
 .door-portal-beam {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(105deg, rgba(255, 248, 220, 0.65) 0%, rgba(255, 224, 148, 0.12) 48%, transparent 78%);
-  opacity: 0;
-  transition: opacity 420ms ease;
+  display: none;
 }
 
 /* 3 Brushed-Gold Cylindrical Barrel Hinges on Left Jamb */
@@ -2261,37 +2336,19 @@ html[data-theme="light"] .home-intro-ring {
   transition: transform 560ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease;
 }
 
-/* Hover / Touch-start: crack open INWARD (away from viewer into room) */
+/* Hover / Touch-start: crack open strictly INWARD (rotateY(30deg), NO golden glow) */
 .door-item:hover .door-leaf,
 .door-item.is-peeking .door-leaf {
-  transform: rotateY(28deg);
+  transform: rotateY(30deg);
   box-shadow:
-    -8px 10px 28px rgba(0, 0, 0, 0.65),
-    inset 2px 0 6px rgba(255, 240, 200, 0.16);
+    -10px 10px 28px rgba(0, 0, 0, 0.68),
+    inset 2px 0 6px rgba(255, 255, 255, 0.06);
 }
 
-.door-item:hover .door-portal,
-.door-item.is-peeking .door-portal {
-  opacity: 0.96;
-}
-
-.door-item:hover .door-portal-beam,
-.door-item.is-peeking .door-portal-beam {
-  opacity: 0.62;
-}
-
-/* Click / Tap: swing FULLY INWARD (rotateY(85deg)) revealing warm golden light */
+/* Click / Tap: swing FULLY INWARD (rotateY(85deg)) into dark room interior */
 .door-item.is-opening .door-leaf {
   transform: rotateY(85deg);
-  box-shadow: -18px 12px 44px rgba(0, 0, 0, 0.78);
-}
-
-.door-item.is-opening .door-portal {
-  opacity: 1;
-}
-
-.door-item.is-opening .door-portal-beam {
-  opacity: 1;
+  box-shadow: -18px 12px 44px rgba(0, 0, 0, 0.82);
 }
 
 /* Deep Recessed Beveled Carved Panels */
@@ -2426,13 +2483,13 @@ html[data-theme="light"] .home-intro-ring {
   width: min(92%, 220px);
   height: 14px;
   border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(244, 208, 118, 0.28) 0%, rgba(0, 0, 0, 0.65) 55%, transparent 80%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.28) 54%, transparent 80%);
   margin-top: -2px;
-  transition: background 360ms ease;
+  transition: opacity 320ms ease;
 }
 
 .door-item.is-opening .door-floor-glow {
-  background: radial-gradient(ellipse, rgba(255, 224, 140, 0.72) 0%, rgba(212, 175, 55, 0.26) 55%, transparent 82%);
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.34) 55%, transparent 82%);
 }
 
 /* Mobile Smooth Horizontal Carousel */
@@ -3691,15 +3748,15 @@ html[data-theme="light"] .form-feedback.success { color: #166534; }
 }
 
 @media (max-width: 860px) {
-  .desktop-nav { display: none; }
-  .app-bottom-nav { display: grid; }
+  .desktop-nav,
+  .app-bottom-nav { display: none !important; }
 
   .view-scroll {
-    padding-bottom: calc(var(--bottom-nav-height) + 18px);
+    padding-bottom: 28px;
   }
 
   .hero-center-stage {
-    padding-bottom: var(--bottom-nav-height);
+    padding-bottom: 48px;
   }
 
   .section-inner {
