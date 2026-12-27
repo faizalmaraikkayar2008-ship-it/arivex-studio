@@ -2290,11 +2290,56 @@ html[data-theme="light"] .hero-logo-frame {
   border-radius: 999px 999px 14px 14px;
 }
 
-/* Smooth fade-out of non-selected doors before stage collapses */
-.doors-stage.is-fading-others .door-item:not(.is-pending-select) {
-  opacity: 0;
-  transform: scale(0.92);
-  pointer-events: none;
+/* Custom Luxury SVG Emblem on Upper Arch Panel of Each Door */
+.door-emblem {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 242, 198, 0.16) 0%, rgba(0, 0, 0, 0.24) 100%);
+  border: 1.2px solid rgba(244, 212, 124, 0.48);
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 248, 224, 0.26);
+  transform: translateY(-20%);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
+}
+
+.door-emblem svg {
+  width: 44px;
+  height: 44px;
+  display: block;
+}
+
+.door-item:hover .door-emblem {
+  border-color: rgba(255, 232, 152, 0.85);
+}
+
+/* Smooth In-Place Door Swing Open (All 5 Doors Remain Visible Together) */
+.door-item.is-opening .door-leaf {
+  transform: rotateY(-78deg);
+  box-shadow: 22px 14px 42px rgba(0, 0, 0, 0.72);
+}
+
+.door-item.is-opening .door-portal {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 36px rgba(255, 240, 198, 0.55),
+    0 0 42px -10px rgba(244, 212, 124, 0.48);
+}
+
+.door-item.is-opening {
+  z-index: 20;
+}
+
+html[data-theme="light"] .door-emblem {
+  background: radial-gradient(circle at 35% 30%, rgba(255, 244, 206, 0.16) 0%, rgba(0, 0, 0, 0.42) 100%);
+  border-color: rgba(244, 212, 124, 0.55);
 }
 
 /* 5 Clean Matte Palette — Dark Mode (Steel Blue, Muted Purple, Sage, Terracotta, Deep Slate Gold) */
@@ -2398,18 +2443,19 @@ html[data-theme="light"] .hero-logo-frame {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* Tall Minimal Rounded-Arch Door Leaf with Fine Vertical Fluted Lines */
+/* Tall Minimal Rounded-Arch Door Leaf with Fine Vertical Fluted Lines + Custom Upper Emblem */
 .door-leaf {
   position: relative;
   z-index: 4;
   width: 100%;
   height: 100%;
-  padding: 20px 14px;
+  padding: 52px 14px 28px;
   border-radius: 999px 999px 8px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  gap: 4px;
   background:
     linear-gradient(115deg, rgba(255, 252, 244, 0.08) 0%, transparent 44%, rgba(0, 0, 0, 0.14) 100%),
     repeating-linear-gradient(
@@ -2430,7 +2476,7 @@ html[data-theme="light"] .hero-logo-frame {
   transform-style: preserve-3d;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
-  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 460ms ease;
+  transition: transform 640ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 440ms ease;
 }
 
 /* Realistic Door Thickness Edge */
@@ -2480,7 +2526,7 @@ html[data-theme="light"] .hero-logo-frame {
 /* Clean Centered Rectangular Nameplate Plaque */
 .door-nameplate {
   width: 84%;
-  padding: 10px 8px;
+  padding: 9px 6px;
   border-radius: 4px;
   background: linear-gradient(180deg, #fff3cc 0%, #dfc06a 48%, #b38928 100%);
   border: 1px solid #faeec6;
@@ -2488,12 +2534,12 @@ html[data-theme="light"] .hero-logo-frame {
     0 5px 14px rgba(0, 0, 0, 0.44),
     inset 0 1px 0 rgba(255, 255, 255, 0.78);
   font-family: var(--font-display);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #191205;
-  transform: translateY(-22%);
+  transform: translateY(-10%);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }

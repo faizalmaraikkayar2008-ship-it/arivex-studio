@@ -112,19 +112,6 @@
       <div class="view-scroll home-scroll" id="homeScroll">
         <div class="hero-center-stage home-hero-screen">
           <div class="hero-3d-wrap" id="hero3dWrap">
-            <div class="hero-logo-stage" id="heroLogoStage">
-              <div class="hero-logo-frame" aria-hidden="true">
-                <img
-                  src="./logo-dark.png"
-                  alt="Arivex Studio"
-                  class="hero-intro-logo js-brand-logo"
-                  width="116"
-                  height="116"
-                  onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
-                />
-                <span class="hero-logo-sweep"></span>
-              </div>
-            </div>
             <h1 class="hero-3d-title" data-text="ARIVEX STUDIO">ARIVEX STUDIO</h1>
             <div class="hero-sub-badge" aria-label="Creative Tech & AI Studio">
               <span class="hero-sub-line" aria-hidden="true"></span>
@@ -159,26 +146,8 @@
 
             <div class="doors-stage" id="doorsStage">
               <div class="doors-grid" id="doorsGrid" role="list">
-                <!-- Populated dynamically with 5 rounded-arch 3D doors -->
+                <!-- Populated dynamically with 5 rounded-arch fluted 3D doors & custom emblems -->
               </div>
-
-              <!-- Clean minimal preview card beside the open door (Title + 1-line tagline + Enter ->) -->
-              <aside class="door-preview-panel" id="doorPreviewPanel" aria-live="polite" hidden>
-                <div class="door-preview-card door-preview-compact" id="doorPreviewCard">
-                  <button type="button" class="back-all-doors-btn ripple-btn" id="backToAllDoorsBtn">
-                    <span aria-hidden="true">&larr;</span>
-                    <span>Back to the doors</span>
-                  </button>
-                  <h3 class="door-preview-title" id="doorPreviewTitle">Section</h3>
-                  <p class="door-preview-desc" id="doorPreviewDesc"></p>
-                  <div class="door-preview-actions">
-                    <button type="button" class="btn btn-gold btn-lg ripple-btn" id="doorPreviewEnterBtn">
-                      <span id="doorPreviewEnterLabel">Enter</span>
-                      <span class="btn-icon" data-icon="arrow-right" aria-hidden="true"></span>
-                    </button>
-                  </div>
-                </div>
-              </aside>
             </div>
           </div>
         </div>
@@ -638,6 +607,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=25"></script>
+  <script type="module" src="./script.js?v=26"></script>
 </body>
 </html>

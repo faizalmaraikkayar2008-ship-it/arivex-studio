@@ -794,8 +794,9 @@ function initZoomLock() {
 }
 
 /* ============================================================
-   FLEXIBLE PHYSICS THREAD (Quadratic Bezier Spring-Pendulum)
-   Thread visibly bends, sways & whips around cursor/swipe
+   FULL-SCREEN CURSOR-TRACKING PENDULUM PHYSICS (Flexible Bezier Cord)
+   Moving cursor/touch ANYWHERE on screen bends the silk thread &
+   swings the weighted Arivex Studio logo ball toward the cursor!
    ============================================================ */
 function initHangingCharm() {
   const charm = document.getElementById("hangingCharmToggle");
@@ -805,7 +806,7 @@ function initHangingCharm() {
 
   const getRestLength = () => {
     const vh = window.innerHeight || 800;
-    return Math.max(136, Math.min(290, vh * (window.innerWidth <= 520 ? 0.28 : 0.31)));
+    return Math.max(136, Math.min(280, vh * (window.innerWidth <= 520 ? 0.27 : 0.30)));
   };
 
   let restLen = getRestLength();
@@ -820,7 +821,7 @@ function initHangingCharm() {
   };
   syncAnchor();
 
-  // Dynamic bob & mid-cord bend control point states
+  // Dynamic pendulum bob & flexible mid-thread control point
   let bobX = anchorX;
   let bobY = anchorY + restLen;
   let bobVx = 0;
@@ -831,6 +832,10 @@ function initHangingCharm() {
   let midVx = 0;
   let midVy = 0;
 
+  // Global cursor direction tracking across the entire viewport
+  let cursorX = anchorX;
+  let cursorY = anchorY + restLen;
+  let cursorActive = false;
   let lastPx = null;
   let lastPy = null;
 
@@ -841,90 +846,104 @@ function initHangingCharm() {
     midX += anchorX - oldX;
   });
 
-  // React smoothly when cursor or touch swipes near the flexible thread or logo charm
-  const applyPointerPush = (px, py) => {
-    if (lastPx === null) { lastPx = px; lastPy = py; return; }
-    const mvx = Math.max(-28, Math.min(28, px - lastPx));
-    const mvy = Math.max(-28, Math.min(28, py - lastPy));
+  const handleGlobalMove = (px, py) => {
+    cursorX = px;
+    cursorY = py;
+    cursorActive = true;
+
+    if (lastPx !== null) {
+      const mvx = Math.max(-24, Math.min(24, px - lastPx));
+      const mvy = Math.max(-24, Math.min(24, py - lastPy));
+
+      // Extra silky impulse if cursor sweeps close to the thread or ball
+      const dMid = Math.hypot(px - midX, py - midY);
+      if (dMid < 120) {
+        const w = (1 - dMid / 120) * 0.48;
+        midVx += mvx * w;
+        midVy += mvy * w * 0.2;
+      }
+      const dBob = Math.hypot(px - bobX, py - (bobY + 24));
+      if (dBob < 110) {
+        const w = (1 - dBob / 110) * 0.36;
+        bobVx += mvx * w;
+        bobVy += mvy * w * 0.25;
+      }
+    }
     lastPx = px;
     lastPy = py;
-
-    // Impulse on the silk cord mid-section (makes thread bow realistically!)
-    const dMid = Math.hypot(px - midX, py - midY);
-    if (dMid < 96) {
-      const w = (1 - dMid / 96) * 0.55;
-      midVx += mvx * w;
-      midVy += mvy * w * 0.22;
-    }
-
-    // Impulse on the weighted circular pendant bob
-    const dBob = Math.hypot(px - bobX, py - (bobY + 24));
-    if (dBob < 92) {
-      const w = (1 - dBob / 92) * 0.42;
-      bobVx += mvx * w;
-      bobVy += mvy * w * 0.3;
-    }
   };
 
-  window.addEventListener("pointermove", (e) => applyPointerPush(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("pointermove", (e) => handleGlobalMove(e.clientX, e.clientY), { passive: true });
   window.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches[0]) applyPointerPush(e.touches[0].clientX, e.touches[0].clientY);
+    if (e.touches && e.touches[0]) handleGlobalMove(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-  window.addEventListener("pointerleave", () => { lastPx = null; lastPy = null; });
+  document.addEventListener("mouseleave", () => {
+    cursorActive = false;
+    lastPx = null;
+    lastPy = null;
+  });
 
   // Clicking / pulling plucks the charm downward with realistic spring bounce & toggles theme
   charm.addEventListener("click", () => {
-    bobVy += 19;
-    bobVx += (Math.random() - 0.5) * 4;
-    midVx += (Math.random() - 0.5) * 6;
+    bobVy += 20;
+    bobVx += (Math.random() - 0.5) * 5;
+    midVx += (Math.random() - 0.5) * 7;
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
     applyTheme(isCurrentlyLight ? "dark" : "light");
   });
 
   const step = () => {
-    // Pendulum bob springs back to rest position below canopy
-    const restX = anchorX;
-    const restY = anchorY + restLen;
+    const vw = window.innerWidth || 1200;
+    const vh = window.innerHeight || 800;
 
-    const fx = (restX - bobX) * 0.032;
-    const fy = (restY - bobY) * 0.072;
-    bobVx = (bobVx + fx) * 0.91;
-    bobVy = (bobVy + fy) * 0.87;
+    // Global directional magnetic lean: moving cursor left swings the hanging ball left!
+    let targetX = anchorX;
+    let targetY = anchorY + restLen;
+    if (cursorActive) {
+      const dxNorm = Math.max(-1, Math.min(1, (cursorX - anchorX) / Math.max(260, vw * 0.65)));
+      const dyNorm = Math.max(-0.5, Math.min(1, (cursorY - (anchorY + restLen)) / Math.max(220, vh * 0.65)));
+      const maxSwingX = Math.min(140, vw * 0.14);
+      targetX = anchorX + dxNorm * maxSwingX;
+      // Keep arc natural (slight rise when swinging far sideways + subtle pull when cursor is below)
+      const arcLift = Math.abs(dxNorm) * 28;
+      targetY = anchorY + restLen - arcLift + dyNorm * 16;
+    }
+
+    // Spring-pendulum acceleration & natural damping
+    bobVx = (bobVx + (targetX - bobX) * 0.036) * 0.89;
+    bobVy = (bobVy + (targetY - bobY) * 0.068) * 0.86;
     bobX += bobVx;
     bobY += bobVy;
 
-    // Constrain maximum lateral & vertical stretch cleanly
+    // Clamp max rope stretch so the thread never detaches from canopy
     const dx = bobX - anchorX;
     const dy = bobY - anchorY;
     const dist = Math.hypot(dx, dy);
-    const maxLen = restLen + 48;
+    const maxLen = restLen + 56;
     if (dist > maxLen) {
       const s = maxLen / dist;
       bobX = anchorX + dx * s;
       bobY = anchorY + dy * s;
     }
 
-    // Mid-cord control point tracks natural slack curve between anchor & bob
-    const targetMidX = (anchorX + bobX) * 0.5;
-    const targetMidY = (anchorY + bobY) * 0.5;
-    midVx = (midVx + (targetMidX - midX) * 0.14) * 0.84;
-    midVy = (midVy + (targetMidY - midY) * 0.18) * 0.84;
+    // Flexible mid-cord Bezier bend bows smoothly toward cursor direction
+    const bowBias = cursorActive ? Math.max(-36, Math.min(36, (bobX - anchorX) * 0.28)) : 0;
+    const targetMidX = (anchorX + bobX) * 0.5 + bowBias;
+    const targetMidY = (anchorY + bobY) * 0.5 + Math.abs(bobX - anchorX) * 0.08;
+    midVx = (midVx + (targetMidX - midX) * 0.13) * 0.82;
+    midVy = (midVy + (targetMidY - midY) * 0.16) * 0.82;
     midX += midVx;
     midY += midVy;
 
-    // Update SVG quadratic Bezier path from ceiling canopy to brass eyelet bail
-    const endX = bobX;
-    const endY = bobY;
     path.setAttribute(
       "d",
-      `M${anchorX.toFixed(1)},${anchorY.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`
+      `M${anchorX.toFixed(1)},${anchorY.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${bobX.toFixed(1)},${bobY.toFixed(1)}`
     );
 
-    // Position circular charm pendant & tilt gently along swing angle
     const halfW = (charm.offsetWidth || 48) * 0.5;
-    const swingAngle = Math.max(-22, Math.min(22, -bobVx * 1.15 - (bobX - anchorX) * 0.18));
-    charm.style.transform = `translate3d(${(endX - halfW).toFixed(1)}px, ${(endY - 2).toFixed(1)}px, 0) rotate(${swingAngle.toFixed(2)}deg)`;
+    const swingAngle = Math.max(-32, Math.min(32, -bobVx * 1.1 - (bobX - anchorX) * 0.24));
+    charm.style.transform = `translate3d(${(bobX - halfW).toFixed(1)}px, ${(bobY - 2).toFixed(1)}px, 0) rotate(${swingAngle.toFixed(2)}deg)`;
 
     requestAnimationFrame(step);
   };
@@ -2428,8 +2447,8 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY SUBTLE AMBIENT SILK WAVE MESH (Cursor-Reactive)
-   Soft champagne-gold luminous contours on obsidian / warm ivory
+   HOME-ONLY FLUID INTERACTIVE GOLDEN & CYAN SILK ENERGY RIBBONS
+   + MAGNETIC PARTICLE WAKE (Actively Follows Cursor / Touch)
    ============================================================ */
 function initHomeAmbientCanvas() {
   const home = document.getElementById("home");
@@ -2469,73 +2488,123 @@ function initHomeAmbientCanvas() {
     py = e.touches[0].clientY / Math.max(1, window.innerHeight);
   }, { passive: true });
 
-  const LINES = 9;
+  // Soft magnetic floating particles orbiting gently near cursor wake
+  const motes = Array.from({ length: 34 }, (_, i) => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.0005,
+    vy: (Math.random() - 0.5) * 0.0004,
+    size: 1.2 + (i % 4) * 0.85,
+    gold: i % 3 !== 0,
+    phase: Math.random() * Math.PI * 2
+  }));
+
+  const RIBBONS = 8;
   const render = () => {
     if (activeView === "home") {
-      t += 0.0085;
-      spx += (px - spx) * 0.04;
-      spy += (py - spy) * 0.04;
+      t += 0.011;
+      spx += (px - spx) * 0.065;
+      spy += (py - spy) * 0.065;
 
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       ctx.clearRect(0, 0, w, h);
 
-      // Soft ambient spotlight gently tracking cursor
       const gx = spx * w;
       const gy = spy * h;
-      const glow = ctx.createRadialGradient(gx, gy, 24, gx, gy, Math.max(w, h) * 0.46);
+
+      // Dual-tone cursor-following ambient aura (Gold + Cyan / Royal Sapphire)
+      const aura = ctx.createRadialGradient(gx, gy, 16, gx, gy, Math.max(w, h) * 0.44);
       if (isLight) {
-        glow.addColorStop(0, "rgba(197, 155, 39, 0.14)");
-        glow.addColorStop(0.55, "rgba(197, 155, 39, 0.05)");
-        glow.addColorStop(1, "transparent");
+        aura.addColorStop(0, "rgba(201, 154, 36, 0.16)");
+        aura.addColorStop(0.45, "rgba(59, 91, 219, 0.07)");
+        aura.addColorStop(1, "transparent");
       } else {
-        glow.addColorStop(0, "rgba(212, 175, 55, 0.12)");
-        glow.addColorStop(0.55, "rgba(212, 175, 55, 0.035)");
-        glow.addColorStop(1, "transparent");
+        aura.addColorStop(0, "rgba(244, 212, 124, 0.18)");
+        aura.addColorStop(0.45, "rgba(56, 189, 248, 0.09)");
+        aura.addColorStop(1, "transparent");
       }
-      ctx.fillStyle = glow;
+      ctx.fillStyle = aura;
       ctx.fillRect(0, 0, w, h);
 
-      // Flowing luminous silk contour wave ribbons
-      for (let i = 0; i < LINES; i++) {
-        const norm = i / (LINES - 1);
-        const baseY = h * (0.24 + norm * 0.56);
-        const amp = 22 + Math.sin(norm * Math.PI) * 34;
-        const speed = t * (0.9 + norm * 0.55);
-        const alpha = (isLight ? 0.14 : 0.18) * (0.45 + Math.sin(norm * Math.PI) * 0.55);
+      // Luminous silk energy ribbons actively drawn toward the cursor/touch point
+      for (let i = 0; i < RIBBONS; i++) {
+        const norm = i / (RIBBONS - 1);
+        const baseY = h * (0.20 + norm * 0.62);
+        const amp = 24 + Math.sin(norm * Math.PI) * 38;
+        const speed = t * (0.85 + norm * 0.55);
+        const isGoldRibbon = i % 2 === 0;
+        const alpha = (isLight ? 0.18 : 0.24) * (0.48 + Math.sin(norm * Math.PI) * 0.52);
 
         ctx.beginPath();
-        const step = Math.max(18, Math.floor(w / 46));
+        const step = Math.max(16, Math.floor(w / 52));
         for (let x = 0; x <= w + step; x += step) {
           const nx = x / Math.max(1, w);
-          const cursorPull = Math.exp(-Math.pow((nx - spx) * 3.4, 2)) * (spy - 0.5) * 85;
+          const distCursor = Math.abs(nx - spx);
+          const pullStrength = Math.exp(-Math.pow(distCursor * 3.0, 2));
+          const magnetY = (gy - baseY) * pullStrength * (0.34 - Math.abs(norm - 0.5) * 0.25);
+          const ripple = Math.sin(distCursor * 18 - t * 4.2 + i) * pullStrength * 10;
           const y =
             baseY +
-            Math.sin(nx * Math.PI * 2.4 + speed + i * 0.55) * amp +
-            Math.cos(nx * Math.PI * 1.4 - speed * 0.7 + i * 0.3) * (amp * 0.45) +
-            cursorPull;
+            Math.sin(nx * Math.PI * 2.5 + speed + i * 0.5) * amp +
+            Math.cos(nx * Math.PI * 1.4 - speed * 0.72 + i * 0.35) * (amp * 0.42) +
+            magnetY +
+            ripple;
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
 
         const lg = ctx.createLinearGradient(0, baseY, w, baseY);
         if (isLight) {
-          lg.addColorStop(0, "rgba(182, 134, 24, 0)");
-          lg.addColorStop(0.32, `rgba(176, 128, 22, ${alpha.toFixed(3)})`);
-          lg.addColorStop(0.55, `rgba(140, 98, 9, ${(alpha * 1.25).toFixed(3)})`);
-          lg.addColorStop(0.8, `rgba(182, 134, 24, ${alpha.toFixed(3)})`);
-          lg.addColorStop(1, "rgba(182, 134, 24, 0)");
+          const cA = isGoldRibbon ? "197, 155, 39" : "59, 91, 219";
+          lg.addColorStop(0, `rgba(${cA}, 0)`);
+          lg.addColorStop(0.28, `rgba(${cA}, ${alpha.toFixed(3)})`);
+          lg.addColorStop(0.55, `rgba(${cA}, ${(alpha * 1.35).toFixed(3)})`);
+          lg.addColorStop(0.82, `rgba(${cA}, ${alpha.toFixed(3)})`);
+          lg.addColorStop(1, `rgba(${cA}, 0)`);
         } else {
-          lg.addColorStop(0, "rgba(212, 175, 55, 0)");
-          lg.addColorStop(0.32, `rgba(212, 175, 55, ${alpha.toFixed(3)})`);
-          lg.addColorStop(0.55, `rgba(255, 236, 176, ${(alpha * 1.25).toFixed(3)})`);
-          lg.addColorStop(0.8, `rgba(212, 175, 55, ${alpha.toFixed(3)})`);
-          lg.addColorStop(1, "rgba(212, 175, 55, 0)");
+          const cA = isGoldRibbon ? "244, 212, 124" : "56, 189, 248";
+          const cB = isGoldRibbon ? "255, 244, 204" : "186, 230, 253";
+          lg.addColorStop(0, `rgba(${cA}, 0)`);
+          lg.addColorStop(0.25, `rgba(${cA}, ${alpha.toFixed(3)})`);
+          lg.addColorStop(0.52, `rgba(${cB}, ${(alpha * 1.4).toFixed(3)})`);
+          lg.addColorStop(0.8, `rgba(${cA}, ${alpha.toFixed(3)})`);
+          lg.addColorStop(1, `rgba(${cA}, 0)`);
         }
 
         ctx.strokeStyle = lg;
-        ctx.lineWidth = i === 4 ? 1.5 : 1;
+        ctx.lineWidth = i === 3 || i === 4 ? 2.1 : 1.25;
         ctx.stroke();
       }
+
+      // Soft magnetic light motes drifting & bending around cursor wake (ZERO messy lines)
+      motes.forEach((m) => {
+        const dx = spx - m.x;
+        const dy = spy - m.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 0.02 && d < 0.28) {
+          const f = (1 - d / 0.28) * 0.00028;
+          m.vx += (dx / d) * f;
+          m.vy += (dy / d) * f;
+        }
+        m.vx *= 0.985;
+        m.vy *= 0.985;
+        m.x += m.vx + Math.sin(t + m.phase) * 0.00018;
+        m.y += m.vy + Math.cos(t * 0.8 + m.phase) * 0.00015;
+        if (m.x < -0.02) m.x = 1.02;
+        if (m.x > 1.02) m.x = -0.02;
+        if (m.y < -0.02) m.y = 1.02;
+        if (m.y > 1.02) m.y = -0.02;
+
+        const ma = (isLight ? 0.34 : 0.56) * (0.6 + Math.sin(t * 2.1 + m.phase) * 0.4);
+        ctx.beginPath();
+        ctx.arc(m.x * w, m.y * h, m.size, 0, Math.PI * 2);
+        if (isLight) {
+          ctx.fillStyle = m.gold ? `rgba(197, 155, 39, ${ma.toFixed(3)})` : `rgba(59, 91, 219, ${ma.toFixed(3)})`;
+        } else {
+          ctx.fillStyle = m.gold ? `rgba(246, 220, 142, ${ma.toFixed(3)})` : `rgba(103, 232, 249, ${ma.toFixed(3)})`;
+        }
+        ctx.fill();
+      });
     }
     requestAnimationFrame(render);
   };
@@ -2578,8 +2647,8 @@ function initHomeLogoIntro() {
   }
 
   const timers = [];
-  const LOGO_SETTLE_MS = 920;  // Wait for 3D logo scale + gold light sweep to settle
-  const CHAR_STEP_MS = 82;     // Clean crisp rhythm per character of ARIVEX STUDIO
+  const LOGO_SETTLE_MS = 180;  // Start clean letter-by-letter ARIVEX STUDIO reveal immediately
+  const CHAR_STEP_MS = 74;     // Clean crisp rhythm per character of ARIVEX STUDIO
 
   // Letter-by-letter reveal of ARIVEX STUDIO
   spans.forEach((sp, i) => {
@@ -2695,60 +2764,91 @@ const ARCH_DOORS = [
   }
 ];
 
-let doorSelectTimer = null;
+/* Custom Luxury 3D/Vector Emblems Embedded on Upper Arch Panel of Each Door */
+const DOOR_EMBLEMS = {
+  services: `
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="de-svc" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF5D2"/>
+          <stop offset="52%" stop-color="#E5C05B"/>
+          <stop offset="100%" stop-color="#A87E1B"/>
+        </linearGradient>
+      </defs>
+      <path d="M24 6l2.6 3.5 4.3-.4 1.1 4.2 4.1 1.3-.7 4.2 3.1 2.9-2.2 3.7 1.7 4-3.4 2.6.2 4.3-4.2 1.2-1.5 4-4.1-.8-2.9 3.1-3.6-2.3-4 1.7-2.6-3.4-4.3.2-1.2-4.2-4-1.5.8-4.1-3.1-2.9 2.3-3.6-1.7-4 3.4-2.6-.2-4.3 4.2-1.2 1.5-4 4.1.8L24 6z" stroke="url(#de-svc)" stroke-width="1.8" fill="rgba(244,212,124,0.12)" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="10.5" stroke="url(#de-svc)" stroke-width="1.6" fill="rgba(16,14,10,0.38)"/>
+      <path d="M24 16.5l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8 1.8-5.2z" fill="url(#de-svc)"/>
+    </svg>`,
+  portfolio: `
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="de-pf" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF5D2"/>
+          <stop offset="52%" stop-color="#E5C05B"/>
+          <stop offset="100%" stop-color="#A87E1B"/>
+        </linearGradient>
+      </defs>
+      <rect x="6" y="10" width="36" height="28" rx="4" stroke="url(#de-pf)" stroke-width="1.9" fill="rgba(244,212,124,0.1)"/>
+      <line x1="6" y1="18" x2="42" y2="18" stroke="url(#de-pf)" stroke-width="1.6"/>
+      <circle cx="11.5" cy="14" r="1.4" fill="#FFF3C6"/>
+      <circle cx="16.5" cy="14" r="1.4" fill="#E5C05B"/>
+      <circle cx="21.5" cy="14" r="1.4" fill="#A87E1B"/>
+      <rect x="11" y="22.5" width="12" height="10.5" rx="2" stroke="url(#de-pf)" stroke-width="1.4" fill="rgba(244,212,124,0.16)"/>
+      <path d="M12.5 31.5l3.5-4 2.4 2.4 2-2.2 2 3.8" stroke="#FFF4CE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="27" y1="24.5" x2="37" y2="24.5" stroke="url(#de-pf)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="27" y1="29.5" x2="34" y2="29.5" stroke="#E5C05B" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+    </svg>`,
+  founders: `
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="de-fn" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF5D2"/>
+          <stop offset="52%" stop-color="#E5C05B"/>
+          <stop offset="100%" stop-color="#A87E1B"/>
+        </linearGradient>
+      </defs>
+      <path d="M15 16l3.5-6 5.5 4.2L29.5 10 33 16H15z" fill="url(#de-fn)" stroke="#FFF5D2" stroke-width="1" stroke-linejoin="round"/>
+      <circle cx="24" cy="23.5" r="3.4" fill="url(#de-fn)"/>
+      <circle cx="15.5" cy="26" r="2.7" fill="#E5C05B"/>
+      <circle cx="32.5" cy="26" r="2.7" fill="#E5C05B"/>
+      <circle cx="9.5" cy="29.5" r="2.2" fill="#D4AF37" opacity="0.88"/>
+      <circle cx="38.5" cy="29.5" r="2.2" fill="#D4AF37" opacity="0.88"/>
+      <path d="M18.5 36.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6" stroke="url(#de-fn)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M11 36.5c.3-2.5 2.1-4.3 4.5-4.3" stroke="#E5C05B" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M37 36.5c-.3-2.5-2.1-4.3-4.5-4.3" stroke="#E5C05B" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>`,
+  contact: `
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="de-ct" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF5D2"/>
+          <stop offset="52%" stop-color="#E5C05B"/>
+          <stop offset="100%" stop-color="#A87E1B"/>
+        </linearGradient>
+      </defs>
+      <path d="M9 14.5C9 12 11 10 13.5 10h21C37 10 39 12 39 14.5v15c0 2.5-2 4.5-4.5 4.5H20l-7.5 5.5V34H13.5C11 34 9 32 9 29.5v-15z" stroke="url(#de-ct)" stroke-width="1.9" fill="rgba(244,212,124,0.11)" stroke-linejoin="round"/>
+      <path d="M20.2 17.2c-.8 0-1.5.5-1.8 1.2-.5 1.3-.3 3.2 1.2 5.4 1.5 2.2 3.3 3.3 4.8 3.6.8.2 1.6-.2 2-.9l.9-1.4-2.5-1.6-1 1c-1-.4-2.1-1.4-2.8-2.6l1-1-1.4-2.7h-.4z" fill="url(#de-ct)"/>
+      <path d="M28.5 18.5c2 1 3.3 2.7 3.6 4.8" stroke="#FFF4CE" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M29.8 15.6c2.9 1.3 4.9 3.9 5.3 7.2" stroke="url(#de-ct)" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+    </svg>`,
+  settings: `
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="de-st" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF5D2"/>
+          <stop offset="52%" stop-color="#E5C05B"/>
+          <stop offset="100%" stop-color="#A87E1B"/>
+        </linearGradient>
+      </defs>
+      <circle cx="24" cy="24" r="16" stroke="url(#de-st)" stroke-width="1.8" stroke-dasharray="3.2 4.1" stroke-linecap="round"/>
+      <circle cx="24" cy="24" r="10.5" stroke="url(#de-st)" stroke-width="1.8" fill="rgba(244,212,124,0.12)"/>
+      <path d="M24 16.5a7.5 7.5 0 0 0 0 15V16.5z" fill="url(#de-st)"/>
+      <circle cx="24" cy="24" r="7.5" stroke="url(#de-st)" stroke-width="1.5"/>
+      <line x1="24" y1="5" x2="24" y2="9.5" stroke="#FFF3C6" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`
+};
 
-function openDoorPreview(door) {
-  const stage = document.getElementById("doorsStage");
-  const grid = document.getElementById("doorsGrid");
-  const panel = document.getElementById("doorPreviewPanel");
-  if (!stage || !grid || !panel || !door) return;
-
-  if (doorSelectTimer) clearTimeout(doorSelectTimer);
-
-  // Smoothly fade out all other 4 doors first, then slide selected door left & swing open
-  grid.querySelectorAll(".door-item").forEach((el) => {
-    const match = el.getAttribute("data-door-id") === door.id;
-    el.classList.toggle("is-pending-select", match);
-    el.classList.remove("is-peeking");
-  });
-  stage.classList.add("is-fading-others");
-
-  doorSelectTimer = setTimeout(() => {
-    grid.querySelectorAll(".door-item").forEach((el) => {
-      const match = el.getAttribute("data-door-id") === door.id;
-      el.classList.toggle("is-selected", match);
-      el.classList.remove("is-pending-select");
-    });
-
-    const titleEl = document.getElementById("doorPreviewTitle");
-    const descEl = document.getElementById("doorPreviewDesc");
-    const enterLabelEl = document.getElementById("doorPreviewEnterLabel");
-    const enterBtn = document.getElementById("doorPreviewEnterBtn");
-
-    if (titleEl) titleEl.textContent = door.title;
-    if (descEl) descEl.textContent = door.tagline;
-    if (enterLabelEl) enterLabelEl.textContent = "Enter";
-    if (enterBtn) enterBtn.setAttribute("data-enter-view", door.targetView);
-
-    stage.classList.remove("is-fading-others");
-    stage.classList.add("has-selected");
-    panel.hidden = false;
-  }, 240);
-}
-
-function closeDoorPreview() {
-  const stage = document.getElementById("doorsStage");
-  const grid = document.getElementById("doorsGrid");
-  const panel = document.getElementById("doorPreviewPanel");
-  if (!stage || !grid || !panel) return;
-
-  if (doorSelectTimer) clearTimeout(doorSelectTimer);
-  stage.classList.remove("has-selected", "is-fading-others");
-  panel.hidden = true;
-  grid.querySelectorAll(".door-item").forEach((el) => {
-    el.classList.remove("is-selected", "is-pending-select", "is-peeking");
-  });
-}
+let doorEnterTimer = null;
 
 function renderHomeDoors() {
   const grid = document.getElementById("doorsGrid");
@@ -2773,6 +2873,7 @@ function renderHomeDoors() {
           <span class="door-hinge"></span>
         </div>
         <div class="door-leaf">
+          <div class="door-emblem" aria-hidden="true">${DOOR_EMBLEMS[door.id] || ""}</div>
           <span class="door-nameplate">${door.title}</span>
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
@@ -2788,30 +2889,38 @@ function renderHomeDoors() {
     </button>`
   ).join("");
 
-  grid.querySelectorAll("[data-door-id]").forEach((btn) => {
-    const id = btn.getAttribute("data-door-id");
-    const doorObj = ARCH_DOORS.find((d) => d.id === id);
-
+  // Keep ALL 5 doors visible side-by-side at all times; click swings chosen door open & enters section
+  grid.querySelectorAll("[data-door-target]").forEach((btn) => {
     btn.addEventListener("touchstart", () => {
-      if (btn.classList.contains("is-selected")) return;
       grid.querySelectorAll(".door-item.is-peeking").forEach((el) => {
         if (el !== btn) el.classList.remove("is-peeking");
       });
       btn.classList.add("is-peeking");
     }, { passive: true });
 
+    const clearPeek = () => {
+      if (!btn.classList.contains("is-opening")) {
+        btn.classList.remove("is-peeking");
+      }
+    };
+    btn.addEventListener("touchcancel", clearPeek, { passive: true });
+    btn.addEventListener("mouseleave", clearPeek, { passive: true });
+
     btn.addEventListener("click", () => {
-      if (btn.classList.contains("is-selected") || !doorObj) return;
-      openDoorPreview(doorObj);
+      const targetView = btn.getAttribute("data-door-target");
+      if (!targetView) return;
+
+      grid.querySelectorAll(".door-item.is-opening, .door-item.is-peeking").forEach((el) => {
+        el.classList.remove("is-opening", "is-peeking");
+      });
+      btn.classList.add("is-opening");
+
+      if (doorEnterTimer) clearTimeout(doorEnterTimer);
+      doorEnterTimer = setTimeout(() => {
+        switchView(targetView);
+        setTimeout(() => btn.classList.remove("is-opening", "is-peeking"), 360);
+      }, 540);
     });
-  });
-
-  document.getElementById("backToAllDoorsBtn")?.addEventListener("click", closeDoorPreview);
-
-  document.getElementById("doorPreviewEnterBtn")?.addEventListener("click", (e) => {
-    const targetView = e.currentTarget.getAttribute("data-enter-view");
-    if (!targetView) return;
-    switchView(targetView);
   });
 }
 
