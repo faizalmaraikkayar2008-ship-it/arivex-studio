@@ -68,6 +68,7 @@ function mapDoc(docSnap) {
     image,
     mediaData: image,
     mediaType,
+    views: Number(data.views) || 0,
     createdAt: createdAtMs,
     isUserProject: true
   };
@@ -107,6 +108,7 @@ async function addProject(projectData) {
     mediaType: projectData.mediaType || (projectData.image || projectData.mediaData ? "image" : "none"),
     client: projectData.client || "Arivex Studio",
     year: projectData.year || String(new Date().getFullYear()),
+    views: 0,
     createdAt: Date.now()
   };
   const docRef = await addDoc(projectsCol, payload);

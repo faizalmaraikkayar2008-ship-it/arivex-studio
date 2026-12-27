@@ -378,11 +378,20 @@ function renderProjects() {
           : `<img src="${imgSrc}" alt="${escapeHtml(item.title)}" />`
         : `<span>${escapeHtml(item.category)}</span>`;
 
+      const viewCount = Math.max(0, Number(item.views) || 0);
+      const viewLabel = viewCount === 1 ? "1 View" : `${viewCount.toLocaleString()} Views`;
+
       return `
       <article class="proj-item">
         <div class="proj-thumb">${thumbHtml}</div>
         <div class="proj-body">
-          <span class="proj-cat">${escapeHtml(item.category)}</span>
+          <div class="proj-meta-top">
+            <span class="proj-cat">${escapeHtml(item.category)}</span>
+            <span class="proj-views-pill" title="Live views from public visitors">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>${viewLabel}</span>
+            </span>
+          </div>
           <h3 class="proj-title">${escapeHtml(item.title)}</h3>
           <p class="proj-desc">${escapeHtml(item.description)}</p>
           <div class="proj-actions">

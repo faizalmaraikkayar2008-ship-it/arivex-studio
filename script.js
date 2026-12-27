@@ -11,8 +11,10 @@ import {
   collection,
   addDoc,
   setDoc,
+  updateDoc,
   deleteDoc,
   doc,
+  increment,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -2098,7 +2100,7 @@ function renderPortfolioContent() {
                   </button>
                   ${
                     item.liveUrl
-                      ? `<a href="${item.liveUrl}" class="btn btn-outline btn-sm ripple-btn" target="_blank" rel="noopener noreferrer">
+                      ? `<a href="${item.liveUrl}" class="btn btn-outline btn-sm ripple-btn" data-track-view="${item.id}" target="_blank" rel="noopener noreferrer">
                           <span>${t("openLink")}</span>
                           <span class="btn-icon" aria-hidden="true">${ICONS["arrow-up-right"]}</span>
                         </a>`
@@ -2116,6 +2118,13 @@ function renderPortfolioContent() {
     btn.addEventListener("click", () => {
       const item = filtered.find((p) => p.id === btn.getAttribute("data-project-id"));
       if (item) openProjectModal(item);
+    });
+  });
+
+  // Silently track direct external link clicks without altering public UI
+  container.querySelectorAll("[data-track-view]").forEach((link) => {
+    link.addEventListener("click", () => {
+      trackProjectView(link.getAttribute("data-track-view"));
     });
   });
 
@@ -2363,9 +2372,21 @@ function initContactCanvas() {
 /* ============================================================
    PROJECT PREVIEW MODAL
    ============================================================ */
+async function trackProjectView(projectId) {
+  if (!projectId) return;
+  try {
+    await updateDoc(doc(db, "projects", projectId), {
+      views: increment(1)
+    });
+  } catch (err) {
+    console.warn("[ArivexCloud] Project view tracking skipped:", err && err.code);
+  }
+}
+
 function openProjectModal(item) {
   const modal = document.getElementById("demoModal");
   if (!modal) return;
+  if (item && item.id) trackProjectView(item.id);
   const src = getMediaSrc(item);
   const isVideo = item.mediaType === "video" || item.mediaType === "session-video";
   const visualEl = document.getElementById("modalVisual");

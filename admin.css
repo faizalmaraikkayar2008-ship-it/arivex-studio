@@ -1381,6 +1381,37 @@ select.field-input option { background: #121218; color: var(--text); }
   white-space: nowrap;
 }
 
+/* Instagram-Style Live Project View Counter Badge (Admin Only) */
+.proj-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proj-views-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(212, 175, 55, 0.12);
+  border: 1px solid rgba(244, 212, 124, 0.36);
+  color: var(--gold-light);
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.proj-views-pill svg {
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+  color: var(--gold-mid);
+}
+
 .live-dot {
   width: 8px;
   height: 8px;
