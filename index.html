@@ -65,50 +65,144 @@
   </header>
 
   <!-- ========================================================
-       GLOBAL FLEXIBLE PHYSICS THREAD + ARIVEX LOGO CHARM
-       Dynamic SVG Bezier cord with spring/pendulum physics across ALL sections
+       GLOBAL INTERACTIVE HANGING GOLD & WOOD WIND CHIME
+       Real spring wind physics + Web Audio pentatonic chimes + Dark/Light toggle
        ======================================================== -->
-  <div class="hanging-charm-layer" id="hangingCharmLayer" data-charm-light="false">
-    <span class="charm-canopy" id="charmCanopy" aria-hidden="true"></span>
-    <svg class="charm-thread-svg" id="charmThreadSvg" aria-hidden="true">
-      <path id="charmThreadPath" class="charm-thread-path" d="M0,0 Q0,110 0,220" />
-    </svg>
-    <button
-      type="button"
-      class="charm-pendant-btn"
-      id="hangingCharmToggle"
-      data-charm-light="false"
-      aria-pressed="false"
-      aria-label="Pull charm to switch between Dark Mode and Light Mode"
-      title="Pull or click to toggle Light / Dark Mode"
+  <button
+    type="button"
+    class="wind-chime-btn"
+    id="windChimeToggle"
+    data-chime-light="false"
+    aria-pressed="false"
+    aria-label="Tap wind chime to switch between Dark Mode and Light Mode"
+    title="Hover for breeze & chimes • Click to toggle Light / Dark Mode"
+  >
+    <span class="chime-ambient-aura" aria-hidden="true"></span>
+    <span class="chime-top-mount" aria-hidden="true"></span>
+    <svg
+      class="wind-chime-svg"
+      id="windChimeSvg"
+      viewBox="0 0 92 214"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
     >
-      <span class="charm-bail" aria-hidden="true"></span>
-      <span class="charm-pendant">
-        <span class="charm-glow-ring" aria-hidden="true"></span>
-        <img
-          src="./logo-dark.png"
-          alt=""
-          class="charm-logo-img js-brand-logo"
-          width="38"
-          height="38"
-          onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
+      <defs>
+        <linearGradient id="wc-wood-top" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3E2616"/>
+          <stop offset="32%" stop-color="#7D4E2D"/>
+          <stop offset="56%" stop-color="#9E683E"/>
+          <stop offset="82%" stop-color="#5B361D"/>
+          <stop offset="100%" stop-color="#2F1B0E"/>
+        </linearGradient>
+        <linearGradient id="wc-wood-rim" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#A87043"/>
+          <stop offset="100%" stop-color="#3E2412"/>
+        </linearGradient>
+        <linearGradient id="wc-tube-gold" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6B4E16"/>
+          <stop offset="24%" stop-color="#E8C66D"/>
+          <stop offset="46%" stop-color="#FFF2C4"/>
+          <stop offset="72%" stop-color="#C89E38"/>
+          <stop offset="100%" stop-color="#5A4010"/>
+        </linearGradient>
+        <linearGradient id="wc-tube-bronze" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#54381A"/>
+          <stop offset="26%" stop-color="#D4A663"/>
+          <stop offset="48%" stop-color="#F7DFB2"/>
+          <stop offset="74%" stop-color="#A9793D"/>
+          <stop offset="100%" stop-color="#442B12"/>
+        </linearGradient>
+        <radialGradient id="wc-clapper" cx="38%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#B97B4A"/>
+          <stop offset="55%" stop-color="#6B3F21"/>
+          <stop offset="100%" stop-color="#2E190C"/>
+        </radialGradient>
+        <linearGradient id="wc-sail" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9A663D"/>
+          <stop offset="55%" stop-color="#5C371E"/>
+          <stop offset="100%" stop-color="#2F1A0C"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Top Suspension Ring & Fine Cord -->
+      <line x1="46" y1="0" x2="46" y2="16" stroke="#BFA05F" stroke-width="1.4"/>
+      <circle cx="46" cy="19" r="4" stroke="#E8C76E" stroke-width="1.6" fill="none"/>
+      <line x1="46" y1="23" x2="26" y2="41" stroke="#9B8662" stroke-width="1"/>
+      <line x1="46" y1="23" x2="66" y2="41" stroke="#9B8662" stroke-width="1"/>
+      <line x1="46" y1="23" x2="46" y2="42" stroke="#9B8662" stroke-width="0.9"/>
+
+      <!-- Classic Walnut Wooden Top Disc -->
+      <g class="chime-top-disc">
+        <ellipse cx="46" cy="48" rx="33" ry="7.5" fill="url(#wc-wood-top)" stroke="#24140A" stroke-width="0.8"/>
+        <ellipse cx="46" cy="44" rx="33" ry="7" fill="url(#wc-wood-rim)" stroke="rgba(244,212,124,0.45)" stroke-width="0.9"/>
+        <ellipse cx="46" cy="44" rx="22" ry="4" fill="none" stroke="rgba(255,232,188,0.22)" stroke-width="0.7"/>
+      </g>
+
+      <!-- 5 Suspended Brushed-Gold / Bronze Chime Tubes (Pentatonic C6 D6 E6 G6 A6) -->
+      <g class="chime-tube-group" data-tube-idx="0" style="transform-origin: 20px 49px">
+        <line x1="20" y1="49" x2="20" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
+        <rect x="16.4" y="64" width="7.2" height="94" rx="2" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="20" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
+        <ellipse cx="20" cy="157.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="1" style="transform-origin: 33px 51px">
+        <line x1="33" y1="51" x2="33" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
+        <rect x="29.4" y="64" width="7.2" height="82" rx="2" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="33" cy="64.5" rx="3.6" ry="1.2" fill="#FFE8C2" opacity="0.7"/>
+        <ellipse cx="33" cy="145.5" rx="3.6" ry="1.1" fill="#2E1E0C" opacity="0.82"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="2" style="transform-origin: 46px 52px">
+        <line x1="46" y1="52" x2="46" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
+        <rect x="42.4" y="64" width="7.2" height="72" rx="2" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="46" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
+        <ellipse cx="46" cy="135.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="3" style="transform-origin: 59px 51px">
+        <line x1="59" y1="51" x2="59" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
+        <rect x="55.4" y="64" width="7.2" height="62" rx="2" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="59" cy="64.5" rx="3.6" ry="1.2" fill="#FFE8C2" opacity="0.7"/>
+        <ellipse cx="59" cy="125.5" rx="3.6" ry="1.1" fill="#2E1E0C" opacity="0.82"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="4" style="transform-origin: 72px 49px">
+        <line x1="72" y1="49" x2="72" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
+        <rect x="68.4" y="64" width="7.2" height="54" rx="2" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="72" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
+        <ellipse cx="72" cy="117.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      </g>
+
+      <!-- Center Striker Clapper Bead & Wooden Wind-Catcher Sail -->
+      <g class="chime-clapper-group" id="chimeClapperGroup" style="transform-origin: 46px 50px">
+        <line x1="46" y1="50" x2="46" y2="173" stroke="rgba(218,196,154,0.8)" stroke-width="1"/>
+        <circle cx="46" cy="108" r="6.8" fill="url(#wc-clapper)" stroke="rgba(244,212,124,0.55)" stroke-width="0.9"/>
+        <ellipse cx="44" cy="105.5" rx="2.1" ry="1.4" fill="rgba(255,235,204,0.42)"/>
+        <path
+          d="M46 171C40 177 35 186 35 194C35 201 40 207 46 207C52 207 57 201 57 194C57 186 52 177 46 171Z"
+          fill="url(#wc-sail)"
+          stroke="rgba(244,212,124,0.5)"
+          stroke-width="0.9"
         />
-      </span>
-    </button>
-  </div>
+        <circle cx="46" cy="193" r="2.2" fill="#E8C66D" opacity="0.8"/>
+      </g>
+    </svg>
+  </button>
 
   <!-- ========================================================
        NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
        ======================================================== -->
   <main class="views-stage" id="viewsStage">
-    <!-- 1. HOME — Luxury Logo 3D Entrance + Clean Ambient Silk Wave Mesh + Arch Doors -->
+    <!-- 1. HOME — Ultra-Clean Luxury Static Ambient Vignette + Rounded-Arch Doors -->
     <section
       class="view-panel view-home is-active is-intro-playing"
       id="home"
       data-view="home"
       aria-label="Home"
     >
-      <canvas class="stage-canvas home-ambient-canvas" id="homeAmbientCanvas" aria-hidden="true"></canvas>
+      <div class="home-static-vignette" aria-hidden="true"></div>
       <div class="view-scroll home-scroll" id="homeScroll">
         <div class="hero-center-stage home-hero-screen">
           <div class="hero-3d-wrap" id="hero3dWrap">
@@ -607,6 +701,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=28"></script>
+  <script type="module" src="./script.js?v=29"></script>
 </body>
 </html>

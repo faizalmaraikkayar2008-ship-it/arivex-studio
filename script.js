@@ -736,16 +736,16 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Sync global flexible physics Arivex logo charm state
-  const charmLayer = document.getElementById("hangingCharmLayer");
-  const charmBtn = document.getElementById("hangingCharmToggle");
-  if (charmLayer) charmLayer.setAttribute("data-charm-light", isLight ? "true" : "false");
-  if (charmBtn) {
-    charmBtn.setAttribute("data-charm-light", isLight ? "true" : "false");
-    charmBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
-    charmBtn.setAttribute(
+  // Sync global top-right hanging Gold & Wood Wind Chime ambient glow state
+  const chimeBtn = document.getElementById("windChimeToggle");
+  if (chimeBtn) {
+    chimeBtn.setAttribute("data-chime-light", isLight ? "true" : "false");
+    chimeBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
+    chimeBtn.setAttribute(
       "title",
-      isLight ? "Pull or click to switch to Dark Mode" : "Pull or click to switch to Light Mode"
+      isLight
+        ? "Hover for breeze & chimes • Click to switch to Dark Mode"
+        : "Hover for breeze & chimes • Click to switch to Light Mode"
     );
   }
 
@@ -794,156 +794,175 @@ function initZoomLock() {
 }
 
 /* ============================================================
-   FULL-SCREEN CURSOR-TRACKING PENDULUM PHYSICS (Flexible Bezier Cord)
-   Moving cursor/touch ANYWHERE on screen bends the silk thread &
-   swings the weighted Arivex Studio logo ball toward the cursor!
+   INTERACTIVE HANGING GOLD & WOOD WIND CHIME
+   Spring wind physics + Web Audio API pentatonic chimes (C6 D6 E6 G6 A6)
+   Zero external MP3 files needed • Smooth Dark / Light ambient aura toggle
    ============================================================ */
-function initHangingCharm() {
-  const charm = document.getElementById("hangingCharmToggle");
-  const canopy = document.getElementById("charmCanopy");
-  const path = document.getElementById("charmThreadPath");
-  if (!charm || !canopy || !path) return;
+function initWindChime() {
+  const chimeBtn = document.getElementById("windChimeToggle");
+  const clapperEl = document.getElementById("chimeClapperGroup");
+  if (!chimeBtn) return;
 
-  const getRestLength = () => {
-    const vh = window.innerHeight || 800;
-    return Math.max(136, Math.min(280, vh * (window.innerWidth <= 520 ? 0.27 : 0.30)));
+  const tubeEls = Array.from(chimeBtn.querySelectorAll(".chime-tube-group"));
+  if (!tubeEls.length) return;
+
+  // Soothing C-major pentatonic harmonic bell frequencies
+  const FREQS = [1046.50, 1174.66, 1318.51, 1567.98, 1760.00]; // C6, D6, E6, G6, A6
+
+  let audioCtx = null;
+  const unlockAudio = () => {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    } catch {
+      return null;
+    }
   };
 
-  let restLen = getRestLength();
-  let anchorX = window.innerWidth - 36;
-  let anchorY = 4;
+  // Unlock Web Audio cleanly on first interaction
+  ["pointerdown", "touchstart", "click", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockAudio, { passive: true, once: true });
+  });
 
-  const syncAnchor = () => {
-    const r = canopy.getBoundingClientRect();
-    anchorX = r.left + r.width * 0.5;
-    anchorY = Math.max(2, r.bottom - 2);
-    restLen = getRestLength();
+  const lastNoteTime = FREQS.map(() => 0);
+
+  const playChimeNote = (idx, intensity = 0.7) => {
+    const nowMs = performance.now();
+    if (nowMs - lastNoteTime[idx] < 340) return;
+    lastNoteTime[idx] = nowMs;
+
+    const ctx = audioCtx;
+    if (!ctx || ctx.state !== "running") return;
+
+    const freq = FREQS[idx] || 1046.5;
+    const t0 = ctx.currentTime;
+    const vol = Math.min(0.085, 0.025 + intensity * 0.055);
+
+    try {
+      // Warm fundamental sine
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(freq, t0);
+
+      // Crystalline metallic bell overtone partial (2.756x ideal tube ratio)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(freq * 2.756, t0);
+
+      const decay = 2.0 + (4 - idx) * 0.18;
+      gain1.gain.setValueAtTime(0.0001, t0);
+      gain1.gain.exponentialRampToValueAtTime(vol, t0 + 0.014);
+      gain1.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+
+      gain2.gain.setValueAtTime(0.0001, t0);
+      gain2.gain.exponentialRampToValueAtTime(vol * 0.24, t0 + 0.008);
+      gain2.gain.exponentialRampToValueAtTime(0.0001, t0 + decay * 0.36);
+
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+
+      osc1.start(t0);
+      osc2.start(t0);
+      osc1.stop(t0 + decay + 0.05);
+      osc2.stop(t0 + decay * 0.4 + 0.05);
+    } catch {
+      /* ignore audio errors gracefully */
+    }
   };
-  syncAnchor();
 
-  // Dynamic pendulum bob & flexible mid-thread control point
-  let bobX = anchorX;
-  let bobY = anchorY + restLen;
-  let bobVx = 0;
-  let bobVy = 0;
+  // Independent spring-pendulum physics for each of the 5 tubes + center clapper
+  const tubes = tubeEls.map((el, i) => ({
+    el,
+    angle: 0,
+    omega: 0,
+    stiffness: 0.042 + i * 0.006, // Distinct natural sway periods so tubes drift organically
+    damping: 0.945
+  }));
 
-  let midX = anchorX;
-  let midY = anchorY + restLen * 0.52;
-  let midVx = 0;
-  let midVy = 0;
+  const clapper = { angle: 0, omega: 0, stiffness: 0.036, damping: 0.93 };
 
-  // Global cursor direction tracking across the entire viewport
-  let cursorX = anchorX;
-  let cursorY = anchorY + restLen;
-  let cursorActive = false;
   let lastPx = null;
   let lastPy = null;
 
-  window.addEventListener("resize", () => {
-    const oldX = anchorX;
-    syncAnchor();
-    bobX += anchorX - oldX;
-    midX += anchorX - oldX;
-  });
-
-  const handleGlobalMove = (px, py) => {
-    cursorX = px;
-    cursorY = py;
-    cursorActive = true;
-
-    if (lastPx !== null) {
-      const mvx = Math.max(-24, Math.min(24, px - lastPx));
-      const mvy = Math.max(-24, Math.min(24, py - lastPy));
-
-      // Extra silky impulse if cursor sweeps close to the thread or ball
-      const dMid = Math.hypot(px - midX, py - midY);
-      if (dMid < 120) {
-        const w = (1 - dMid / 120) * 0.48;
-        midVx += mvx * w;
-        midVy += mvy * w * 0.2;
-      }
-      const dBob = Math.hypot(px - bobX, py - (bobY + 24));
-      if (dBob < 110) {
-        const w = (1 - dBob / 110) * 0.36;
-        bobVx += mvx * w;
-        bobVy += mvy * w * 0.25;
-      }
-    }
+  const applyBreeze = (px, py) => {
+    if (lastPx === null) { lastPx = px; lastPy = py; return; }
+    const mvx = Math.max(-26, Math.min(26, px - lastPx));
     lastPx = px;
     lastPy = py;
+
+    if (Math.abs(mvx) < 1.2) return;
+
+    const r = chimeBtn.getBoundingClientRect();
+    const cx = r.left + r.width * 0.5;
+    const cy = r.top + r.height * 0.52;
+    const dist = Math.hypot(px - cx, py - cy);
+
+    // Global gentle breeze across screen; stronger sway when moving near the chime
+    const nearBoost = dist < 170 ? (1 - dist / 170) * 1.45 : 0.16;
+    const windImpulse = mvx * 0.042 * nearBoost;
+
+    tubes.forEach((tube, i) => {
+      const spread = 0.72 + (i % 3) * 0.24;
+      tube.omega += windImpulse * spread;
+    });
+    clapper.omega += windImpulse * 1.28;
+
+    // Trigger soft metallic chime note when breeze passes briskly near the chime
+    if (dist < 150 && Math.abs(mvx) > 3.5) {
+      const idx = Math.floor(Math.random() * tubes.length);
+      playChimeNote(idx, Math.min(1, Math.abs(mvx) / 18));
+    }
   };
 
-  window.addEventListener("pointermove", (e) => handleGlobalMove(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("pointermove", (e) => applyBreeze(e.clientX, e.clientY), { passive: true });
   window.addEventListener("touchmove", (e) => {
-    if (e.touches && e.touches[0]) handleGlobalMove(e.touches[0].clientX, e.touches[0].clientY);
+    if (e.touches && e.touches[0]) applyBreeze(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
-  document.addEventListener("mouseleave", () => {
-    cursorActive = false;
-    lastPx = null;
-    lastPy = null;
-  });
+  document.addEventListener("mouseleave", () => { lastPx = null; lastPy = null; });
 
-  // Clicking / pulling plucks the charm downward with realistic spring bounce & toggles theme
-  charm.addEventListener("click", () => {
-    bobVy += 20;
-    bobVx += (Math.random() - 0.5) * 5;
-    midVx += (Math.random() - 0.5) * 7;
+  // Clicking / tapping chimes gently with a soothing chord and toggles Dark / Light Mode
+  chimeBtn.addEventListener("click", () => {
+    unlockAudio();
+    tubes.forEach((tube, i) => {
+      tube.omega += (i % 2 === 0 ? 1 : -1) * (1.8 + i * 0.35);
+    });
+    clapper.omega += 3.2;
+
+    // Peaceful cascading pentatonic chord
+    [0, 2, 4].forEach((noteIdx, k) => {
+      setTimeout(() => playChimeNote(noteIdx, 0.85), k * 95);
+    });
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
     applyTheme(isCurrentlyLight ? "dark" : "light");
   });
 
   const step = () => {
-    const vw = window.innerWidth || 1200;
-    const vh = window.innerHeight || 800;
-
-    // Global directional magnetic lean: moving cursor left swings the hanging ball left!
-    let targetX = anchorX;
-    let targetY = anchorY + restLen;
-    if (cursorActive) {
-      const dxNorm = Math.max(-1, Math.min(1, (cursorX - anchorX) / Math.max(260, vw * 0.65)));
-      const dyNorm = Math.max(-0.5, Math.min(1, (cursorY - (anchorY + restLen)) / Math.max(220, vh * 0.65)));
-      const maxSwingX = Math.min(140, vw * 0.14);
-      targetX = anchorX + dxNorm * maxSwingX;
-      // Keep arc natural (slight rise when swinging far sideways + subtle pull when cursor is below)
-      const arcLift = Math.abs(dxNorm) * 28;
-      targetY = anchorY + restLen - arcLift + dyNorm * 16;
+    // Update center clapper
+    clapper.omega = (clapper.omega - clapper.angle * clapper.stiffness) * clapper.damping;
+    clapper.angle = Math.max(-22, Math.min(22, clapper.angle + clapper.omega));
+    if (clapperEl) {
+      clapperEl.style.transform = `rotate(${clapper.angle.toFixed(2)}deg)`;
     }
 
-    // Spring-pendulum acceleration & natural damping
-    bobVx = (bobVx + (targetX - bobX) * 0.036) * 0.89;
-    bobVy = (bobVy + (targetY - bobY) * 0.068) * 0.86;
-    bobX += bobVx;
-    bobY += bobVy;
+    // Update each of the 5 chime tubes + gentle collision ring when crossing clapper
+    tubes.forEach((tube, i) => {
+      tube.omega = (tube.omega - tube.angle * tube.stiffness) * tube.damping;
+      tube.angle = Math.max(-18, Math.min(18, tube.angle + tube.omega));
+      tube.el.style.transform = `rotate(${tube.angle.toFixed(2)}deg)`;
 
-    // Clamp max rope stretch so the thread never detaches from canopy
-    const dx = bobX - anchorX;
-    const dy = bobY - anchorY;
-    const dist = Math.hypot(dx, dy);
-    const maxLen = restLen + 56;
-    if (dist > maxLen) {
-      const s = maxLen / dist;
-      bobX = anchorX + dx * s;
-      bobY = anchorY + dy * s;
-    }
-
-    // Flexible mid-cord Bezier bend bows smoothly toward cursor direction
-    const bowBias = cursorActive ? Math.max(-36, Math.min(36, (bobX - anchorX) * 0.28)) : 0;
-    const targetMidX = (anchorX + bobX) * 0.5 + bowBias;
-    const targetMidY = (anchorY + bobY) * 0.5 + Math.abs(bobX - anchorX) * 0.08;
-    midVx = (midVx + (targetMidX - midX) * 0.13) * 0.82;
-    midVy = (midVy + (targetMidY - midY) * 0.16) * 0.82;
-    midX += midVx;
-    midY += midVy;
-
-    path.setAttribute(
-      "d",
-      `M${anchorX.toFixed(1)},${anchorY.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${bobX.toFixed(1)},${bobY.toFixed(1)}`
-    );
-
-    const halfW = (charm.offsetWidth || 48) * 0.5;
-    const swingAngle = Math.max(-32, Math.min(32, -bobVx * 1.1 - (bobX - anchorX) * 0.24));
-    charm.style.transform = `translate3d(${(bobX - halfW).toFixed(1)}px, ${(bobY - 2).toFixed(1)}px, 0) rotate(${swingAngle.toFixed(2)}deg)`;
+      const relSpeed = Math.abs(tube.omega - clapper.omega);
+      if (relSpeed > 0.72 && Math.abs(tube.angle - clapper.angle) < 1.35) {
+        playChimeNote(i, Math.min(0.8, relSpeed * 0.25));
+      }
+    });
 
     requestAnimationFrame(step);
   };
@@ -961,7 +980,7 @@ function initThemeSwitcher() {
   let saved = "dark";
   try { saved = localStorage.getItem(THEME_STORAGE_KEY) || "dark"; } catch { /* ignore */ }
   applyTheme(saved);
-  initHangingCharm();
+  initWindChime();
 }
 
 /* ============================================================
@@ -2447,173 +2466,6 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY INTERACTIVE 3D DOT-MATRIX STARLIGHT CONSTELLATION
-   Minimalist 2px gold/white dots (Dark) or charcoal/gold (Light)
-   Ripples, illuminates & connects with hairline glow near cursor
-   ============================================================ */
-function initHomeAmbientCanvas() {
-  const home = document.getElementById("home");
-  const canvas = document.getElementById("homeAmbientCanvas");
-  if (!home || !canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  const prefersReduced =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced) return;
-
-  let w = 0, h = 0, dpr = 1;
-  let px = -999, py = -999;
-  let pointerActive = false;
-  let t = 0;
-  let dots = [];
-
-  const buildGrid = () => {
-    const gap = Math.max(54, Math.min(72, Math.round(Math.min(w, h) / 11)));
-    const cols = Math.ceil(w / gap) + 1;
-    const rows = Math.ceil(h / gap) + 1;
-    const offsetX = (w - (cols - 1) * gap) * 0.5;
-    const offsetY = (h - (rows - 1) * gap) * 0.5;
-
-    dots = [];
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        dots.push({
-          bx: offsetX + c * gap,
-          by: offsetY + r * gap,
-          x: offsetX + c * gap,
-          y: offsetY + r * gap,
-          phase: (r * 0.48 + c * 0.36),
-          gold: (r + c) % 3 === 0
-        });
-      }
-    }
-  };
-
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
-    w = home.clientWidth || window.innerWidth;
-    h = home.clientHeight || window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    buildGrid();
-  };
-  resize();
-  window.addEventListener("resize", resize);
-
-  window.addEventListener("pointermove", (e) => {
-    if (activeView !== "home") return;
-    px = e.clientX;
-    py = e.clientY;
-    pointerActive = true;
-  }, { passive: true });
-
-  window.addEventListener("touchmove", (e) => {
-    if (activeView !== "home" || !e.touches[0]) return;
-    px = e.touches[0].clientX;
-    py = e.touches[0].clientY;
-    pointerActive = true;
-  }, { passive: true });
-
-  document.addEventListener("mouseleave", () => { pointerActive = false; });
-
-  const RADIUS = 210;
-  const LINK_DIST = 92;
-
-  const render = () => {
-    if (activeView === "home") {
-      t += 0.014;
-      const isLight = document.documentElement.getAttribute("data-theme") === "light";
-      ctx.clearRect(0, 0, w, h);
-
-      // Whisper-soft cursor illumination halo
-      if (pointerActive) {
-        const halo = ctx.createRadialGradient(px, py, 8, px, py, RADIUS * 1.15);
-        if (isLight) {
-          halo.addColorStop(0, "rgba(184, 139, 34, 0.1)");
-          halo.addColorStop(1, "transparent");
-        } else {
-          halo.addColorStop(0, "rgba(212, 175, 55, 0.11)");
-          halo.addColorStop(1, "transparent");
-        }
-        ctx.fillStyle = halo;
-        ctx.fillRect(0, 0, w, h);
-      }
-
-      const activeDots = [];
-
-      // Update positions & draw 2px soft starlight dots
-      for (let i = 0; i < dots.length; i++) {
-        const d = dots[i];
-        const driftY = Math.sin(t + d.phase) * 3.2;
-        let tx = d.bx;
-        let ty = d.by + driftY;
-        let boost = 0;
-
-        if (pointerActive) {
-          const dx = d.bx - px;
-          const dy = (d.by + driftY) - py;
-          const dist = Math.hypot(dx, dy);
-          if (dist < RADIUS) {
-            const norm = 1 - dist / RADIUS;
-            const ripple = Math.sin(dist * 0.055 - t * 3.2) * 8 * norm;
-            const inv = dist > 0.1 ? 1 / dist : 0;
-            tx += dx * inv * (norm * 14 + ripple);
-            ty += dy * inv * (norm * 14 + ripple);
-            boost = norm;
-          }
-        }
-
-        d.x += (tx - d.x) * 0.12;
-        d.y += (ty - d.y) * 0.12;
-
-        const baseA = isLight ? 0.16 : 0.18;
-        const alpha = Math.min(0.88, baseA + boost * 0.68);
-        const r = 1.05 + boost * 1.15;
-
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r, 0, Math.PI * 2);
-        if (isLight) {
-          ctx.fillStyle = d.gold
-            ? `rgba(168, 122, 22, ${alpha.toFixed(3)})`
-            : `rgba(48, 46, 42, ${alpha.toFixed(3)})`;
-        } else {
-          ctx.fillStyle = d.gold
-            ? `rgba(244, 212, 124, ${alpha.toFixed(3)})`
-            : `rgba(255, 255, 255, ${(alpha * 0.85).toFixed(3)})`;
-        }
-        ctx.fill();
-
-        if (boost > 0.18) activeDots.push({ x: d.x, y: d.y, b: boost });
-      }
-
-      // Connect ONLY lit dots near cursor with delicate hairline constellation glow
-      ctx.lineWidth = 0.7;
-      for (let i = 0; i < activeDots.length; i++) {
-        const a = activeDots[i];
-        for (let j = i + 1; j < activeDots.length; j++) {
-          const b = activeDots[j];
-          const dist = Math.hypot(a.x - b.x, a.y - b.y);
-          if (dist < LINK_DIST) {
-            const lineA = (1 - dist / LINK_DIST) * Math.min(a.b, b.b) * (isLight ? 0.34 : 0.42);
-            ctx.strokeStyle = isLight
-              ? `rgba(168, 122, 22, ${lineA.toFixed(3)})`
-              : `rgba(244, 212, 124, ${lineA.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.moveTo(a.x, a.y);
-            ctx.lineTo(b.x, b.y);
-            ctx.stroke();
-          }
-        }
-      }
-    }
-    requestAnimationFrame(render);
-  };
-  requestAnimationFrame(render);
-}
-
-/* ============================================================
    HOME-ONLY LUXURY BRAND LOGO 3D ENTRANCE -> LETTER-BY-LETTER TITLE
    (Zero paint brushes, zero cursor arrows, zero background clutter)
    ============================================================ */
@@ -2956,7 +2808,6 @@ function initApp() {
   initAboutAccordion();
   initZoomLock();
   initWebsiteQrCode();
-  initHomeAmbientCanvas();
   initHomeLogoIntro();
   initHomeDoors();
   initPortfolioCanvas();
