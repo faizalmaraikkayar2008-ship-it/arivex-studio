@@ -1676,8 +1676,6 @@ function initCloudPortfolio() {
         console.info(`[Arivex Studio] Loaded ${items.length} project(s) from Firestore.`);
         renderFilterTabs();
         renderPortfolioContent();
-        if (typeof renderHomeDoors === "function") renderHomeDoors();
-        if (typeof refreshActiveDoorRoom === "function") refreshActiveDoorRoom();
       },
       (err) => {
         const code = err && err.code ? `[${err.code}] ` : "";
@@ -2460,7 +2458,6 @@ function initModalEvents() {
     if (e.key === "Escape") {
       closeProjectModal();
       closeFounderModal();
-      closeDoorRoom();
     }
   });
 }
@@ -2592,18 +2589,37 @@ function initHomeCursorIntro() {
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const finishImmediately = () => {
-    home.classList.remove("is-intro-playing", "is-intro-printing", "is-intro-dissolve", "is-intro-reveal-sub", "is-intro-reveal-cta");
+  const clearIntroClasses = () => {
+    home.classList.remove(
+      "is-intro-playing",
+      "is-intro-printing",
+      "is-intro-dissolve",
+      "is-intro-reveal-sub",
+      "is-intro-reveal-cta"
+    );
   };
 
   if (prefersReduced) {
-    finishImmediately();
+    clearIntroClasses();
     return;
   }
 
   let w = window.innerWidth;
   let h = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Live pointer/touch coordinates so ambient arrows react smoothly
+  const pointer = { x: w * 0.5, y: h * 0.5, active: false };
+  const onMove = (x, y) => {
+    pointer.x = x;
+    pointer.y = y;
+    pointer.active = true;
+  };
+  home.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY), { passive: true });
+  home.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  home.addEventListener("pointerleave", () => { pointer.active = false; });
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2616,57 +2632,17 @@ function initHomeCursorIntro() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Build blueprint wireframe rectangles dynamically around current viewport
-  const buildBlueprints = () => {
-    const cx = w * 0.5;
-    const cy = h * 0.52;
-    const isMobile = w < 720;
-    const titleW = Math.min(w * (isMobile ? 0.88 : 0.7), 920);
-    const titleH = isMobile ? 88 : 138;
-    const subW = Math.min(w * 0.62, 420);
-    const btnW = 216;
-    const btnH = 54;
-
-    const boxes = [
-      // Outer editorial viewport frame (cyan)
-      { x: 24, y: 86, w: w - 48, h: h - (isMobile ? 168 : 114), color: "cyan", delay: 0.0, dur: 0.72, tag: "VIEWPORT.GRID" },
-      // Hero title wireframe box (gold)
-      { x: cx - titleW / 2, y: cy - titleH * 0.82, w: titleW, h: titleH, color: "gold", delay: 0.14, dur: 0.68, tag: "HERO.TITLE" },
-      // Subtitle divider wireframe (cyan)
-      { x: cx - subW / 2, y: cy + titleH * 0.28, w: subW, h: 30, color: "cyan", delay: 0.34, dur: 0.52, tag: "META.BADGE" },
-      // CTA button pill wireframe (gold)
-      { x: cx - btnW / 2, y: cy + titleH * 0.62, w: btnW, h: btnH, color: "gold", delay: 0.5, dur: 0.52, tag: "ACTION.CTA" }
-    ];
-
-    if (!isMobile) {
-      boxes.push(
-        { x: 54, y: 128, w: Math.min(180, w * 0.16), h: 108, color: "cyan", delay: 0.22, dur: 0.58, tag: "MODULE.01" },
-        { x: w - Math.min(234, w * 0.16 + 54), y: 128, w: Math.min(180, w * 0.16), h: 108, color: "gold", delay: 0.26, dur: 0.58, tag: "MODULE.02" },
-        { x: 54, y: h - 168, w: Math.min(200, w * 0.17), h: 96, color: "gold", delay: 0.42, dur: 0.56, tag: "AI.AGENTS" },
-        { x: w - Math.min(254, w * 0.17 + 54), y: h - 168, w: Math.min(200, w * 0.17), h: 96, color: "cyan", delay: 0.46, dur: 0.56, tag: "RENDER.FX" }
-      );
-    }
-    return boxes;
+  // Helper to flash a brief, delicate reveal outline on a Hero element (fades immediately)
+  const flashEl = (selector) => {
+    const el = home.querySelector(selector);
+    if (!el) return;
+    el.classList.remove("hero-print-flash");
+    void el.offsetWidth;
+    el.classList.add("hero-print-flash");
+    setTimeout(() => el.classList.remove("hero-print-flash"), 740);
   };
 
-  let blueprints = buildBlueprints();
-  window.addEventListener("resize", () => { blueprints = buildBlueprints(); });
-
-  // Exact point along rectangle perimeter (0..1)
-  const rectPoint = (box, p) => {
-    const t = Math.max(0, Math.min(1, p));
-    const perim = 2 * (box.w + box.h);
-    let d = t * perim;
-    if (d <= box.w) return { x: box.x + d, y: box.y };
-    d -= box.w;
-    if (d <= box.h) return { x: box.x + box.w, y: box.y + d };
-    d -= box.h;
-    if (d <= box.w) return { x: box.x + box.w - d, y: box.y + box.h };
-    d -= box.w;
-    return { x: box.x, y: box.y + box.h - d };
-  };
-
-  // Spawn 28 sleek white/gold cursor arrows from outer edges
+  // Spawn 28 sleek white & gold mouse cursor arrows (ZERO lines, ZERO trails!)
   const CURSOR_COUNT = 28;
   const cursors = Array.from({ length: CURSOR_COUNT }, (_, i) => {
     const edge = i % 4;
@@ -2680,24 +2656,23 @@ function initHomeCursorIntro() {
       x: sx,
       y: sy,
       angle: Math.random() * Math.PI * 2,
-      radius: 76 + (i % 5) * 28 + Math.random() * 18,
+      radius: 74 + (i % 5) * 28 + Math.random() * 18,
       speed: (i % 2 === 0 ? 1 : -1) * (2.1 + Math.random() * 1.9),
       phase: (Math.PI * 2 * i) / CURSOR_COUNT,
       isGold: i % 3 === 0,
-      scale: 0.78 + Math.random() * 0.42,
-      boxIdx: i % blueprints.length,
-      trail: [],
-      // Ambient gentle drift vector (used after intro completes)
+      scale: 0.78 + Math.random() * 0.4,
+      targetGroup: i % 3, // 0=title, 1=subtitle, 2=CTA button
+      // Ambient gentle floating state
       ax: Math.random() * w,
       ay: Math.random() * h,
-      avx: (Math.random() - 0.5) * 0.42,
-      avy: (Math.random() - 0.5) * 0.34,
-      arot: -0.25 + (Math.random() - 0.5) * 0.4,
-      ambient: i < 16
+      vx: (Math.random() - 0.5) * 0.46,
+      vy: (Math.random() - 0.5) * 0.36,
+      rot: -0.25 + (Math.random() - 0.5) * 0.4,
+      ambient: i < 20
     };
   });
 
-  // Draw authentic sleek mouse cursor arrow silhouette
+  // Draw clean mouse cursor arrow silhouette ONLY — NO trails, NO lines
   const drawCursorArrow = (x, y, rot, scale, isGold, alpha) => {
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
     ctx.save();
@@ -2719,112 +2694,48 @@ function initHomeCursorIntro() {
     if (isGold) {
       ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
       ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
-      ctx.shadowColor = "rgba(244, 212, 124, 0.7)";
+      ctx.shadowColor = "rgba(244, 212, 124, 0.55)";
     } else {
       ctx.fillStyle = isLight ? "#1F2937" : "#FFFFFF";
-      ctx.strokeStyle = isLight ? "#FFFFFF" : "rgba(56, 189, 248, 0.65)";
-      ctx.shadowColor = isLight ? "rgba(17, 24, 39, 0.25)" : "rgba(255, 255, 255, 0.65)";
+      ctx.strokeStyle = isLight ? "#FFFFFF" : "rgba(255, 240, 194, 0.45)";
+      ctx.shadowColor = isLight ? "rgba(17, 24, 39, 0.2)" : "rgba(255, 255, 255, 0.45)";
     }
-    ctx.shadowBlur = alpha > 0.35 ? 10 : 4;
-    ctx.lineWidth = 1.1;
+    ctx.shadowBlur = alpha > 0.4 ? 10 : 4;
+    ctx.lineWidth = 1;
     ctx.fill();
     ctx.stroke();
     ctx.restore();
   };
 
-  // Draw progressive glowing wireframe blueprint box
-  const drawBlueprintBox = (box, progress, fadeOutAlpha) => {
-    if (progress <= 0 || fadeOutAlpha <= 0) return;
-    const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    const strokeMain =
-      box.color === "gold"
-        ? (isLight ? "rgba(182, 134, 24, " : "rgba(244, 212, 124, ")
-        : (isLight ? "rgba(2, 132, 199, " : "rgba(56, 189, 248, ");
-
-    const perim = 2 * (box.w + box.h);
-    const drawn = progress * perim;
-
-    ctx.save();
-    ctx.strokeStyle = `${strokeMain}${0.82 * fadeOutAlpha})`;
-    ctx.lineWidth = 1.35;
-    ctx.shadowBlur = 12;
-    ctx.shadowColor = `${strokeMain}${0.55 * fadeOutAlpha})`;
-
-    ctx.beginPath();
-    ctx.moveTo(box.x, box.y);
-    let rem = drawn;
-    const segTop = Math.min(rem, box.w);
-    ctx.lineTo(box.x + segTop, box.y);
-    rem -= segTop;
-    if (rem > 0) {
-      const segRight = Math.min(rem, box.h);
-      ctx.lineTo(box.x + box.w, box.y + segRight);
-      rem -= segRight;
-    }
-    if (rem > 0) {
-      const segBot = Math.min(rem, box.w);
-      ctx.lineTo(box.x + box.w - segBot, box.y + box.h);
-      rem -= segBot;
-    }
-    if (rem > 0) {
-      const segLeft = Math.min(rem, box.h);
-      ctx.lineTo(box.x, box.y + box.h - segLeft);
-    }
-    ctx.stroke();
-
-    // Subtle interior dashed cross-guide & corner reticles once > 35% printed
-    if (progress > 0.35) {
-      const gAlpha = Math.min(1, (progress - 0.35) / 0.4) * fadeOutAlpha;
-      ctx.shadowBlur = 0;
-      ctx.setLineDash([4, 6]);
-      ctx.strokeStyle = `${strokeMain}${0.26 * gAlpha})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(box.x + box.w * 0.5, box.y);
-      ctx.lineTo(box.x + box.w * 0.5, box.y + box.h);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Corner ticks
-      const tk = 10;
-      ctx.strokeStyle = `${strokeMain}${0.95 * gAlpha})`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(box.x, box.y + tk); ctx.lineTo(box.x, box.y); ctx.lineTo(box.x + tk, box.y);
-      ctx.moveTo(box.x + box.w - tk, box.y); ctx.lineTo(box.x + box.w, box.y); ctx.lineTo(box.x + box.w, box.y + tk);
-      ctx.moveTo(box.x, box.y + box.h - tk); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + tk, box.y + box.h);
-      ctx.moveTo(box.x + box.w - tk, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h - tk);
-      ctx.stroke();
-
-      // Tiny technical blueprint tag
-      if (box.tag) {
-        ctx.font = "600 10px Sora, sans-serif";
-        ctx.fillStyle = `${strokeMain}${0.8 * gAlpha})`;
-        ctx.fillText(box.tag, box.x + 8, box.y - 6);
-      }
-    }
-
-    ctx.restore();
+  const getElementTarget = (groupIdx, i) => {
+    const sel = groupIdx === 0 ? ".hero-3d-title" : groupIdx === 1 ? ".hero-sub-badge" : ".hero-explore-btn";
+    const el = home.querySelector(sel);
+    if (!el) return { x: w * 0.5, y: h * 0.5 };
+    const r = el.getBoundingClientRect();
+    const hr = home.getBoundingClientRect();
+    const frac = ((i * 0.37) % 1);
+    return {
+      x: (r.left - hr.left) + r.width * frac,
+      y: (r.top - hr.top) + r.height * (0.25 + ((i * 0.53) % 0.5))
+    };
   };
 
-  const SWARM_END = 1.25;      // 1.25s swarming around 'A'
-  const PRINT_END = 2.75;      // 1.5s wireframe printing & hero reveal
-  const FADE_END = 3.55;       // 0.8s smooth transition to ambient drift
-  let startTime = performance.now();
-  let phasePrinting = false;
-  let phaseDissolved = false;
-  let phaseSub = false;
-  let phaseCta = false;
-  let phaseDone = false;
+  const SWARM_END = 1.25;   // Swarm around glowing metallic gold 'A'
+  const REVEAL_END = 2.55;  // Sequential reveal of Title -> Subtitle -> CTA
+  const startTime = performance.now();
+  let didTitle = false;
+  let didSub = false;
+  let didCta = false;
+  let didFinish = false;
 
   const tick = (now) => {
     const elapsed = (now - startTime) / 1000;
 
-    // Only draw when Home tab is active so other tabs stay 100% clean
+    // Keep arrows strictly on Home tab — zero clutter on other tabs
     if (activeView !== "home") {
-      if (!phaseDone && elapsed > 0.3) {
-        finishImmediately();
-        phaseDone = true;
+      if (!didFinish && elapsed > 0.25) {
+        clearIntroClasses();
+        didFinish = true;
       }
       ctx.clearRect(0, 0, w, h);
       requestAnimationFrame(tick);
@@ -2835,95 +2746,93 @@ function initHomeCursorIntro() {
     const cx = w * 0.5;
     const cy = h * 0.5 + 32;
 
-    if (!phaseDone) {
-      // Phase 1: Swarming & orbiting around glowing gold 'A'
+    if (!didFinish) {
       if (elapsed < SWARM_END) {
+        // Phase 1: 28 sleek cursor arrows swarm & orbit around 'A'
         cursors.forEach((c) => {
           const ang = c.phase + elapsed * c.speed * 1.6;
-          const pull = Math.min(1, elapsed / 0.55);
+          const pull = Math.min(1, elapsed / 0.52);
           const rr = c.radius * (1 - 0.14 * Math.sin(elapsed * 5 + c.phase));
           const tx = cx + Math.cos(ang) * rr;
           const ty = cy + Math.sin(ang) * (rr * 0.62);
           c.x += (tx - c.x) * (0.09 + pull * 0.14);
           c.y += (ty - c.y) * (0.09 + pull * 0.14);
           c.angle = ang + Math.PI * 0.5;
-
-          c.trail.push({ x: c.x, y: c.y });
-          if (c.trail.length > 7) c.trail.shift();
-
-          if (c.trail.length > 1) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(c.trail[0].x, c.trail[0].y);
-            c.trail.forEach((pt) => ctx.lineTo(pt.x, pt.y));
-            ctx.strokeStyle = c.isGold ? "rgba(244,212,124,0.34)" : "rgba(56,189,248,0.28)";
-            ctx.lineWidth = 1.4;
-            ctx.stroke();
-            ctx.restore();
-          }
           drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.94);
         });
-      }
-      // Phase 2: Live wireframe printing & staggered dissolve of 'A' into ARIVEX STUDIO hero
-      else if (elapsed < FADE_END) {
-        const pt = elapsed - SWARM_END;
-        if (!phasePrinting) {
-          phasePrinting = true;
-          home.classList.add("is-intro-printing");
+      } else if (elapsed < REVEAL_END) {
+        // Phase 2: Fly across hero to reveal Title -> Subtitle -> CTA sequentially
+        const rt = elapsed - SWARM_END;
+        if (!didTitle) {
+          didTitle = true;
+          home.classList.add("is-intro-printing", "is-intro-dissolve");
+          flashEl(".hero-3d-title");
         }
-        if (!phaseDissolved && pt > 0.25) {
-          phaseDissolved = true;
-          home.classList.add("is-intro-dissolve");
-        }
-        if (!phaseSub && pt > 0.55) {
-          phaseSub = true;
+        if (!didSub && rt > 0.42) {
+          didSub = true;
           home.classList.add("is-intro-reveal-sub");
+          flashEl(".hero-sub-badge");
         }
-        if (!phaseCta && pt > 0.85) {
-          phaseCta = true;
+        if (!didCta && rt > 0.78) {
+          didCta = true;
           home.classList.add("is-intro-reveal-cta");
+          flashEl(".hero-explore-btn");
         }
 
-        const wireAlpha = elapsed < PRINT_END ? 1 : Math.max(0, 1 - (elapsed - PRINT_END) / (FADE_END - PRINT_END));
-        blueprints.forEach((box) => {
-          const p = Math.max(0, Math.min(1, (pt - box.delay) / box.dur));
-          drawBlueprintBox(box, p, wireAlpha);
-        });
-
+        const fadeBg = Math.max(0, 1 - rt / 1.15);
         cursors.forEach((c, idx) => {
-          const box = blueprints[c.boxIdx % blueprints.length];
-          const p = Math.max(0, Math.min(1, (pt - box.delay) / box.dur));
-          const offsetP = (p + (idx % 4) * 0.015) % 1;
-          const target = rectPoint(box, p >= 1 ? 1 - ((idx * 0.13) % 0.85) : offsetP);
-          const dx = target.x - c.x;
-          const dy = target.y - c.y;
-          c.x += dx * 0.22;
-          c.y += dy * 0.22;
+          const tgt = getElementTarget(c.targetGroup, idx);
+          const dx = tgt.x - c.x;
+          const dy = tgt.y - c.y;
+          c.x += dx * 0.14;
+          c.y += dy * 0.14;
           c.angle = Math.atan2(dy, dx) + Math.PI * 0.5;
-          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.96, c.isGold, 0.92 * wireAlpha + 0.14 * (1 - wireAlpha));
+          const a = c.ambient ? 0.34 + fadeBg * 0.56 : fadeBg * 0.85;
+          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.92, c.isGold, a);
         });
 
-        // Subtle background overlay release right at start of fade
-        if (elapsed >= PRINT_END - 0.15) {
+        if (rt > 0.92) {
           home.classList.remove("is-intro-playing");
         }
       } else {
-        phaseDone = true;
-        finishImmediately();
+        didFinish = true;
+        clearIntroClasses();
+        cursors.forEach((c) => {
+          c.ax = c.x;
+          c.ay = c.y;
+        });
       }
     } else {
-      // Phase 3: Subtle ambient cursor arrows gently drifting in Home background ONLY
+      // Phase 3: PURE ambient floating cursor arrows (ZERO lines, ZERO boxes, ZERO trails)
       cursors.forEach((c) => {
         if (!c.ambient) return;
-        c.ax += c.avx;
-        c.ay += c.avy;
-        if (c.ax < -30) c.ax = w + 25;
-        if (c.ax > w + 30) c.ax = -25;
-        if (c.ay < -30) c.ay = h + 25;
-        if (c.ay > h + 30) c.ay = -25;
 
-        const driftY = Math.sin(now * 0.0008 + c.phase) * 8;
-        drawCursorArrow(c.ax, c.ay + driftY, c.arot, c.scale * 0.86, c.isGold, 0.24);
+        // Gentle pointer/touch breeze reaction
+        let pushX = 0;
+        let pushY = 0;
+        let targetRot = c.rot;
+        if (pointer.active) {
+          const dx = c.ax - pointer.x;
+          const dy = c.ay - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 170) {
+            const strength = (1 - dist / 170) * 1.45;
+            pushX = (dx / dist) * strength;
+            pushY = (dy / dist) * strength;
+            targetRot = Math.atan2(dy, dx) + Math.PI * 0.5;
+          }
+        }
+
+        c.ax += c.vx + pushX;
+        c.ay += c.vy + pushY;
+        if (c.ax < -30) c.ax = w + 24;
+        if (c.ax > w + 30) c.ax = -24;
+        if (c.ay < -30) c.ay = h + 24;
+        if (c.ay > h + 30) c.ay = -24;
+
+        c.rot += (targetRot - c.rot) * 0.06;
+        const bobY = Math.sin(now * 0.0009 + c.phase) * 7;
+        drawCursorArrow(c.ax, c.ay + bobY, c.rot, c.scale * 0.82, c.isGold, 0.34);
       });
     }
 
@@ -2932,293 +2841,129 @@ function initHomeCursorIntro() {
 
   requestAnimationFrame(tick);
 }
+
 /* ============================================================
-   3D "MAGIC HAPPENS BEHIND THE DOORS" SHOWCASE (Home Page)
+   5 PHOTOREALISTIC 3D ARCHITECTURAL LUXURY DOORS
+   (Dark Walnut, Matte Obsidian, Deep Mahogany, Royal Navy, Espresso)
    ============================================================ */
-const CORE_DOORS = [
+const ARCH_DOORS = [
   {
-    id: "web-app",
-    title: "Web & App Development",
-    categories: ["Web & App Development", "Landing Pages", "Website Redesign", "Websites & Apps"],
-    bookService: "Web & App Development",
-    icon: "code-globe",
-    top: "#2563eb",
-    bot: "#0f172a",
-    glow: "rgba(59, 130, 246, 0.55)",
-    desc: "Bespoke websites, dashboards, high-converting landing pages, and iOS/Android mobile apps built for speed and clarity.",
-    highlights: ["Custom Web Applications", "Mobile App iOS & Android", "UI/UX & Landing Pages", "API & Cloud Setup"]
+    id: "services",
+    title: "Services",
+    desc: "Explore our 10+ digital & AI solutions",
+    finish: "walnut",
+    icon: "grid",
+    targetView: "services"
   },
   {
-    id: "ai-video",
-    title: "AI Video Generation",
-    categories: ["AI Video Generation", "AI Videos"],
-    bookService: "AI Video Generation",
-    icon: "ai-reel",
-    top: "#7c3aed",
-    bot: "#2e1065",
-    glow: "rgba(167, 139, 250, 0.55)",
-    desc: "Cinematic AI-directed ad films, product reveals, and next-gen visual storytelling engineered to captivate audiences.",
-    highlights: ["AI Ad Videos", "Cinematic AI Storytelling", "Custom AI Avatars", "Brand Promo Visuals"]
+    id: "portfolio",
+    title: "Portfolio",
+    desc: "View our live client apps & projects",
+    finish: "obsidian",
+    icon: "briefcase",
+    targetView: "portfolio"
   },
   {
-    id: "video-editing",
-    title: "Creative Video Editing",
-    categories: ["Creative Video Editing", "Video Editing"],
-    bookService: "Creative Video Editing",
-    icon: "clapperboard",
-    top: "#e11d48",
-    bot: "#4c0519",
-    glow: "rgba(251, 113, 133, 0.52)",
-    desc: "High-retention Instagram Reels, YouTube long-form edits, motion graphics, VFX, and filmic color grading.",
-    highlights: ["Instagram Reels & Shorts", "YouTube Long-Form", "Motion Graphics & VFX", "Color Grading & Sound"]
+    id: "founders",
+    title: "Founders",
+    desc: "Meet the 5 creators behind Arivex Studio",
+    finish: "mahogany",
+    icon: "users",
+    targetView: "team"
   },
   {
-    id: "photo-logo",
-    title: "Photo & Logo Design",
-    categories: ["Photo Editing & Retouching", "Thumbnail Design", "Logo Design", "Photo Editing"],
-    bookService: "Photo Editing & Retouching",
-    icon: "aperture",
-    top: "#059669",
-    bot: "#022c22",
-    glow: "rgba(52, 211, 153, 0.5)",
-    desc: "Studio-grade photo retouching, luxury brand logo identities, and scroll-stopping high-CTR thumbnails.",
-    highlights: ["Portrait & Product Retouching", "Luxury Logo Identity", "High-CTR Thumbnails", "Dark & Light Brand Kits"]
+    id: "contact",
+    title: "Contact",
+    desc: "Start your project or send an inquiry",
+    finish: "navy",
+    icon: "message",
+    targetView: "contact"
   },
   {
-    id: "ppt-decks",
-    title: "PPT & Pitch Decks",
-    categories: ["PPT & Pitch Decks"],
-    bookService: "PPT & Pitch Decks",
-    icon: "presentation",
-    top: "#d97706",
-    bot: "#451a03",
-    glow: "rgba(251, 191, 36, 0.52)",
-    desc: "Investor-ready startup decks and corporate presentations with sharp narrative structure, charts, and animated slides.",
-    highlights: ["Startup Investor Pitch Decks", "Corporate Presentations", "Custom Infographics & Charts", "Clean Animated Slides"]
-  },
-  {
-    id: "hackathon-projects",
-    title: "Hackathon Projects",
-    categories: ["Hackathon Projects"],
-    bookService: "Hackathon Projects",
-    icon: "trophy",
-    top: "#0891b2",
-    bot: "#083344",
-    glow: "rgba(56, 189, 248, 0.52)",
-    desc: "Rapidly built full-stack software prototypes and working AI/Web MVPs ready for live judging demos and showcases.",
-    highlights: ["Full-Stack Software Prototypes", "AI & Web App MVPs", "Live Demo Deployment", "Technical Documentation"]
+    id: "settings",
+    title: "Settings",
+    desc: "Switch Dark/Light mode, language & info",
+    finish: "espresso",
+    icon: "settings",
+    targetView: "settings"
   }
 ];
 
-const EXTRA_DOOR_PALETTES = [
-  { top: "#4f46e5", bot: "#1e1b4b", glow: "rgba(129, 140, 248, 0.52)" },
-  { top: "#c026d3", bot: "#4a044e", glow: "rgba(232, 121, 249, 0.52)" },
-  { top: "#0d9488", bot: "#042f2e", glow: "rgba(45, 212, 191, 0.5)" },
-  { top: "#ca8a04", bot: "#422006", glow: "rgba(250, 204, 21, 0.52)" }
-];
-
-let activeDoorObj = null;
-let doorOpenTimer = null;
-
-function getAllDoors() {
-  const covered = new Set();
-  CORE_DOORS.forEach((d) => d.categories.forEach((c) => covered.add(c.toLowerCase())));
-
-  const customCats = [];
-  const seenExtra = new Set();
-  [...loadCustomCategories(), ...cloudProjects.map((p) => p.category).filter(Boolean)].forEach((cat) => {
-    const clean = String(cat).trim();
-    const low = clean.toLowerCase();
-    if (!clean || low === "all" || covered.has(low) || seenExtra.has(low)) return;
-    seenExtra.add(low);
-    customCats.push(clean);
-  });
-
-  const extraDoors = customCats.map((cat, idx) => {
-    const pal = EXTRA_DOOR_PALETTES[idx % EXTRA_DOOR_PALETTES.length];
-    return {
-      id: `custom-${cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
-      title: cat,
-      categories: [cat],
-      bookService: cat,
-      icon: "sparkles",
-      top: pal.top,
-      bot: pal.bot,
-      glow: pal.glow,
-      desc: `Explore our creative showcase and live projects inside ${cat}.`,
-      highlights: ["Custom Creative Solutions", "High-Impact Execution", "Tailored Brand Finish", "Dedicated Founder Support"]
-    };
-  });
-
-  return [...CORE_DOORS, ...extraDoors];
-}
+let doorSwingTimer = null;
 
 function renderHomeDoors() {
   const grid = document.getElementById("doorsGrid");
   if (!grid) return;
 
-  const doors = getAllDoors();
-  grid.innerHTML = doors
-    .map(
-      (door) => `
-      <button
-        type="button"
-        class="door-item"
-        role="listitem"
-        data-door-id="${door.id}"
-        style="--door-top:${door.top}; --door-bot:${door.bot}; --door-glow:${door.glow};"
-        aria-label="Open ${door.title} door"
-      >
-        <div class="door-frame">
-          <div class="door-portal" aria-hidden="true">
-            <span class="door-portal-spark"></span>
+  grid.innerHTML = ARCH_DOORS.map(
+    (door) => `
+    <button
+      type="button"
+      class="door-item"
+      role="listitem"
+      data-finish="${door.finish}"
+      data-door-target="${door.targetView}"
+      aria-label="Open ${door.title}: ${door.desc}"
+    >
+      <span class="door-crown" aria-hidden="true"></span>
+      <div class="door-frame">
+        <div class="door-portal" aria-hidden="true">
+          <span class="door-portal-beam"></span>
+        </div>
+        <div class="door-hinges" aria-hidden="true">
+          <span class="door-hinge"></span>
+          <span class="door-hinge"></span>
+          <span class="door-hinge"></span>
+        </div>
+        <div class="door-leaf">
+          <div class="door-panel-bevel door-panel-top">
+            <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
+            <span class="door-nameplate">${door.title}</span>
           </div>
-          <div class="door-leaf">
-            <div class="door-panel-box door-panel-top">
-              <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
-              <span class="door-nameplate">${door.title}</span>
+
+          <div class="door-hardware" aria-hidden="true">
+            <div class="door-escutcheon">
+              <span class="door-lever"></span>
+              <span class="door-keyhole"></span>
             </div>
-            <div class="door-handle-wrap" aria-hidden="true">
-              <div class="door-handle-plate">
-                <span class="door-handle-knob"></span>
-              </div>
-            </div>
-            <div class="door-panel-box door-panel-bottom">
-              <span class="door-hint-label">Tap to open</span>
-            </div>
+          </div>
+
+          <div class="door-panel-bevel door-panel-bottom">
+            <p class="door-tagline">${door.desc}</p>
+            <span class="door-open-pill">Tap to Open &rarr;</span>
           </div>
         </div>
-        <span class="door-shadow" aria-hidden="true"></span>
-      </button>`
-    )
-    .join("");
+      </div>
+      <span class="door-threshold" aria-hidden="true"></span>
+      <span class="door-floor-glow" aria-hidden="true"></span>
+    </button>`
+  ).join("");
 
-  grid.querySelectorAll("[data-door-id]").forEach((btn) => {
+  grid.querySelectorAll("[data-door-target]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const door = doors.find((d) => d.id === btn.getAttribute("data-door-id"));
-      if (!door) return;
-      grid.querySelectorAll(".door-item").forEach((el) => el.classList.remove("is-opening"));
+      const targetView = btn.getAttribute("data-door-target");
+      if (!targetView) return;
+
+      grid.querySelectorAll(".door-item.is-opening").forEach((el) => el.classList.remove("is-opening"));
       btn.classList.add("is-opening");
-      if (doorOpenTimer) clearTimeout(doorOpenTimer);
-      doorOpenTimer = setTimeout(() => {
-        openDoorRoom(door);
-      }, 420);
+
+      if (doorSwingTimer) clearTimeout(doorSwingTimer);
+      doorSwingTimer = setTimeout(() => {
+        switchView(targetView);
+        setTimeout(() => btn.classList.remove("is-opening"), 360);
+      }, 540);
     });
   });
-}
-
-function renderDoorProjects(door) {
-  const projEl = document.getElementById("doorRoomProjects");
-  if (!projEl || !door) return;
-
-  const matchSet = new Set(door.categories.map((c) => c.toLowerCase()));
-  const matching = cloudProjects.filter((p) => matchSet.has(String(p.category || "").toLowerCase()));
-
-  if (!matching.length) {
-    projEl.innerHTML = `<div class="door-empty-note">Live projects for ${door.title} will appear here as soon as they are published to Firebase.</div>`;
-    return;
-  }
-
-  projEl.innerHTML = matching
-    .map((item) => {
-      const src = getMediaSrc(item);
-      const isVideo = item.mediaType === "video" || item.mediaType === "session-video";
-      const thumb = src
-        ? isVideo
-          ? `<video src="${src}" muted playsinline preload="metadata"></video>`
-          : `<img src="${src}" alt="${item.title}" loading="lazy" />`
-        : `<span>${item.category}</span>`;
-
-      return `
-      <button type="button" class="door-proj-card" data-door-proj="${item.id}">
-        <div class="door-proj-thumb">${thumb}</div>
-        <div class="door-proj-body">
-          <span class="door-proj-title">${item.title}</span>
-          <span class="door-proj-cat">${item.category}</span>
-        </div>
-      </button>`;
-    })
-    .join("");
-
-  projEl.querySelectorAll("[data-door-proj]").forEach((card) => {
-    card.addEventListener("click", () => {
-      const item = matching.find((p) => p.id === card.getAttribute("data-door-proj"));
-      if (item) openProjectModal(item);
-    });
-  });
-}
-
-function openDoorRoom(door) {
-  const overlay = document.getElementById("doorRoomOverlay");
-  const card = document.getElementById("doorRoomCard");
-  if (!overlay || !card || !door) return;
-
-  activeDoorObj = door;
-  card.style.setProperty("--room-glow", door.glow);
-
-  const iconEl = document.getElementById("doorRoomIcon");
-  if (iconEl) iconEl.innerHTML = ICONS[door.icon] || ICONS.sparkles;
-
-  const titleEl = document.getElementById("doorRoomTitle");
-  if (titleEl) titleEl.textContent = door.title;
-
-  const descEl = document.getElementById("doorRoomDesc");
-  if (descEl) descEl.textContent = door.desc;
-
-  const hiEl = document.getElementById("doorRoomHighlights");
-  if (hiEl) {
-    hiEl.innerHTML = (door.highlights || []).map((h) => `<li>${h}</li>`).join("");
-  }
-
-  renderDoorProjects(door);
-
-  overlay.hidden = false;
-  overlay.setAttribute("aria-hidden", "false");
-  requestAnimationFrame(() => overlay.classList.add("open"));
-}
-
-function refreshActiveDoorRoom() {
-  if (activeDoorObj) renderDoorProjects(activeDoorObj);
-}
-
-function closeDoorRoom() {
-  const overlay = document.getElementById("doorRoomOverlay");
-  if (!overlay) return;
-  overlay.classList.remove("open");
-  overlay.setAttribute("aria-hidden", "true");
-  setTimeout(() => {
-    if (!overlay.classList.contains("open")) overlay.hidden = true;
-  }, 320);
-  document.querySelectorAll(".door-item.is-opening").forEach((el) => el.classList.remove("is-opening"));
-  activeDoorObj = null;
 }
 
 function initHomeDoors() {
   renderHomeDoors();
-
-  document.getElementById("backToDoorsBtn")?.addEventListener("click", closeDoorRoom);
-  document.getElementById("doorRoomBackdrop")?.addEventListener("click", closeDoorRoom);
-
-  document.getElementById("doorBookBtn")?.addEventListener("click", () => {
-    const svc = activeDoorObj ? activeDoorObj.bookService : "";
-    closeDoorRoom();
-    switchView("contact");
-    const select = document.getElementById("serviceSelect");
-    if (select && svc) {
-      select.value = svc;
-      select.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-
   document.getElementById("heroScrollCue")?.addEventListener("click", (e) => {
     e.preventDefault();
     document.getElementById("doorsSection")?.scrollIntoView({ behavior: "smooth" });
   });
 }
 
-/* ============================================================
-   INIT (Safe for ES Module timing when DOMContentLoaded already fired)
-   ============================================================ */
 function initApp() {
   initAntiCopyProtection();
   initBackToAdminPill();
