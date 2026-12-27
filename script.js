@@ -2188,84 +2188,144 @@ function renderTeam() {
 }
 
 /* ============================================================
-   FOUNDER STYLIZED MALE TECH-CREATOR AVATARS & VOICE INTROS
-   (Web Speech API male voice + animated soundwave equalizer)
+   FOUNDER SIDE-STANDING TALKING MALE PRESENTER & PHONETIC VOICE INTROS
+   (Lip-sync mouth, head nods, hand gestures • Phonetic names in audio ONLY)
    ============================================================ */
 const FOUNDER_VOICE_SCRIPTS = {
   "Mohammed Faizal":
-    "Hi, I'm Mohammed Faizal, Co-Founder of Arivex Studio, specializing in Web and App Development. I architect custom websites, full-stack web applications, and high-performance mobile apps.",
+    "Hi, I am Muhammed Faizal, Co-Founder of Arivex Studio, specializing in Web and App Development. I architect custom websites, full-stack web applications, and high-performance mobile apps.",
   "Jayapal":
-    "Hi, I'm Jayapal, Co-Founder of Arivex Studio, specializing in Web and App Development. I craft sleek user interfaces, responsive web platforms, and scalable full-stack solutions.",
+    "Hi, I am Jaya-paal, Co-Founder of Arivex Studio, specializing in Web and App Development. I craft sleek user interfaces, responsive web platforms, and scalable full-stack solutions.",
   "Rajashekar":
-    "Hi, I'm Rajashekar, Co-Founder of Arivex Studio, specializing in AI Video Generation and AI Ad Videos. I produce next-generation AI commercial ads and cinematic brand visuals.",
+    "Hi, I am Raja-shekhar, Co-Founder of Arivex Studio, specializing in AI Video Generation and AI Ad Videos. I produce next-generation AI commercial ads and cinematic brand visuals.",
   "Lingeshwaran":
-    "Hi, I'm Lingeshwaran, Co-Founder of Arivex Studio, specializing in Creative Video Editing. I deliver high-retention Reels, YouTube videos, motion graphics, and color grading.",
+    "Hi, I am Lingesh-waran, Co-Founder of Arivex Studio, specializing in Creative Video Editing. I deliver high-retention Reels, YouTube videos, motion graphics, and color grading.",
   "Mothi":
-    "Hi, I'm Mothi, Co-Founder of Arivex Studio, specializing in Photo Editing and Visual Retouching. I craft studio-grade photo retouching, thumbnails, and luxury brand designs."
+    "Hi, I am Mothy, Co-Founder of Arivex Studio, specializing in Photo Editing and Visual Retouching. I craft studio-grade photo retouching, thumbnails, and luxury brand designs."
 };
 
-function buildFounderAvatarSvg(name) {
+function buildFounderPresenterSvg(name) {
   const hasGlasses = name === "Mohammed Faizal" || name === "Rajashekar";
   const hasHeadset = name === "Lingeshwaran";
   const hairPath =
     name === "Jayapal"
-      ? "M29 44c0-17 9-26 21-26s21 9 21 26c-4-7-10-12-21-12s-17 5-21 12z"
+      ? "M95 72c0-28 15-42 35-42s35 14 35 42c-7-12-17-19-35-19s-28 7-35 19z"
       : name === "Mothi"
-        ? "M28 46c-1-16 8-28 22-28 13 0 22 10 22 27-5-10-12-15-21-14-9 0-17 5-23 15z"
-        : "M28 45c0-16 9-27 22-27 14 0 22 11 22 27-4-9-11-14-22-14-10 0-18 5-22 14z";
+        ? "M93 75c-1-27 14-46 37-46 22 0 36 17 37 45-8-16-20-23-35-22-16 0-29 8-39 23z"
+        : "M93 73c0-27 15-44 37-44 23 0 37 18 37 44-7-14-18-22-37-22-17 0-30 8-37 22z";
 
   return `
-    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <svg viewBox="0 0 260 360" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id="fa-gold" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#FFF4CE"/>
+        <linearGradient id="pr-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF4D0"/>
           <stop offset="52%" stop-color="#D4AF37"/>
           <stop offset="100%" stop-color="#8C6209"/>
         </linearGradient>
-        <linearGradient id="fa-jacket" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#222129"/>
+        <linearGradient id="pr-suit" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#292832"/>
+          <stop offset="55%" stop-color="#141319"/>
+          <stop offset="100%" stop-color="#0B0A0F"/>
+        </linearGradient>
+        <linearGradient id="pr-shirt" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1F1D24"/>
           <stop offset="100%" stop-color="#0D0C10"/>
         </linearGradient>
-        <linearGradient id="fa-skin" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#E7BA92"/>
-          <stop offset="100%" stop-color="#C69268"/>
+        <linearGradient id="pr-skin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#EAC09A"/>
+          <stop offset="100%" stop-color="#C69167"/>
+        </linearGradient>
+        <linearGradient id="pr-pants" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1A1922"/>
+          <stop offset="100%" stop-color="#09090D"/>
         </linearGradient>
       </defs>
-      <circle cx="50" cy="50" r="46" fill="none" stroke="url(#fa-gold)" stroke-width="1" opacity="0.35"/>
-      <!-- Shoulders / Luxury Tech Blazer -->
-      <path d="M16 100c2-19 15-31 34-31s32 12 34 31H16z" fill="url(#fa-jacket)"/>
-      <path d="M40 69l10 15 10-15" stroke="url(#fa-gold)" stroke-width="2" stroke-linejoin="round"/>
+
+      <!-- Legs / Tailored Dark Trousers -->
+      <path d="M98 286h28l4 64c0 4-3 7-7 7h-22c-4 0-7-3-7-7l4-64z" fill="url(#pr-pants)"/>
+      <path d="M134 286h28l4 64c0 4-3 7-7 7h-22c-4 0-7-3-7-7l4-64z" fill="url(#pr-pants)"/>
+
+      <!-- Torso / Luxury Dark & Gold Studio Blazer -->
+      <path d="M84 156c6-12 22-22 46-22s40 10 46 22l10 132c0 6-5 10-11 10H85c-6 0-11-4-11-10l10-132z" fill="url(#pr-suit)" stroke="rgba(212,175,55,0.28)" stroke-width="1.2"/>
+      <!-- Inner Crew Tee -->
+      <path d="M111 142h38l8 144h-54l8-144z" fill="url(#pr-shirt)"/>
+      <!-- Gold-Piped Blazer Lapels -->
+      <path d="M111 142l19 66-22-48 3-18z" fill="#1F1E27" stroke="url(#pr-gold)" stroke-width="1.3"/>
+      <path d="M149 142l-19 66 22-48-3-18z" fill="#1F1E27" stroke="url(#pr-gold)" stroke-width="1.3"/>
+      <!-- Gold Pocket Square & Belt Buckle -->
+      <polygon points="154,192 169,192 164,183 157,187" fill="url(#pr-gold)"/>
+      <rect x="116" y="274" width="28" height="10" rx="2.5" fill="url(#pr-gold)"/>
+      <rect x="122" y="276.5" width="16" height="5" rx="1.2" fill="#111015"/>
+
+      <!-- Left Articulated Arm & Hand (Gestures while speaking) -->
+      <g class="pres-arm-left">
+        <path d="M88 158c-14 8-22 24-24 52l-3 28c-1 8 4 14 12 14h6c7 0 13-5 13-12l4-46" fill="url(#pr-suit)" stroke="rgba(212,175,55,0.22)" stroke-width="1.1"/>
+        <path d="M62 242c-6 4-10 12-7 19 3 7 11 9 18 5 6-3 10-12 7-19l-18-5z" fill="url(#pr-skin)"/>
+      </g>
+
+      <!-- Right Articulated Arm & Presenting Hand (Explains while speaking) -->
+      <g class="pres-arm-right">
+        <path d="M172 158c15 8 24 26 26 52l3 24c1 8-5 14-12 14h-6c-7 0-12-5-13-12l-5-44" fill="url(#pr-suit)" stroke="rgba(212,175,55,0.22)" stroke-width="1.1"/>
+        <path d="M198 238c8 1 14 8 13 15-1 8-9 12-16 10-7-2-11-9-9-17l12-8z" fill="url(#pr-skin)"/>
+        <!-- Subtle Gold Watch Band -->
+        <rect x="176" y="232" width="16" height="4.5" rx="1.8" fill="url(#pr-gold)"/>
+      </g>
+
       <!-- Neck -->
-      <rect x="43" y="59" width="14" height="14" rx="5" fill="url(#fa-skin)"/>
-      <!-- Ears -->
-      <circle cx="29" cy="48" r="4.5" fill="#D5A379"/>
-      <circle cx="71" cy="48" r="4.5" fill="#D5A379"/>
-      <!-- Stylized Young Male Face -->
-      <path d="M31 44c0-13 8.5-21 19-21s19 8 19 21c0 12.5-8 21-19 21s-19-8.5-19-21z" fill="url(#fa-skin)"/>
-      <!-- Modern Hair -->
-      <path d="${hairPath}" fill="#17151B"/>
-      <path d="M35 28c6-5 20-7 29-2" stroke="url(#fa-gold)" stroke-width="1.2" opacity="0.45" stroke-linecap="round"/>
-      <!-- Brows & Confident Eyes -->
-      <path d="M38 42.5c2-1.4 5-1.4 7 0" stroke="#1F1A17" stroke-width="1.8" stroke-linecap="round"/>
-      <path d="M55 42.5c2-1.4 5-1.4 7 0" stroke="#1F1A17" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="42" cy="47.5" r="2.1" fill="#17151B"/>
-      <circle cx="58" cy="47.5" r="2.1" fill="#17151B"/>
-      <!-- Subtle Friendly Smile -->
-      <path d="M44 56.5c3 2.4 9 2.4 12 0" stroke="#7A492F" stroke-width="1.9" stroke-linecap="round"/>
-      ${
-        hasGlasses
-          ? `<rect x="36" y="43.5" width="11.5" height="8" rx="3" stroke="url(#fa-gold)" stroke-width="1.6" fill="rgba(255,255,255,0.06)"/>
-             <rect x="52.5" y="43.5" width="11.5" height="8" rx="3" stroke="url(#fa-gold)" stroke-width="1.6" fill="rgba(255,255,255,0.06)"/>
-             <line x1="47.5" y1="47" x2="52.5" y2="47" stroke="url(#fa-gold)" stroke-width="1.5"/>`
-          : ""
-      }
-      ${
-        hasHeadset
-          ? `<path d="M26 48a24 24 0 0 1 48 0" stroke="url(#fa-gold)" stroke-width="2.4" fill="none"/>
-             <rect x="23" y="44" width="6" height="11" rx="3" fill="url(#fa-gold)"/>
-             <rect x="71" y="44" width="6" height="11" rx="3" fill="url(#fa-gold)"/>`
-          : ""
-      }
+      <rect x="119" y="114" width="22" height="28" rx="8" fill="url(#pr-skin)"/>
+
+      <!-- Articulated Head (Nods gently while speaking) -->
+      <g class="pres-head">
+        <!-- Ears -->
+        <ellipse cx="94" cy="82" rx="7" ry="10" fill="#D4A076"/>
+        <ellipse cx="166" cy="82" rx="7" ry="10" fill="#D4A076"/>
+        <!-- Sculpted Face -->
+        <path d="M98 76c0-22 14-35 32-35s32 13 32 35c0 22-14 40-32 40s-32-18-32-40z" fill="url(#pr-skin)"/>
+        <!-- Modern Hair -->
+        <path d="${hairPath}" fill="#16141A"/>
+        <path d="M107 44c10-7 32-9 47-2" stroke="url(#pr-gold)" stroke-width="1.3" opacity="0.5" stroke-linecap="round"/>
+
+        <!-- Eyebrows -->
+        <path d="M109 73c4-2.5 9-2.5 13 0" stroke="#1F1915" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M138 73c4-2.5 9-2.5 13 0" stroke="#1F1915" stroke-width="2.4" stroke-linecap="round"/>
+
+        <!-- Eyes + Subtle Blink -->
+        <circle cx="115.5" cy="81" r="3.4" fill="#17151B"/>
+        <circle cx="116.8" cy="79.8" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+        <circle cx="144.5" cy="81" r="3.4" fill="#17151B"/>
+        <circle cx="145.8" cy="79.8" r="1.1" fill="#FFFFFF" opacity="0.85"/>
+        <line class="pres-eyelid" x1="110" y1="81" x2="121" y2="81" stroke="#C69167" stroke-width="6.5" stroke-linecap="round"/>
+        <line class="pres-eyelid" x1="139" y1="81" x2="150" y2="81" stroke="#C69167" stroke-width="6.5" stroke-linecap="round"/>
+
+        <!-- Nose -->
+        <path d="M130 82v10c-2 2-4 2-6 1" stroke="#A87450" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Calm Confident Smile (Shown when idle) -->
+        <path class="pres-mouth-smile" d="M118 99c6 5 18 5 24 0" stroke="#7A482F" stroke-width="2.6" stroke-linecap="round"/>
+
+        <!-- Dynamic Talking Lip-Sync Mouth (Shown while speaking) -->
+        <g class="pres-mouth-talk">
+          <ellipse cx="130" cy="100" rx="10.5" ry="6.2" fill="#5D2421"/>
+          <path d="M122 97.5h16c-1 2.2-3 3.2-8 3.2s-7-1-8-3.2z" fill="#FAF6F0"/>
+          <ellipse cx="130" cy="103.5" rx="6" ry="2.4" fill="#C46A62"/>
+        </g>
+
+        ${
+          hasGlasses
+            ? `<rect x="105.5" y="74.5" width="19" height="12.5" rx="4.5" stroke="url(#pr-gold)" stroke-width="2" fill="rgba(255,255,255,0.06)"/>
+               <rect x="135.5" y="74.5" width="19" height="12.5" rx="4.5" stroke="url(#pr-gold)" stroke-width="2" fill="rgba(255,255,255,0.06)"/>
+               <line x1="124.5" y1="80" x2="135.5" y2="80" stroke="url(#pr-gold)" stroke-width="1.9"/>`
+            : ""
+        }
+        ${
+          hasHeadset
+            ? `<path d="M90 80a40 40 0 0 1 80 0" stroke="url(#pr-gold)" stroke-width="3.2" fill="none"/>
+               <rect x="85" y="73" width="9" height="18" rx="4" fill="url(#pr-gold)"/>
+               <rect x="166" y="73" width="9" height="18" rx="4" fill="url(#pr-gold)"/>
+               <path d="M89 88c2 14 14 18 28 16" stroke="url(#pr-gold)" stroke-width="1.8" stroke-linecap="round"/>`
+            : ""
+        }
+      </g>
     </svg>`;
 }
 
@@ -2274,17 +2334,24 @@ const REPLAY_ICON_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentCol
 
 let activeFounderScript = "";
 let hasPlayedFounderOnce = false;
+let boundaryPulseTimer = null;
 
 function setVoiceBtnState(state) {
   const btn = document.getElementById("founderVoiceBtn");
   const icon = document.getElementById("founderVoiceIcon");
   const label = document.getElementById("founderVoiceLabel");
+  const stage = document.getElementById("founderPresenterStage");
   if (!btn || !label) return;
 
-  btn.classList.toggle("is-speaking", state === "speaking");
-  btn.setAttribute("aria-pressed", String(state === "speaking"));
+  const speaking = state === "speaking";
+  btn.classList.toggle("is-speaking", speaking);
+  btn.setAttribute("aria-pressed", String(speaking));
+  if (stage) {
+    stage.classList.toggle("is-speaking", speaking);
+    if (!speaking) stage.classList.remove("is-boundary-pop");
+  }
 
-  if (state === "speaking") {
+  if (speaking) {
     label.textContent = "Speaking...";
   } else if (state === "replay") {
     label.textContent = "Replay Audio";
@@ -2296,6 +2363,10 @@ function setVoiceBtnState(state) {
 }
 
 function stopFounderSpeech() {
+  if (boundaryPulseTimer) {
+    clearTimeout(boundaryPulseTimer);
+    boundaryPulseTimer = null;
+  }
   try {
     if ("speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -2335,12 +2406,19 @@ function playFounderSpeech() {
     const voice = pickMaleVoice();
     if (voice) utter.voice = voice;
     utter.lang = "en-US";
-    utter.rate = 0.98;
+    utter.rate = 0.96;
     utter.pitch = 0.94;
 
     utter.onstart = () => {
       hasPlayedFounderOnce = true;
       setVoiceBtnState("speaking");
+    };
+    utter.onboundary = () => {
+      const stage = document.getElementById("founderPresenterStage");
+      if (!stage || !stage.classList.contains("is-speaking")) return;
+      stage.classList.add("is-boundary-pop");
+      if (boundaryPulseTimer) clearTimeout(boundaryPulseTimer);
+      boundaryPulseTimer = setTimeout(() => stage.classList.remove("is-boundary-pop"), 95);
     };
     utter.onend = () => setVoiceBtnState("replay");
     utter.onerror = () => setVoiceBtnState(hasPlayedFounderOnce ? "replay" : "idle");
@@ -2361,24 +2439,21 @@ function openFounderModal(member) {
   hasPlayedFounderOnce = false;
   activeFounderScript =
     FOUNDER_VOICE_SCRIPTS[member.name] ||
-    `Hi, I'm ${member.name}, Co-Founder of Arivex Studio, specializing in ${member.role}. ${member.bio || ""}`;
+    `Hi, I am ${member.name}, Co-Founder of Arivex Studio, specializing in ${member.role}. ${member.bio || ""}`;
 
   const setText = (id, val) => {
     const el = document.getElementById(id);
     if (el) el.textContent = val;
   };
 
-  const avatarEl = document.getElementById("founderModalAvatar");
-  if (avatarEl) avatarEl.innerHTML = buildFounderAvatarSvg(member.name || "");
+  const figureEl = document.getElementById("founderPresenterFigure");
+  if (figureEl) figureEl.innerHTML = buildFounderPresenterSvg(member.name || "");
 
   setText("founderModalBadge", member.badge || "Co-Founder");
   setText("founderModalName", member.name || "");
   setText("founderModalRole", `${member.badge || "Co-Founder"} — ${member.role || ""}`);
   setText("founderModalBio", member.bio || member.focus || "");
   setVoiceBtnState("idle");
-
-  const iconEl = document.getElementById("founderModalIcon");
-  if (iconEl) iconEl.innerHTML = ICONS[member.icon] || ICONS.sparkles;
 
   const expEl = document.getElementById("founderModalExpertise");
   if (expEl) {

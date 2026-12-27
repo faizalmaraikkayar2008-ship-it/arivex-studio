@@ -715,46 +715,51 @@
     </div>
   </div>
 
-  <!-- Founder Detail 3D Scale-Zoom Modal -->
+  <!-- Founder Detail 3D Scale-Zoom Modal (2-Column Split Stage: Talking Presenter + Card) -->
   <div class="modal founder-modal" id="founderModal" role="dialog" aria-modal="true" aria-labelledby="founderModalName" aria-hidden="true">
     <div class="modal-backdrop founder-modal-backdrop" id="founderModalBackdrop"></div>
-    <div class="modal-dialog founder-modal-dialog">
-      <button type="button" class="modal-close ripple-btn" id="founderModalClose" aria-label="Close founder details">
-        <span data-icon="close" aria-hidden="true"></span>
-      </button>
+    <div class="founder-modal-stage">
+      <!-- Left / Side Stage: Tall Standing Male Tech Presenter Character -->
+      <div class="founder-presenter-stage" id="founderPresenterStage" aria-hidden="true">
+        <div class="presenter-rim-glow"></div>
+        <div class="presenter-figure" id="founderPresenterFigure"></div>
+        <span class="presenter-floor-shadow"></span>
+      </div>
 
-      <div class="founder-modal-body">
-        <div class="founder-avatar-wrap" aria-hidden="true">
-          <div class="founder-avatar-badge" id="founderModalAvatar"></div>
-          <span class="team-crest-icon founder-modal-icon" id="founderModalIcon"></span>
-        </div>
-
-        <span class="founder-pill" id="founderModalBadge">Co-Founder</span>
-        <h3 class="founder-modal-name" id="founderModalName">Founder Name</h3>
-        <span class="team-role-pill founder-modal-role" id="founderModalRole">Specialty</span>
-
-        <button
-          type="button"
-          class="founder-voice-btn ripple-btn"
-          id="founderVoiceBtn"
-          aria-pressed="false"
-          aria-label="Listen to founder voice introduction"
-        >
-          <span class="voice-icon" id="founderVoiceIcon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          </span>
-          <span class="voice-eq" aria-hidden="true">
-            <span></span><span></span><span></span><span></span>
-          </span>
-          <span id="founderVoiceLabel">Listen Intro</span>
+      <!-- Right Stage: Clean Luxury Founder Detail Card (NO top small circle avatar) -->
+      <div class="modal-dialog founder-modal-dialog">
+        <button type="button" class="modal-close ripple-btn" id="founderModalClose" aria-label="Close founder details">
+          <span data-icon="close" aria-hidden="true"></span>
         </button>
 
-        <div class="founder-modal-divider" aria-hidden="true"></div>
-        <p class="founder-modal-bio" id="founderModalBio"></p>
+        <div class="founder-modal-body">
+          <span class="founder-pill" id="founderModalBadge">Co-Founder</span>
+          <h3 class="founder-modal-name" id="founderModalName">Founder Name</h3>
+          <span class="team-role-pill founder-modal-role" id="founderModalRole">Specialty</span>
 
-        <div class="founder-expertise-wrap">
-          <span class="founder-expertise-label">Core Expertise</span>
-          <div class="founder-expertise-list" id="founderModalExpertise"></div>
+          <button
+            type="button"
+            class="founder-voice-btn ripple-btn"
+            id="founderVoiceBtn"
+            aria-pressed="false"
+            aria-label="Listen to founder voice introduction"
+          >
+            <span class="voice-icon" id="founderVoiceIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            </span>
+            <span class="voice-eq" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+            <span id="founderVoiceLabel">Listen Intro</span>
+          </button>
+
+          <div class="founder-modal-divider" aria-hidden="true"></div>
+          <p class="founder-modal-bio" id="founderModalBio"></p>
+
+          <div class="founder-expertise-wrap">
+            <span class="founder-expertise-label">Core Expertise</span>
+            <div class="founder-expertise-list" id="founderModalExpertise"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -767,6 +772,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=34"></script>
+  <script type="module" src="./script.js?v=35"></script>
 </body>
 </html>
