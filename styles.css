@@ -1785,6 +1785,156 @@ html[data-theme="light"] .inbox-item.unread {
   background: radial-gradient(ellipse at 50% 50%, rgba(3, 3, 5, 0.08) 28%, rgba(2, 2, 4, 0.78) 100%);
 }
 
+/* ============================================================
+   HOME-ONLY INTRO: SINGLE 'A', SWARMING CURSORS & WIREFRAME PRINT
+   (Zero changes to .hero-3d-title animation or any other section)
+   ============================================================ */
+.home-intro-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, #100e0a 0%, #040406 62%, #020203 100%);
+  opacity: 0;
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-playing .home-intro-backdrop {
+  opacity: 1;
+}
+
+.home-intro-letter-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: var(--nav-height);
+  opacity: 0;
+  transform: scale(0.84);
+  filter: blur(10px);
+  transition: opacity 640ms cubic-bezier(0.22, 1, 0.36, 1), transform 700ms cubic-bezier(0.22, 1, 0.36, 1), filter 640ms ease;
+}
+
+.view-home.is-intro-playing .home-intro-letter-wrap {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.view-home.is-intro-dissolve .home-intro-letter-wrap {
+  opacity: 0;
+  transform: scale(0.72);
+  filter: blur(14px);
+}
+
+.home-intro-ring {
+  position: absolute;
+  width: clamp(180px, 28vw, 290px);
+  height: clamp(180px, 28vw, 290px);
+  border-radius: 50%;
+  border: 1px solid rgba(244, 212, 124, 0.42);
+  box-shadow:
+    0 0 42px rgba(212, 175, 55, 0.24),
+    inset 0 0 32px rgba(56, 189, 248, 0.1);
+  animation: introRingPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes introRingPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.65; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+
+.home-intro-letter {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: clamp(6.4rem, 17vw, 12.8rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, #fff5d0 0%, #f4d47c 26%, #d4af37 54%, #9e7312 80%, #f8e4a8 100%);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 26px rgba(212, 175, 55, 0.72))
+    drop-shadow(0 0 60px rgba(244, 212, 124, 0.34));
+  animation: introASheen 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes introASheen {
+  from { background-position: 0% 50%; transform: scale(0.985); }
+  to { background-position: 100% 50%; transform: scale(1.015); }
+}
+
+/* Cursor Swarm + Wireframe Canvas (high z-index during intro, drops behind hero for ambient drift) */
+.home-cursor-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.view-home.is-intro-playing .home-cursor-canvas,
+.view-home.is-intro-printing .home-cursor-canvas {
+  z-index: 6;
+}
+
+/* Keep hero hidden during pure 'A' swarm, then smoothly reveal as wireframes print */
+.view-home.is-intro-playing:not(.is-intro-printing) .hero-center-stage {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.view-home .hero-center-stage {
+  transition: opacity 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-printing .hero-center-stage {
+  opacity: 1;
+}
+
+.view-home.is-intro-printing .hero-sub-badge,
+.view-home.is-intro-printing .hero-explore-btn {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.view-home .hero-sub-badge,
+.view-home .hero-explore-btn {
+  transition: opacity 600ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.view-home.is-intro-reveal-sub .hero-sub-badge,
+.view-home.is-intro-reveal-cta .hero-explore-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Light Mode compatibility for Home-Only Intro */
+html[data-theme="light"] .home-intro-backdrop {
+  background: radial-gradient(ellipse at 50% 50%, #fffdf8 0%, #f5f0e5 65%, #ede5d4 100%);
+}
+
+html[data-theme="light"] .home-intro-letter {
+  background: linear-gradient(135deg, #7c5607 0%, #c99a24 38%, #1e1a12 62%, #b68618 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(197, 155, 39, 0.42));
+}
+
+html[data-theme="light"] .home-intro-ring {
+  border-color: rgba(176, 128, 22, 0.52);
+  box-shadow: 0 0 36px rgba(197, 155, 39, 0.22);
+}
+
 /* Weightless Floating Levitation Animation */
 .float-levitate {
   animation: weightlessBob 3.8s ease-in-out infinite;

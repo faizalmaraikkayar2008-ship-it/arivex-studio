@@ -2575,8 +2575,360 @@ function initBackToAdminPill() {
 }
 
 /* ============================================================
-   INIT (Safe for ES Module timing when DOMContentLoaded already fired)
+   HOME-ONLY INTRO: SINGLE 'A' -> 28 SWARMING CURSOR ARROWS
+   -> LIVE WIREFRAME PRINTING -> AMBIENT FLOATING ARROWS
+   (Leaves .hero-3d-title animation & all other tabs untouched)
    ============================================================ */
+function initHomeCursorIntro() {
+  const home = document.getElementById("home");
+  const canvas = document.getElementById("homeCursorCanvas");
+  if (!home || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const finishImmediately = () => {
+    home.classList.remove("is-intro-playing", "is-intro-printing", "is-intro-dissolve", "is-intro-reveal-sub", "is-intro-reveal-cta");
+  };
+
+  if (prefersReduced) {
+    finishImmediately();
+    return;
+  }
+
+  let w = window.innerWidth;
+  let h = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = home.clientWidth || window.innerWidth;
+    h = home.clientHeight || window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  // Build blueprint wireframe rectangles dynamically around current viewport
+  const buildBlueprints = () => {
+    const cx = w * 0.5;
+    const cy = h * 0.52;
+    const isMobile = w < 720;
+    const titleW = Math.min(w * (isMobile ? 0.88 : 0.7), 920);
+    const titleH = isMobile ? 88 : 138;
+    const subW = Math.min(w * 0.62, 420);
+    const btnW = 216;
+    const btnH = 54;
+
+    const boxes = [
+      // Outer editorial viewport frame (cyan)
+      { x: 24, y: 86, w: w - 48, h: h - (isMobile ? 168 : 114), color: "cyan", delay: 0.0, dur: 0.72, tag: "VIEWPORT.GRID" },
+      // Hero title wireframe box (gold)
+      { x: cx - titleW / 2, y: cy - titleH * 0.82, w: titleW, h: titleH, color: "gold", delay: 0.14, dur: 0.68, tag: "HERO.TITLE" },
+      // Subtitle divider wireframe (cyan)
+      { x: cx - subW / 2, y: cy + titleH * 0.28, w: subW, h: 30, color: "cyan", delay: 0.34, dur: 0.52, tag: "META.BADGE" },
+      // CTA button pill wireframe (gold)
+      { x: cx - btnW / 2, y: cy + titleH * 0.62, w: btnW, h: btnH, color: "gold", delay: 0.5, dur: 0.52, tag: "ACTION.CTA" }
+    ];
+
+    if (!isMobile) {
+      boxes.push(
+        { x: 54, y: 128, w: Math.min(180, w * 0.16), h: 108, color: "cyan", delay: 0.22, dur: 0.58, tag: "MODULE.01" },
+        { x: w - Math.min(234, w * 0.16 + 54), y: 128, w: Math.min(180, w * 0.16), h: 108, color: "gold", delay: 0.26, dur: 0.58, tag: "MODULE.02" },
+        { x: 54, y: h - 168, w: Math.min(200, w * 0.17), h: 96, color: "gold", delay: 0.42, dur: 0.56, tag: "AI.AGENTS" },
+        { x: w - Math.min(254, w * 0.17 + 54), y: h - 168, w: Math.min(200, w * 0.17), h: 96, color: "cyan", delay: 0.46, dur: 0.56, tag: "RENDER.FX" }
+      );
+    }
+    return boxes;
+  };
+
+  let blueprints = buildBlueprints();
+  window.addEventListener("resize", () => { blueprints = buildBlueprints(); });
+
+  // Exact point along rectangle perimeter (0..1)
+  const rectPoint = (box, p) => {
+    const t = Math.max(0, Math.min(1, p));
+    const perim = 2 * (box.w + box.h);
+    let d = t * perim;
+    if (d <= box.w) return { x: box.x + d, y: box.y };
+    d -= box.w;
+    if (d <= box.h) return { x: box.x + box.w, y: box.y + d };
+    d -= box.h;
+    if (d <= box.w) return { x: box.x + box.w - d, y: box.y + box.h };
+    d -= box.w;
+    return { x: box.x, y: box.y + box.h - d };
+  };
+
+  // Spawn 28 sleek white/gold cursor arrows from outer edges
+  const CURSOR_COUNT = 28;
+  const cursors = Array.from({ length: CURSOR_COUNT }, (_, i) => {
+    const edge = i % 4;
+    let sx = 0, sy = 0;
+    if (edge === 0) { sx = Math.random() * w; sy = -40; }
+    else if (edge === 1) { sx = w + 40; sy = Math.random() * h; }
+    else if (edge === 2) { sx = Math.random() * w; sy = h + 40; }
+    else { sx = -40; sy = Math.random() * h; }
+
+    return {
+      x: sx,
+      y: sy,
+      angle: Math.random() * Math.PI * 2,
+      radius: 76 + (i % 5) * 28 + Math.random() * 18,
+      speed: (i % 2 === 0 ? 1 : -1) * (2.1 + Math.random() * 1.9),
+      phase: (Math.PI * 2 * i) / CURSOR_COUNT,
+      isGold: i % 3 === 0,
+      scale: 0.78 + Math.random() * 0.42,
+      boxIdx: i % blueprints.length,
+      trail: [],
+      // Ambient gentle drift vector (used after intro completes)
+      ax: Math.random() * w,
+      ay: Math.random() * h,
+      avx: (Math.random() - 0.5) * 0.42,
+      avy: (Math.random() - 0.5) * 0.34,
+      arot: -0.25 + (Math.random() - 0.5) * 0.4,
+      ambient: i < 16
+    };
+  });
+
+  // Draw authentic sleek mouse cursor arrow silhouette
+  const drawCursorArrow = (x, y, rot, scale, isGold, alpha) => {
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, 18);
+    ctx.lineTo(4.6, 13.8);
+    ctx.lineTo(8.2, 20.6);
+    ctx.lineTo(10.8, 19.2);
+    ctx.lineTo(7.2, 12.6);
+    ctx.lineTo(13, 12.6);
+    ctx.closePath();
+
+    if (isGold) {
+      ctx.fillStyle = isLight ? "#C99A24" : "#F6DC8E";
+      ctx.strokeStyle = isLight ? "#5B3E05" : "#2D2106";
+      ctx.shadowColor = "rgba(244, 212, 124, 0.7)";
+    } else {
+      ctx.fillStyle = isLight ? "#1F2937" : "#FFFFFF";
+      ctx.strokeStyle = isLight ? "#FFFFFF" : "rgba(56, 189, 248, 0.65)";
+      ctx.shadowColor = isLight ? "rgba(17, 24, 39, 0.25)" : "rgba(255, 255, 255, 0.65)";
+    }
+    ctx.shadowBlur = alpha > 0.35 ? 10 : 4;
+    ctx.lineWidth = 1.1;
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  };
+
+  // Draw progressive glowing wireframe blueprint box
+  const drawBlueprintBox = (box, progress, fadeOutAlpha) => {
+    if (progress <= 0 || fadeOutAlpha <= 0) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    const strokeMain =
+      box.color === "gold"
+        ? (isLight ? "rgba(182, 134, 24, " : "rgba(244, 212, 124, ")
+        : (isLight ? "rgba(2, 132, 199, " : "rgba(56, 189, 248, ");
+
+    const perim = 2 * (box.w + box.h);
+    const drawn = progress * perim;
+
+    ctx.save();
+    ctx.strokeStyle = `${strokeMain}${0.82 * fadeOutAlpha})`;
+    ctx.lineWidth = 1.35;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = `${strokeMain}${0.55 * fadeOutAlpha})`;
+
+    ctx.beginPath();
+    ctx.moveTo(box.x, box.y);
+    let rem = drawn;
+    const segTop = Math.min(rem, box.w);
+    ctx.lineTo(box.x + segTop, box.y);
+    rem -= segTop;
+    if (rem > 0) {
+      const segRight = Math.min(rem, box.h);
+      ctx.lineTo(box.x + box.w, box.y + segRight);
+      rem -= segRight;
+    }
+    if (rem > 0) {
+      const segBot = Math.min(rem, box.w);
+      ctx.lineTo(box.x + box.w - segBot, box.y + box.h);
+      rem -= segBot;
+    }
+    if (rem > 0) {
+      const segLeft = Math.min(rem, box.h);
+      ctx.lineTo(box.x, box.y + box.h - segLeft);
+    }
+    ctx.stroke();
+
+    // Subtle interior dashed cross-guide & corner reticles once > 35% printed
+    if (progress > 0.35) {
+      const gAlpha = Math.min(1, (progress - 0.35) / 0.4) * fadeOutAlpha;
+      ctx.shadowBlur = 0;
+      ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = `${strokeMain}${0.26 * gAlpha})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(box.x + box.w * 0.5, box.y);
+      ctx.lineTo(box.x + box.w * 0.5, box.y + box.h);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Corner ticks
+      const tk = 10;
+      ctx.strokeStyle = `${strokeMain}${0.95 * gAlpha})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(box.x, box.y + tk); ctx.lineTo(box.x, box.y); ctx.lineTo(box.x + tk, box.y);
+      ctx.moveTo(box.x + box.w - tk, box.y); ctx.lineTo(box.x + box.w, box.y); ctx.lineTo(box.x + box.w, box.y + tk);
+      ctx.moveTo(box.x, box.y + box.h - tk); ctx.lineTo(box.x, box.y + box.h); ctx.lineTo(box.x + tk, box.y + box.h);
+      ctx.moveTo(box.x + box.w - tk, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h); ctx.lineTo(box.x + box.w, box.y + box.h - tk);
+      ctx.stroke();
+
+      // Tiny technical blueprint tag
+      if (box.tag) {
+        ctx.font = "600 10px Sora, sans-serif";
+        ctx.fillStyle = `${strokeMain}${0.8 * gAlpha})`;
+        ctx.fillText(box.tag, box.x + 8, box.y - 6);
+      }
+    }
+
+    ctx.restore();
+  };
+
+  const SWARM_END = 1.25;      // 1.25s swarming around 'A'
+  const PRINT_END = 2.75;      // 1.5s wireframe printing & hero reveal
+  const FADE_END = 3.55;       // 0.8s smooth transition to ambient drift
+  let startTime = performance.now();
+  let phasePrinting = false;
+  let phaseDissolved = false;
+  let phaseSub = false;
+  let phaseCta = false;
+  let phaseDone = false;
+
+  const tick = (now) => {
+    const elapsed = (now - startTime) / 1000;
+
+    // Only draw when Home tab is active so other tabs stay 100% clean
+    if (activeView !== "home") {
+      if (!phaseDone && elapsed > 0.3) {
+        finishImmediately();
+        phaseDone = true;
+      }
+      ctx.clearRect(0, 0, w, h);
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.5;
+    const cy = h * 0.5 + 32;
+
+    if (!phaseDone) {
+      // Phase 1: Swarming & orbiting around glowing gold 'A'
+      if (elapsed < SWARM_END) {
+        cursors.forEach((c) => {
+          const ang = c.phase + elapsed * c.speed * 1.6;
+          const pull = Math.min(1, elapsed / 0.55);
+          const rr = c.radius * (1 - 0.14 * Math.sin(elapsed * 5 + c.phase));
+          const tx = cx + Math.cos(ang) * rr;
+          const ty = cy + Math.sin(ang) * (rr * 0.62);
+          c.x += (tx - c.x) * (0.09 + pull * 0.14);
+          c.y += (ty - c.y) * (0.09 + pull * 0.14);
+          c.angle = ang + Math.PI * 0.5;
+
+          c.trail.push({ x: c.x, y: c.y });
+          if (c.trail.length > 7) c.trail.shift();
+
+          if (c.trail.length > 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(c.trail[0].x, c.trail[0].y);
+            c.trail.forEach((pt) => ctx.lineTo(pt.x, pt.y));
+            ctx.strokeStyle = c.isGold ? "rgba(244,212,124,0.34)" : "rgba(56,189,248,0.28)";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+            ctx.restore();
+          }
+          drawCursorArrow(c.x, c.y, c.angle, c.scale, c.isGold, 0.94);
+        });
+      }
+      // Phase 2: Live wireframe printing & staggered dissolve of 'A' into ARIVEX STUDIO hero
+      else if (elapsed < FADE_END) {
+        const pt = elapsed - SWARM_END;
+        if (!phasePrinting) {
+          phasePrinting = true;
+          home.classList.add("is-intro-printing");
+        }
+        if (!phaseDissolved && pt > 0.25) {
+          phaseDissolved = true;
+          home.classList.add("is-intro-dissolve");
+        }
+        if (!phaseSub && pt > 0.55) {
+          phaseSub = true;
+          home.classList.add("is-intro-reveal-sub");
+        }
+        if (!phaseCta && pt > 0.85) {
+          phaseCta = true;
+          home.classList.add("is-intro-reveal-cta");
+        }
+
+        const wireAlpha = elapsed < PRINT_END ? 1 : Math.max(0, 1 - (elapsed - PRINT_END) / (FADE_END - PRINT_END));
+        blueprints.forEach((box) => {
+          const p = Math.max(0, Math.min(1, (pt - box.delay) / box.dur));
+          drawBlueprintBox(box, p, wireAlpha);
+        });
+
+        cursors.forEach((c, idx) => {
+          const box = blueprints[c.boxIdx % blueprints.length];
+          const p = Math.max(0, Math.min(1, (pt - box.delay) / box.dur));
+          const offsetP = (p + (idx % 4) * 0.015) % 1;
+          const target = rectPoint(box, p >= 1 ? 1 - ((idx * 0.13) % 0.85) : offsetP);
+          const dx = target.x - c.x;
+          const dy = target.y - c.y;
+          c.x += dx * 0.22;
+          c.y += dy * 0.22;
+          c.angle = Math.atan2(dy, dx) + Math.PI * 0.5;
+          drawCursorArrow(c.x, c.y, c.angle, c.scale * 0.96, c.isGold, 0.92 * wireAlpha + 0.14 * (1 - wireAlpha));
+        });
+
+        // Subtle background overlay release right at start of fade
+        if (elapsed >= PRINT_END - 0.15) {
+          home.classList.remove("is-intro-playing");
+        }
+      } else {
+        phaseDone = true;
+        finishImmediately();
+      }
+    } else {
+      // Phase 3: Subtle ambient cursor arrows gently drifting in Home background ONLY
+      cursors.forEach((c) => {
+        if (!c.ambient) return;
+        c.ax += c.avx;
+        c.ay += c.avy;
+        if (c.ax < -30) c.ax = w + 25;
+        if (c.ax > w + 30) c.ax = -25;
+        if (c.ay < -30) c.ay = h + 25;
+        if (c.ay > h + 30) c.ay = -25;
+
+        const driftY = Math.sin(now * 0.0008 + c.phase) * 8;
+        drawCursorArrow(c.ax, c.ay + driftY, c.arot, c.scale * 0.86, c.isGold, 0.24);
+      });
+    }
+
+    requestAnimationFrame(tick);
+  };
+
+  requestAnimationFrame(tick);
+}
 function initApp() {
   initAntiCopyProtection();
   initBackToAdminPill();
@@ -2597,6 +2949,7 @@ function initApp() {
   initZoomLock();
   initWebsiteQrCode();
   initHomeLiquidShader();
+  initHomeCursorIntro();
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
