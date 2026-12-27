@@ -2319,25 +2319,57 @@ html[data-theme="light"] .hero-logo-frame {
   border-color: #f6dc8e;
 }
 
-/* Distinct Embossed Architectural Lower Panel (Cleanly Below Lever & Keyhole Lock) */
-.door-lower-panel {
-  width: 84%;
+/* Classic Architectural Recessed Double-Beveled Rectangular Panel Molding */
+.door-classic-panel {
+  position: relative;
+  width: 80%;
   flex: 1;
-  min-height: 102px;
+  min-height: 108px;
   margin-top: 38px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 5px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.36) 0%, rgba(210, 208, 204, 0.22) 100%);
+  border-top: 2px solid rgba(0, 0, 0, 0.16);
+  border-left: 2px solid rgba(0, 0, 0, 0.14);
+  border-right: 2px solid rgba(255, 255, 255, 0.78);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 3px 3px 9px rgba(0, 0, 0, 0.12),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.72);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
 
-.door-lower-panel svg {
-  width: 100%;
-  height: 100%;
-  max-height: 132px;
-  display: block;
+/* Inner Double-Bevel & Thin Brushed-Gold Fillet Trim */
+.door-classic-panel::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border-radius: 3px;
+  border: 1px solid rgba(184, 139, 34, 0.62);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.08),
+    0 0 0 3px rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+html[data-theme="light"] .door-classic-panel {
+  background: linear-gradient(155deg, rgba(255, 248, 226, 0.04) 0%, rgba(0, 0, 0, 0.28) 100%);
+  border-top: 2px solid rgba(0, 0, 0, 0.68);
+  border-left: 2px solid rgba(0, 0, 0, 0.6);
+  border-right: 2px solid rgba(255, 242, 200, 0.14);
+  border-bottom: 2px solid rgba(255, 242, 200, 0.18);
+  box-shadow:
+    inset 3px 3px 10px rgba(0, 0, 0, 0.56),
+    inset -2px -2px 6px rgba(255, 242, 200, 0.06),
+    0 1px 0 rgba(255, 242, 200, 0.08);
+}
+
+html[data-theme="light"] .door-classic-panel::after {
+  border-color: rgba(212, 175, 55, 0.52);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.38),
+    0 0 0 3px rgba(212, 175, 55, 0.08);
 }
 
 /* Smooth In-Place Door Swing Open (All 5 Doors Remain Visible Together) */
