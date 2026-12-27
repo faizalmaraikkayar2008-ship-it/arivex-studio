@@ -65,8 +65,9 @@
   </header>
 
   <!-- ========================================================
-       GLOBAL INTERACTIVE HANGING GOLD & WOOD WIND CHIME
-       Real spring wind physics + Web Audio pentatonic chimes + Dark/Light toggle
+       GLOBAL SPIRAL CASCADING GOLD & WOOD WIND CHIME
+       S-hook mounted directly onto the horizontal header divider line
+       10 brushed-gold/bronze tubes in descending spiral + Web Audio API
        ======================================================== -->
   <button
     type="button"
@@ -78,40 +79,49 @@
     title="Hover for breeze & chimes • Click to toggle Light / Dark Mode"
   >
     <span class="chime-ambient-aura" aria-hidden="true"></span>
-    <span class="chime-top-mount" aria-hidden="true"></span>
     <svg
       class="wind-chime-svg"
       id="windChimeSvg"
-      viewBox="0 0 92 214"
+      viewBox="0 0 112 292"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="wc-wood-top" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#3E2616"/>
-          <stop offset="32%" stop-color="#7D4E2D"/>
-          <stop offset="56%" stop-color="#9E683E"/>
-          <stop offset="82%" stop-color="#5B361D"/>
-          <stop offset="100%" stop-color="#2F1B0E"/>
+        <linearGradient id="wc-hook" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#FFF4D0"/>
+          <stop offset="50%" stop-color="#D4AF37"/>
+          <stop offset="100%" stop-color="#7D5A12"/>
         </linearGradient>
-        <linearGradient id="wc-wood-rim" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#A87043"/>
-          <stop offset="100%" stop-color="#3E2412"/>
+        <linearGradient id="wc-wood-top" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#331E10"/>
+          <stop offset="28%" stop-color="#7C4D2A"/>
+          <stop offset="54%" stop-color="#A66D3E"/>
+          <stop offset="80%" stop-color="#5B361C"/>
+          <stop offset="100%" stop-color="#2B180B"/>
+        </linearGradient>
+        <linearGradient id="wc-wood-face" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B07747"/>
+          <stop offset="100%" stop-color="#4A2B16"/>
         </linearGradient>
         <linearGradient id="wc-tube-gold" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#6B4E16"/>
-          <stop offset="24%" stop-color="#E8C66D"/>
-          <stop offset="46%" stop-color="#FFF2C4"/>
-          <stop offset="72%" stop-color="#C89E38"/>
-          <stop offset="100%" stop-color="#5A4010"/>
+          <stop offset="0%" stop-color="#6A4C14"/>
+          <stop offset="24%" stop-color="#E7C469"/>
+          <stop offset="46%" stop-color="#FFF4CC"/>
+          <stop offset="72%" stop-color="#C99F38"/>
+          <stop offset="100%" stop-color="#563D0E"/>
         </linearGradient>
         <linearGradient id="wc-tube-bronze" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#54381A"/>
-          <stop offset="26%" stop-color="#D4A663"/>
+          <stop offset="0%" stop-color="#4F3418"/>
+          <stop offset="26%" stop-color="#D3A45F"/>
           <stop offset="48%" stop-color="#F7DFB2"/>
-          <stop offset="74%" stop-color="#A9793D"/>
-          <stop offset="100%" stop-color="#442B12"/>
+          <stop offset="74%" stop-color="#A6763A"/>
+          <stop offset="100%" stop-color="#3F2710"/>
+        </linearGradient>
+        <linearGradient id="wc-tube-back" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#3D2C0F"/>
+          <stop offset="45%" stop-color="#9B7A34"/>
+          <stop offset="100%" stop-color="#33230B"/>
         </linearGradient>
         <radialGradient id="wc-clapper" cx="38%" cy="32%" r="65%">
           <stop offset="0%" stop-color="#B97B4A"/>
@@ -119,74 +129,113 @@
           <stop offset="100%" stop-color="#2E190C"/>
         </radialGradient>
         <linearGradient id="wc-sail" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#9A663D"/>
-          <stop offset="55%" stop-color="#5C371E"/>
-          <stop offset="100%" stop-color="#2F1A0C"/>
+          <stop offset="0%" stop-color="#A16A3F"/>
+          <stop offset="55%" stop-color="#5B361C"/>
+          <stop offset="100%" stop-color="#2E190C"/>
         </linearGradient>
       </defs>
 
-      <!-- Top Suspension Ring & Fine Cord -->
-      <line x1="46" y1="0" x2="46" y2="16" stroke="#BFA05F" stroke-width="1.4"/>
-      <circle cx="46" cy="19" r="4" stroke="#E8C76E" stroke-width="1.6" fill="none"/>
-      <line x1="46" y1="23" x2="26" y2="41" stroke="#9B8662" stroke-width="1"/>
-      <line x1="46" y1="23" x2="66" y2="41" stroke="#9B8662" stroke-width="1"/>
-      <line x1="46" y1="23" x2="46" y2="42" stroke="#9B8662" stroke-width="0.9"/>
+      <!-- Top Metallic S-Hook Latched Directly onto Header Divider Line -->
+      <path
+        d="M56 2 C49 2 49 12 56 13 C63 14 63 26 56 26 C52 26 50 23 51 20"
+        stroke="url(#wc-hook)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        fill="none"
+      />
+      <circle cx="56" cy="28" r="2.6" fill="none" stroke="url(#wc-hook)" stroke-width="1.5"/>
 
-      <!-- Classic Walnut Wooden Top Disc -->
+      <!-- Fine Suspension Strings to Circular Wooden Disc -->
+      <line x1="56" y1="30" x2="29" y2="55" stroke="rgba(210,188,144,0.72)" stroke-width="0.9"/>
+      <line x1="56" y1="30" x2="83" y2="55" stroke="rgba(210,188,144,0.72)" stroke-width="0.9"/>
+      <line x1="56" y1="30" x2="56" y2="56" stroke="rgba(210,188,144,0.6)" stroke-width="0.85"/>
+
+      <!-- Rich Walnut Circular Top Suspension Disc -->
       <g class="chime-top-disc">
-        <ellipse cx="46" cy="48" rx="33" ry="7.5" fill="url(#wc-wood-top)" stroke="#24140A" stroke-width="0.8"/>
-        <ellipse cx="46" cy="44" rx="33" ry="7" fill="url(#wc-wood-rim)" stroke="rgba(244,212,124,0.45)" stroke-width="0.9"/>
-        <ellipse cx="46" cy="44" rx="22" ry="4" fill="none" stroke="rgba(255,232,188,0.22)" stroke-width="0.7"/>
+        <ellipse cx="56" cy="60" rx="38" ry="8.5" fill="url(#wc-wood-top)" stroke="#24140A" stroke-width="0.8"/>
+        <ellipse cx="56" cy="55.5" rx="38" ry="7.8" fill="url(#wc-wood-face)" stroke="rgba(244,212,124,0.5)" stroke-width="0.9"/>
+        <ellipse cx="56" cy="55.5" rx="25" ry="4.5" fill="none" stroke="rgba(255,232,188,0.22)" stroke-width="0.7"/>
       </g>
 
-      <!-- 5 Suspended Brushed-Gold / Bronze Chime Tubes (Pentatonic C6 D6 E6 G6 A6) -->
-      <g class="chime-tube-group" data-tube-idx="0" style="transform-origin: 20px 49px">
-        <line x1="20" y1="49" x2="20" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
-        <rect x="16.4" y="64" width="7.2" height="94" rx="2" fill="url(#wc-tube-gold)"/>
-        <ellipse cx="20" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
-        <ellipse cx="20" cy="157.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      <!-- Back Spiral Ring (2 darker recessed tubes for true 3D circular staircase depth) -->
+      <g class="chime-tube-group" data-tube-idx="0" style="transform-origin: 31px 60px">
+        <line x1="31" y1="60" x2="31" y2="75" stroke="rgba(168,148,112,0.52)" stroke-width="0.75"/>
+        <rect x="28.6" y="74" width="4.8" height="62" rx="1.6" fill="url(#wc-tube-back)"/>
+      </g>
+      <g class="chime-tube-group" data-tube-idx="1" style="transform-origin: 79px 60px">
+        <line x1="79" y1="60" x2="79" y2="75" stroke="rgba(168,148,112,0.52)" stroke-width="0.75"/>
+        <rect x="76.6" y="74" width="4.8" height="104" rx="1.6" fill="url(#wc-tube-back)"/>
       </g>
 
-      <g class="chime-tube-group" data-tube-idx="1" style="transform-origin: 33px 51px">
-        <line x1="33" y1="51" x2="33" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
-        <rect x="29.4" y="64" width="7.2" height="82" rx="2" fill="url(#wc-tube-bronze)"/>
-        <ellipse cx="33" cy="64.5" rx="3.6" ry="1.2" fill="#FFE8C2" opacity="0.7"/>
-        <ellipse cx="33" cy="145.5" rx="3.6" ry="1.1" fill="#2E1E0C" opacity="0.82"/>
+      <!-- Front Descending Spiral Staircase (8 Sleek Brushed-Gold & Bronze Tubes) -->
+      <g class="chime-tube-group" data-tube-idx="2" style="transform-origin: 21px 61px">
+        <line x1="21" y1="61" x2="21" y2="75" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="18.2" y="74" width="5.6" height="58" rx="1.8" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="21" cy="74.4" rx="2.8" ry="0.95" fill="#FFF3CC" opacity="0.78"/>
+        <ellipse cx="21" cy="131.6" rx="2.8" ry="0.95" fill="#3B2908" opacity="0.85"/>
       </g>
 
-      <g class="chime-tube-group" data-tube-idx="2" style="transform-origin: 46px 52px">
-        <line x1="46" y1="52" x2="46" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
-        <rect x="42.4" y="64" width="7.2" height="72" rx="2" fill="url(#wc-tube-gold)"/>
-        <ellipse cx="46" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
-        <ellipse cx="46" cy="135.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      <g class="chime-tube-group" data-tube-idx="3" style="transform-origin: 31px 63px">
+        <line x1="31" y1="63" x2="31" y2="76" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="28.1" y="75" width="5.8" height="72" rx="1.8" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="31" cy="75.4" rx="2.9" ry="0.95" fill="#FFE8C2" opacity="0.75"/>
+        <ellipse cx="31" cy="146.6" rx="2.9" ry="0.95" fill="#2E1E0C" opacity="0.85"/>
       </g>
 
-      <g class="chime-tube-group" data-tube-idx="3" style="transform-origin: 59px 51px">
-        <line x1="59" y1="51" x2="59" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
-        <rect x="55.4" y="64" width="7.2" height="62" rx="2" fill="url(#wc-tube-bronze)"/>
-        <ellipse cx="59" cy="64.5" rx="3.6" ry="1.2" fill="#FFE8C2" opacity="0.7"/>
-        <ellipse cx="59" cy="125.5" rx="3.6" ry="1.1" fill="#2E1E0C" opacity="0.82"/>
+      <g class="chime-tube-group" data-tube-idx="4" style="transform-origin: 41px 64px">
+        <line x1="41" y1="64" x2="41" y2="77" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="38.1" y="76" width="5.8" height="86" rx="1.8" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="41" cy="76.4" rx="2.9" ry="0.95" fill="#FFF3CC" opacity="0.78"/>
+        <ellipse cx="41" cy="161.6" rx="2.9" ry="0.95" fill="#3B2908" opacity="0.85"/>
       </g>
 
-      <g class="chime-tube-group" data-tube-idx="4" style="transform-origin: 72px 49px">
-        <line x1="72" y1="49" x2="72" y2="66" stroke="rgba(198,176,136,0.72)" stroke-width="0.9"/>
-        <rect x="68.4" y="64" width="7.2" height="54" rx="2" fill="url(#wc-tube-gold)"/>
-        <ellipse cx="72" cy="64.5" rx="3.6" ry="1.2" fill="#FFF3CC" opacity="0.72"/>
-        <ellipse cx="72" cy="117.5" rx="3.6" ry="1.1" fill="#3B2908" opacity="0.82"/>
+      <g class="chime-tube-group" data-tube-idx="5" style="transform-origin: 51px 65px">
+        <line x1="51" y1="65" x2="51" y2="78" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="48" y="77" width="6" height="100" rx="1.8" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="51" cy="77.4" rx="3" ry="1" fill="#FFE8C2" opacity="0.75"/>
+        <ellipse cx="51" cy="176.6" rx="3" ry="1" fill="#2E1E0C" opacity="0.85"/>
       </g>
 
-      <!-- Center Striker Clapper Bead & Wooden Wind-Catcher Sail -->
-      <g class="chime-clapper-group" id="chimeClapperGroup" style="transform-origin: 46px 50px">
-        <line x1="46" y1="50" x2="46" y2="173" stroke="rgba(218,196,154,0.8)" stroke-width="1"/>
-        <circle cx="46" cy="108" r="6.8" fill="url(#wc-clapper)" stroke="rgba(244,212,124,0.55)" stroke-width="0.9"/>
-        <ellipse cx="44" cy="105.5" rx="2.1" ry="1.4" fill="rgba(255,235,204,0.42)"/>
+      <g class="chime-tube-group" data-tube-idx="6" style="transform-origin: 61px 65px">
+        <line x1="61" y1="65" x2="61" y2="78" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="58" y="77" width="6" height="114" rx="1.8" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="61" cy="77.4" rx="3" ry="1" fill="#FFF3CC" opacity="0.78"/>
+        <ellipse cx="61" cy="190.6" rx="3" ry="1" fill="#3B2908" opacity="0.85"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="7" style="transform-origin: 71px 64px">
+        <line x1="71" y1="64" x2="71" y2="77" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="68.1" y="76" width="5.8" height="128" rx="1.8" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="71" cy="76.4" rx="2.9" ry="0.95" fill="#FFE8C2" opacity="0.75"/>
+        <ellipse cx="71" cy="203.6" rx="2.9" ry="0.95" fill="#2E1E0C" opacity="0.85"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="8" style="transform-origin: 81px 63px">
+        <line x1="81" y1="63" x2="81" y2="76" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="78.1" y="75" width="5.8" height="142" rx="1.8" fill="url(#wc-tube-gold)"/>
+        <ellipse cx="81" cy="75.4" rx="2.9" ry="0.95" fill="#FFF3CC" opacity="0.78"/>
+        <ellipse cx="81" cy="216.6" rx="2.9" ry="0.95" fill="#3B2908" opacity="0.85"/>
+      </g>
+
+      <g class="chime-tube-group" data-tube-idx="9" style="transform-origin: 91px 61px">
+        <line x1="91" y1="61" x2="91" y2="75" stroke="rgba(210,188,144,0.72)" stroke-width="0.8"/>
+        <rect x="88.2" y="74" width="5.6" height="156" rx="1.8" fill="url(#wc-tube-bronze)"/>
+        <ellipse cx="91" cy="74.4" rx="2.8" ry="0.95" fill="#FFE8C2" opacity="0.75"/>
+        <ellipse cx="91" cy="229.6" rx="2.8" ry="0.95" fill="#2E1E0C" opacity="0.85"/>
+      </g>
+
+      <!-- Center Striker Clapper Bead & Sculpted Wooden Wind-Catcher Sail -->
+      <g class="chime-clapper-group" id="chimeClapperGroup" style="transform-origin: 56px 61px">
+        <line x1="56" y1="61" x2="56" y2="246" stroke="rgba(218,196,154,0.8)" stroke-width="0.95"/>
+        <ellipse cx="56" cy="144" rx="10.5" ry="3.8" fill="url(#wc-wood-top)" stroke="rgba(244,212,124,0.45)" stroke-width="0.7"/>
+        <circle cx="56" cy="140" r="3.4" fill="url(#wc-clapper)"/>
         <path
-          d="M46 171C40 177 35 186 35 194C35 201 40 207 46 207C52 207 57 201 57 194C57 186 52 177 46 171Z"
+          d="M56 244 C49 252 44 261 44 270 C44 278 49.5 284 56 284 C62.5 284 68 278 68 270 C68 261 63 252 56 244 Z"
           fill="url(#wc-sail)"
-          stroke="rgba(244,212,124,0.5)"
+          stroke="rgba(244,212,124,0.52)"
           stroke-width="0.9"
         />
-        <circle cx="46" cy="193" r="2.2" fill="#E8C66D" opacity="0.8"/>
+        <circle cx="56" cy="268" r="2.2" fill="#E8C66D" opacity="0.82"/>
       </g>
     </svg>
   </button>
@@ -701,6 +750,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=29"></script>
+  <script type="module" src="./script.js?v=30"></script>
 </body>
 </html>

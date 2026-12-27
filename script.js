@@ -806,8 +806,19 @@ function initWindChime() {
   const tubeEls = Array.from(chimeBtn.querySelectorAll(".chime-tube-group"));
   if (!tubeEls.length) return;
 
-  // Soothing C-major pentatonic harmonic bell frequencies
-  const FREQS = [1046.50, 1174.66, 1318.51, 1567.98, 1760.00]; // C6, D6, E6, G6, A6
+  // 10-note cascading pentatonic harmonic bell scale (lower tubes = deeper pitch)
+  const FREQS = [
+    1760.00, // Tube 0 (back short) A6
+    1046.50, // Tube 1 (back long)  C6
+    1975.53, // Tube 2 (front shortest) B6
+    1567.98, // Tube 3 G6
+    1318.51, // Tube 4 E6
+    1174.66, // Tube 5 D6
+    1046.50, // Tube 6 C6
+    880.00,  // Tube 7 A5
+    783.99,  // Tube 8 G5
+    659.25   // Tube 9 (front longest) E5
+  ];
 
   let audioCtx = null;
   const unlockAudio = () => {
@@ -877,47 +888,53 @@ function initWindChime() {
     }
   };
 
-  // Independent spring-pendulum physics for each of the 5 tubes + center clapper
+  // Realistic damped harmonic pendulum physics (low friction 0.985 -> sways 4-5s naturally!)
   const tubes = tubeEls.map((el, i) => ({
     el,
     angle: 0,
     omega: 0,
-    stiffness: 0.042 + i * 0.006, // Distinct natural sway periods so tubes drift organically
-    damping: 0.945
+    stiffness: Math.max(0.011, 0.032 - i * 0.0019), // Longer tubes swing slower & deeper
+    damping: 0.985
   }));
 
-  const clapper = { angle: 0, omega: 0, stiffness: 0.036, damping: 0.93 };
+  const clapper = { angle: 0, omega: 0, stiffness: 0.016, damping: 0.984 };
 
+  // Queue staggered breeze impulses so spiral tubes ripple naturally in sequence
+  const pendingGusts = [];
   let lastPx = null;
   let lastPy = null;
 
   const applyBreeze = (px, py) => {
     if (lastPx === null) { lastPx = px; lastPy = py; return; }
-    const mvx = Math.max(-26, Math.min(26, px - lastPx));
+    const mvx = Math.max(-24, Math.min(24, px - lastPx));
     lastPx = px;
     lastPy = py;
 
-    if (Math.abs(mvx) < 1.2) return;
+    if (Math.abs(mvx) < 1.0) return;
 
     const r = chimeBtn.getBoundingClientRect();
     const cx = r.left + r.width * 0.5;
-    const cy = r.top + r.height * 0.52;
+    const cy = r.top + r.height * 0.45;
     const dist = Math.hypot(px - cx, py - cy);
 
-    // Global gentle breeze across screen; stronger sway when moving near the chime
-    const nearBoost = dist < 170 ? (1 - dist / 170) * 1.45 : 0.16;
-    const windImpulse = mvx * 0.042 * nearBoost;
+    // Gentle breeze across screen; stronger & musical near the hanging chime
+    const nearBoost = dist < 210 ? (1 - dist / 210) * 1.15 : 0.14;
+    const impulse = mvx * 0.022 * nearBoost;
+    const nowMs = performance.now();
 
-    tubes.forEach((tube, i) => {
-      const spread = 0.72 + (i % 3) * 0.24;
-      tube.omega += windImpulse * spread;
+    tubes.forEach((_, i) => {
+      pendingGusts.push({
+        idx: i,
+        at: nowMs + i * 28,
+        dv: impulse * (0.78 + (i % 3) * 0.16)
+      });
     });
-    clapper.omega += windImpulse * 1.28;
+    clapper.omega += impulse * 0.9;
 
-    // Trigger soft metallic chime note when breeze passes briskly near the chime
-    if (dist < 150 && Math.abs(mvx) > 3.5) {
-      const idx = Math.floor(Math.random() * tubes.length);
-      playChimeNote(idx, Math.min(1, Math.abs(mvx) / 18));
+    // Trigger soft metallic chime note when breeze sweeps near the spiral tubes
+    if (dist < 180 && Math.abs(mvx) > 3.2) {
+      const idx = 2 + Math.floor(Math.random() * (tubes.length - 2));
+      playChimeNote(idx, Math.min(1, Math.abs(mvx) / 20));
     }
   };
 
@@ -927,17 +944,22 @@ function initWindChime() {
   }, { passive: true });
   document.addEventListener("mouseleave", () => { lastPx = null; lastPy = null; });
 
-  // Clicking / tapping chimes gently with a soothing chord and toggles Dark / Light Mode
+  // Clicking / tapping sets the spiral swaying gently with a cascading chord and toggles theme
   chimeBtn.addEventListener("click", () => {
     unlockAudio();
-    tubes.forEach((tube, i) => {
-      tube.omega += (i % 2 === 0 ? 1 : -1) * (1.8 + i * 0.35);
+    const nowMs = performance.now();
+    tubes.forEach((_, i) => {
+      pendingGusts.push({
+        idx: i,
+        at: nowMs + i * 45,
+        dv: (i % 2 === 0 ? 1 : -1) * (0.58 + (i % 4) * 0.12)
+      });
     });
-    clapper.omega += 3.2;
+    clapper.omega += 1.4;
 
-    // Peaceful cascading pentatonic chord
-    [0, 2, 4].forEach((noteIdx, k) => {
-      setTimeout(() => playChimeNote(noteIdx, 0.85), k * 95);
+    // Peaceful cascading pentatonic arpeggio
+    [9, 7, 5, 4].forEach((noteIdx, k) => {
+      setTimeout(() => playChimeNote(noteIdx, 0.8), k * 110);
     });
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
@@ -945,22 +967,33 @@ function initWindChime() {
   });
 
   const step = () => {
-    // Update center clapper
+    const nowMs = performance.now();
+
+    // Release staggered breeze impulses smoothly across the spiral tubes
+    for (let k = pendingGusts.length - 1; k >= 0; k--) {
+      if (nowMs >= pendingGusts[k].at) {
+        const g = pendingGusts[k];
+        if (tubes[g.idx]) tubes[g.idx].omega += g.dv;
+        pendingGusts.splice(k, 1);
+      }
+    }
+
+    // Center clapper harmonic pendulum
     clapper.omega = (clapper.omega - clapper.angle * clapper.stiffness) * clapper.damping;
-    clapper.angle = Math.max(-22, Math.min(22, clapper.angle + clapper.omega));
+    clapper.angle = Math.max(-18, Math.min(18, clapper.angle + clapper.omega));
     if (clapperEl) {
       clapperEl.style.transform = `rotate(${clapper.angle.toFixed(2)}deg)`;
     }
 
-    // Update each of the 5 chime tubes + gentle collision ring when crossing clapper
+    // Independent slow-tapering sway for all 10 spiral tubes
     tubes.forEach((tube, i) => {
       tube.omega = (tube.omega - tube.angle * tube.stiffness) * tube.damping;
-      tube.angle = Math.max(-18, Math.min(18, tube.angle + tube.omega));
+      tube.angle = Math.max(-16, Math.min(16, tube.angle + tube.omega));
       tube.el.style.transform = `rotate(${tube.angle.toFixed(2)}deg)`;
 
       const relSpeed = Math.abs(tube.omega - clapper.omega);
-      if (relSpeed > 0.72 && Math.abs(tube.angle - clapper.angle) < 1.35) {
-        playChimeNote(i, Math.min(0.8, relSpeed * 0.25));
+      if (relSpeed > 0.34 && Math.abs(tube.angle - clapper.angle) < 1.1) {
+        playChimeNote(i, Math.min(0.75, relSpeed * 0.42));
       }
     });
 
@@ -2618,7 +2651,7 @@ const ARCH_DOORS = [
   }
 ];
 
-/* Custom Luxury 3D/Vector Emblems Embedded on Upper Arch Panel of Each Door */
+/* Exact Top Gold Emblems (Gear, 4-Square Grid, Team, Mail, Settings Gear) */
 const DOOR_EMBLEMS = {
   services: `
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2629,9 +2662,8 @@ const DOOR_EMBLEMS = {
           <stop offset="100%" stop-color="#A87E1B"/>
         </linearGradient>
       </defs>
-      <path d="M24 6l2.6 3.5 4.3-.4 1.1 4.2 4.1 1.3-.7 4.2 3.1 2.9-2.2 3.7 1.7 4-3.4 2.6.2 4.3-4.2 1.2-1.5 4-4.1-.8-2.9 3.1-3.6-2.3-4 1.7-2.6-3.4-4.3.2-1.2-4.2-4-1.5.8-4.1-3.1-2.9 2.3-3.6-1.7-4 3.4-2.6-.2-4.3 4.2-1.2 1.5-4 4.1.8L24 6z" stroke="url(#de-svc)" stroke-width="1.8" fill="rgba(244,212,124,0.12)" stroke-linejoin="round"/>
-      <circle cx="24" cy="24" r="10.5" stroke="url(#de-svc)" stroke-width="1.6" fill="rgba(16,14,10,0.38)"/>
-      <path d="M24 16.5l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2-5.2-1.8 5.2-1.8 1.8-5.2z" fill="url(#de-svc)"/>
+      <path d="M24 7l2.5 3.4 4.2-.4 1.1 4.1 4 1.2-.7 4.1 3 2.8-2.1 3.6 1.6 3.9-3.3 2.5.2 4.2-4.1 1.1-1.4 3.9-4-.8-2.8 3-3.5-2.2-3.9 1.6-2.5-3.3-4.2.2-1.1-4.1-3.9-1.4.8-4-3-2.8 2.2-3.5-1.6-3.9 3.3-2.5-.2-4.2 4.1-1.1 1.4-3.9 4 .8L24 7z" stroke="url(#de-svc)" stroke-width="2" fill="rgba(244,212,124,0.12)" stroke-linejoin="round"/>
+      <circle cx="24" cy="24" r="7.5" stroke="url(#de-svc)" stroke-width="2" fill="rgba(11,14,20,0.85)"/>
     </svg>`,
   portfolio: `
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2642,15 +2674,10 @@ const DOOR_EMBLEMS = {
           <stop offset="100%" stop-color="#A87E1B"/>
         </linearGradient>
       </defs>
-      <rect x="6" y="10" width="36" height="28" rx="4" stroke="url(#de-pf)" stroke-width="1.9" fill="rgba(244,212,124,0.1)"/>
-      <line x1="6" y1="18" x2="42" y2="18" stroke="url(#de-pf)" stroke-width="1.6"/>
-      <circle cx="11.5" cy="14" r="1.4" fill="#FFF3C6"/>
-      <circle cx="16.5" cy="14" r="1.4" fill="#E5C05B"/>
-      <circle cx="21.5" cy="14" r="1.4" fill="#A87E1B"/>
-      <rect x="11" y="22.5" width="12" height="10.5" rx="2" stroke="url(#de-pf)" stroke-width="1.4" fill="rgba(244,212,124,0.16)"/>
-      <path d="M12.5 31.5l3.5-4 2.4 2.4 2-2.2 2 3.8" stroke="#FFF4CE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="27" y1="24.5" x2="37" y2="24.5" stroke="url(#de-pf)" stroke-width="2" stroke-linecap="round"/>
-      <line x1="27" y1="29.5" x2="34" y2="29.5" stroke="#E5C05B" stroke-width="1.8" stroke-linecap="round" opacity="0.78"/>
+      <rect x="9" y="9" width="12.5" height="12.5" rx="3" stroke="url(#de-pf)" stroke-width="2" fill="rgba(244,212,124,0.16)"/>
+      <rect x="26.5" y="9" width="12.5" height="12.5" rx="3" stroke="url(#de-pf)" stroke-width="2" fill="rgba(244,212,124,0.16)"/>
+      <rect x="9" y="26.5" width="12.5" height="12.5" rx="3" stroke="url(#de-pf)" stroke-width="2" fill="rgba(244,212,124,0.16)"/>
+      <rect x="26.5" y="26.5" width="12.5" height="12.5" rx="3" stroke="url(#de-pf)" stroke-width="2" fill="rgba(244,212,124,0.16)"/>
     </svg>`,
   founders: `
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2661,15 +2688,12 @@ const DOOR_EMBLEMS = {
           <stop offset="100%" stop-color="#A87E1B"/>
         </linearGradient>
       </defs>
-      <path d="M15 16l3.5-6 5.5 4.2L29.5 10 33 16H15z" fill="url(#de-fn)" stroke="#FFF5D2" stroke-width="1" stroke-linejoin="round"/>
-      <circle cx="24" cy="23.5" r="3.4" fill="url(#de-fn)"/>
-      <circle cx="15.5" cy="26" r="2.7" fill="#E5C05B"/>
-      <circle cx="32.5" cy="26" r="2.7" fill="#E5C05B"/>
-      <circle cx="9.5" cy="29.5" r="2.2" fill="#D4AF37" opacity="0.88"/>
-      <circle cx="38.5" cy="29.5" r="2.2" fill="#D4AF37" opacity="0.88"/>
-      <path d="M18.5 36.5c0-3.2 2.5-5.6 5.5-5.6s5.5 2.4 5.5 5.6" stroke="url(#de-fn)" stroke-width="2" stroke-linecap="round"/>
-      <path d="M11 36.5c.3-2.5 2.1-4.3 4.5-4.3" stroke="#E5C05B" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M37 36.5c-.3-2.5-2.1-4.3-4.5-4.3" stroke="#E5C05B" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="24" cy="16" r="5" stroke="url(#de-fn)" stroke-width="1.9" fill="rgba(244,212,124,0.15)"/>
+      <circle cx="12.5" cy="20" r="3.6" stroke="url(#de-fn)" stroke-width="1.6" fill="rgba(244,212,124,0.12)"/>
+      <circle cx="35.5" cy="20" r="3.6" stroke="url(#de-fn)" stroke-width="1.6" fill="rgba(244,212,124,0.12)"/>
+      <path d="M15.5 36c0-4.6 3.8-8 8.5-8s8.5 3.4 8.5 8" stroke="url(#de-fn)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M7 34.5c.4-3.3 2.7-5.8 5.8-5.8" stroke="url(#de-fn)" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M41 34.5c-.4-3.3-2.7-5.8-5.8-5.8" stroke="url(#de-fn)" stroke-width="1.7" stroke-linecap="round"/>
     </svg>`,
   contact: `
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2680,10 +2704,8 @@ const DOOR_EMBLEMS = {
           <stop offset="100%" stop-color="#A87E1B"/>
         </linearGradient>
       </defs>
-      <path d="M9 14.5C9 12 11 10 13.5 10h21C37 10 39 12 39 14.5v15c0 2.5-2 4.5-4.5 4.5H20l-7.5 5.5V34H13.5C11 34 9 32 9 29.5v-15z" stroke="url(#de-ct)" stroke-width="1.9" fill="rgba(244,212,124,0.11)" stroke-linejoin="round"/>
-      <path d="M20.2 17.2c-.8 0-1.5.5-1.8 1.2-.5 1.3-.3 3.2 1.2 5.4 1.5 2.2 3.3 3.3 4.8 3.6.8.2 1.6-.2 2-.9l.9-1.4-2.5-1.6-1 1c-1-.4-2.1-1.4-2.8-2.6l1-1-1.4-2.7h-.4z" fill="url(#de-ct)"/>
-      <path d="M28.5 18.5c2 1 3.3 2.7 3.6 4.8" stroke="#FFF4CE" stroke-width="1.6" stroke-linecap="round"/>
-      <path d="M29.8 15.6c2.9 1.3 4.9 3.9 5.3 7.2" stroke="url(#de-ct)" stroke-width="1.4" stroke-linecap="round" opacity="0.8"/>
+      <rect x="7" y="12" width="34" height="24" rx="4" stroke="url(#de-ct)" stroke-width="2" fill="rgba(244,212,124,0.12)"/>
+      <path d="M8.5 14l15.5 11.5L39.5 14" stroke="url(#de-ct)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>`,
   settings: `
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2694,11 +2716,85 @@ const DOOR_EMBLEMS = {
           <stop offset="100%" stop-color="#A87E1B"/>
         </linearGradient>
       </defs>
-      <circle cx="24" cy="24" r="16" stroke="url(#de-st)" stroke-width="1.8" stroke-dasharray="3.2 4.1" stroke-linecap="round"/>
-      <circle cx="24" cy="24" r="10.5" stroke="url(#de-st)" stroke-width="1.8" fill="rgba(244,212,124,0.12)"/>
-      <path d="M24 16.5a7.5 7.5 0 0 0 0 15V16.5z" fill="url(#de-st)"/>
-      <circle cx="24" cy="24" r="7.5" stroke="url(#de-st)" stroke-width="1.5"/>
-      <line x1="24" y1="5" x2="24" y2="9.5" stroke="#FFF3C6" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M21 6h6l1.2 4.3a13 13 0 0 1 3.7 1.5l3.9-2.2 4.2 4.2-2.2 3.9a13 13 0 0 1 1.5 3.7L43.5 23v6l-4.3 1.2a13 13 0 0 1-1.5 3.7l2.2 3.9-4.2 4.2-3.9-2.2a13 13 0 0 1-3.7 1.5L27 45.5h-6l-1.2-4.3a13 13 0 0 1-3.7-1.5l-3.9 2.2-4.2-4.2 2.2-3.9a13 13 0 0 1-1.5-3.7L4.5 29v-6l4.3-1.2a13 13 0 0 1 1.5-3.7l-2.2-3.9 4.2-4.2 3.9 2.2a13 13 0 0 1 3.7-1.5L21 6z" stroke="url(#de-st)" stroke-width="1.8" fill="rgba(244,212,124,0.12)" stroke-linejoin="round"/>
+      <circle cx="24" cy="25.5" r="6" stroke="url(#de-st)" stroke-width="1.9" fill="rgba(11,14,20,0.85)"/>
+    </svg>`
+};
+
+/* 5 Bespoke Glowing Electric-Blue (#00A8FF / #38BDF8) Lower-Half Tech / Circuit SVGs */
+const DOOR_CIRCUITS = {
+  services: `
+    <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Angled vertical PCB circuit traces rising on the left-center -->
+      <path d="M22 140V84l14-14V26" stroke="#00A8FF" stroke-width="2" stroke-linecap="round"/>
+      <path d="M38 140V96l12-12V48" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M56 140V68l16-16V20" stroke="#00A8FF" stroke-width="2" stroke-linecap="round"/>
+      <path d="M76 140V104l10-10V62" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M96 140V86l-10-10V36" stroke="#00A8FF" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>
+      <circle cx="36" cy="26" r="3.5" fill="#38BDF8"/>
+      <circle cx="50" cy="48" r="3" fill="#00A8FF"/>
+      <circle cx="72" cy="20" r="3.8" fill="#7DD3FC"/>
+      <circle cx="86" cy="62" r="2.8" fill="#38BDF8"/>
+      <circle cx="86" cy="36" r="2.8" fill="#00A8FF"/>
+    </svg>`,
+  portfolio: `
+    <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Parallel vertical glowing equalizer/data lines with node dots -->
+      <line x1="28" y1="140" x2="28" y2="86" stroke="#00A8FF" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="48" y1="140" x2="48" y2="52" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="68" y1="140" x2="68" y2="30" stroke="#00A8FF" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="90" y1="140" x2="90" y2="18" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"/>
+      <line x1="112" y1="140" x2="112" y2="44" stroke="#00A8FF" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="132" y1="140" x2="132" y2="66" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round"/>
+      <line x1="152" y1="140" x2="152" y2="94" stroke="#00A8FF" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="28" cy="86" r="3.5" fill="#7DD3FC"/>
+      <circle cx="48" cy="52" r="3.5" fill="#38BDF8"/>
+      <circle cx="68" cy="30" r="3.5" fill="#7DD3FC"/>
+      <circle cx="90" cy="18" r="4" fill="#E0F2FE"/>
+      <circle cx="112" cy="44" r="3.5" fill="#38BDF8"/>
+      <circle cx="132" cy="66" r="3.5" fill="#7DD3FC"/>
+      <circle cx="152" cy="94" r="3.5" fill="#38BDF8"/>
+    </svg>`,
+  founders: `
+    <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Central glowing blue energy core radiating symmetrical circuit lines -->
+      <circle cx="90" cy="70" r="18" stroke="#38BDF8" stroke-width="2" fill="rgba(0,168,255,0.22)"/>
+      <circle cx="90" cy="70" r="9" fill="#7DD3FC"/>
+      <path d="M90 52V14M90 88v52" stroke="#00A8FF" stroke-width="2" stroke-linecap="round"/>
+      <path d="M76 58L58 40V18M104 58l18-18V18" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M76 82l-18 18v40M104 82l18 18v40" stroke="#00A8FF" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M72 70H32M108 70h40" stroke="#38BDF8" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="90" cy="14" r="3.2" fill="#E0F2FE"/>
+      <circle cx="58" cy="18" r="3" fill="#38BDF8"/>
+      <circle cx="122" cy="18" r="3" fill="#38BDF8"/>
+      <circle cx="32" cy="70" r="2.8" fill="#7DD3FC"/>
+      <circle cx="148" cy="70" r="2.8" fill="#7DD3FC"/>
+    </svg>`,
+  contact: `
+    <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Diagonal angular cyber-circuit lines branching inward from left edge -->
+      <path d="M0 24h42l26 26h44" stroke="#00A8FF" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 54h32l24 24h70" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+      <path d="M0 84h24l26 26h52l14-14" stroke="#00A8FF" stroke-width="1.9" stroke-linecap="round"/>
+      <path d="M0 114h58l22-22h28" stroke="#38BDF8" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M68 50l14-14h32" stroke="#7DD3FC" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="112" cy="50" r="3.4" fill="#7DD3FC"/>
+      <circle cx="126" cy="78" r="3.8" fill="#E0F2FE"/>
+      <circle cx="116" cy="96" r="3.2" fill="#38BDF8"/>
+      <circle cx="108" cy="92" r="2.8" fill="#00A8FF"/>
+      <circle cx="114" cy="36" r="2.8" fill="#38BDF8"/>
+    </svg>`,
+  settings: `
+    <svg viewBox="0 0 180 140" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Interlocking glowing blue honeycomb hexagon grid -->
+      <polygon points="54,48 70,38 86,48 86,68 70,78 54,68" stroke="#00A8FF" stroke-width="1.9" fill="rgba(0,168,255,0.12)"/>
+      <polygon points="94,48 110,38 126,48 126,68 110,78 94,68" stroke="#38BDF8" stroke-width="1.9" fill="rgba(56,189,248,0.14)"/>
+      <polygon points="74,78 90,68 106,78 106,98 90,108 74,98" stroke="#7DD3FC" stroke-width="2" fill="rgba(0,168,255,0.2)"/>
+      <polygon points="34,78 50,68 66,78 66,98 50,108 34,98" stroke="#00A8FF" stroke-width="1.7" fill="rgba(0,168,255,0.08)"/>
+      <polygon points="114,78 130,68 146,78 146,98 130,108 114,98" stroke="#00A8FF" stroke-width="1.7" fill="rgba(0,168,255,0.08)"/>
+      <polygon points="54,108 70,98 86,108 86,128 70,138 54,128" stroke="#38BDF8" stroke-width="1.6" fill="rgba(56,189,248,0.1)"/>
+      <polygon points="94,108 110,98 126,108 126,128 110,138 94,128" stroke="#38BDF8" stroke-width="1.6" fill="rgba(56,189,248,0.1)"/>
+      <circle cx="90" cy="88" r="3.4" fill="#E0F2FE"/>
     </svg>`
 };
 
@@ -2729,7 +2825,7 @@ function renderHomeDoors() {
         <div class="door-leaf">
           <div class="door-emblem" aria-hidden="true">${DOOR_EMBLEMS[door.id] || ""}</div>
           <span class="door-nameplate">${door.title}</span>
-          <div class="door-classic-panel" aria-hidden="true"></div>
+          <div class="door-circuit-panel" aria-hidden="true">${DOOR_CIRCUITS[door.id] || ""}</div>
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
               <span class="door-lever"></span>
