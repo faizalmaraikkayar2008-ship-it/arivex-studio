@@ -539,9 +539,9 @@ html[data-theme="light"] .brand-logo-img,
 
 .bulb-cord {
   width: 2px;
-  height: 36px;
-  background: linear-gradient(180deg, #4b4338 0%, #8e7852 100%);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
+  height: 196px;
+  background: linear-gradient(180deg, #4b4338 0%, #7d6d56 50%, #9b8258 100%);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.4);
 }
 
 .bulb-socket {
@@ -586,10 +586,10 @@ html[data-theme="light"] .brand-logo-img,
 /* Pull-chain tassel dangling right beside the bulb socket */
 .bulb-pull-chain {
   position: absolute;
-  top: 40px;
-  right: -2px;
+  top: 200px;
+  right: -3px;
   width: 1.5px;
-  height: 28px;
+  height: 30px;
   background: repeating-linear-gradient(180deg, #f3d783 0 2.5px, #856213 2.5px 4px);
   display: flex;
   flex-direction: column;
@@ -606,13 +606,13 @@ html[data-theme="light"] .brand-logo-img,
   transform: translateY(4px);
 }
 
-/* Warm Golden Radial Light Halo — ON only in Light Mode */
+/* Warm Golden Radial Light Halo centered right around the low-hanging glowing bulb */
 .bulb-ambient-halo {
   position: fixed;
-  top: -60px;
-  right: -60px;
-  width: 340px;
-  height: 340px;
+  top: 66px;
+  right: -130px;
+  width: 360px;
+  height: 360px;
   border-radius: 50%;
   pointer-events: none;
   background: radial-gradient(
@@ -651,11 +651,12 @@ html[data-theme="light"] .brand-logo-img,
 }
 
 @media (max-width: 520px) {
-  .hanging-bulb-btn { right: 8px; width: 48px; }
-  .bulb-cord { height: 26px; }
+  .hanging-bulb-btn { right: 8px; width: 44px; }
+  .bulb-cord { height: 150px; }
   .bulb-glass-svg { width: 30px; height: 38px; }
-  .bulb-pull-chain { top: 30px; height: 24px; }
-  .topbar-right { padding-right: 54px; }
+  .bulb-pull-chain { top: 154px; height: 24px; }
+  .bulb-ambient-halo { top: 20px; right: -150px; width: 320px; height: 320px; }
+  .topbar-right { padding-right: 48px; }
 }
 
 .back-admin-pill {
@@ -1976,26 +1977,102 @@ html[data-theme="light"] .inbox-item.unread {
 }
 
 /* ============================================================
-   HOME-ONLY PAINT BRUSH INTRO (Gold, Royal Sapphire & Crimson Strokes)
-   Paints 'ARIVEX STUDIO' stroke-by-stroke, then fades cleanly away
+   HOME-ONLY LUXURY BRAND LOGO 3D ENTRANCE + LETTER-BY-LETTER TITLE
+   (Zero paint brushes, zero cursor arrows, zero background clutter)
    ============================================================ */
-.home-paint-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.hero-logo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1100px;
+}
+
+.hero-logo-frame {
+  position: relative;
+  width: clamp(92px, 14vw, 132px);
+  height: clamp(92px, 14vw, 132px);
+  border-radius: 26px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(14, 13, 12, 0.65);
+  border: 1.5px solid rgba(244, 212, 124, 0.42);
+  box-shadow:
+    0 22px 48px -16px rgba(0, 0, 0, 0.85),
+    0 0 36px -14px rgba(212, 175, 55, 0.35);
+  transform-style: preserve-3d;
+}
+
+html[data-theme="light"] .hero-logo-frame {
+  background: rgba(255, 253, 248, 0.92);
+  border-color: rgba(176, 128, 22, 0.48);
+  box-shadow:
+    0 20px 44px -18px rgba(17, 24, 39, 0.24),
+    0 0 28px -12px rgba(197, 155, 39, 0.28);
+}
+
+.hero-intro-logo {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
   display: block;
+}
+
+.hero-logo-sweep {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 242, 196, 0.65) 48%,
+    rgba(212, 175, 55, 0.3) 54%,
+    transparent 68%
+  );
+  transform: translateX(-120%);
   pointer-events: none;
-  z-index: 6;
+}
+
+/* Luxury 3D Scale + Gold Light Sweep Entrance */
+.view-home.is-intro-playing .hero-logo-frame {
+  animation: logoHeroEntrance 980ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.view-home.is-intro-playing .hero-logo-sweep {
+  animation: logoGoldSweep 1050ms cubic-bezier(0.22, 1, 0.36, 1) 260ms both;
+}
+
+@keyframes logoHeroEntrance {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) scale(0.68) rotateY(-20deg) translateY(18px);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) scale(1) rotateY(0deg) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes logoGoldSweep {
+  from { transform: translateX(-120%); }
+  to   { transform: translateX(120%); }
+}
+
+/* Inline character reveal preserves parent's metallic gradient with zero layout jump */
+.print-char {
+  display: inline;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.print-char.is-printed {
+  opacity: 1;
 }
 
 .view-home .hero-center-stage {
   opacity: 1;
-}
-
-.view-home.is-intro-playing .hero-3d-title {
-  clip-path: inset(0 calc((1 - var(--brush-p, 0)) * 100%) 0 0);
-  will-change: clip-path;
 }
 
 .view-home.is-intro-playing .hero-3d-title::after {
@@ -2229,45 +2306,52 @@ html[data-theme="light"] .inbox-item.unread {
   border-radius: 999px 999px 14px 14px;
 }
 
-/* 5 Distinct Rich Video-Style Tones */
+/* Smooth fade-out of non-selected doors before stage collapses */
+.doors-stage.is-fading-others .door-item:not(.is-pending-select) {
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+/* 5 Clean Matte Video-Style Rounded-Arch Tones */
 .door-item[data-finish="royal"] {
-  --door-base: #234987;
-  --door-mid: #1a3564;
-  --door-dark: #102242;
-  --door-frame: #0f1d38;
-  --door-edge: #142a52;
+  --door-base: #365f8e;
+  --door-mid: #28486e;
+  --door-dark: #1b324e;
+  --door-frame: #172b42;
+  --door-edge: #1e3754;
 }
 
 .door-item[data-finish="plum"] {
-  --door-base: #5e2c72;
-  --door-mid: #431d52;
-  --door-dark: #281032;
-  --door-frame: #200d28;
-  --door-edge: #351642;
+  --door-base: #6e5785;
+  --door-mid: #534066;
+  --door-dark: #3a2b49;
+  --door-frame: #2e223b;
+  --door-edge: #402f52;
 }
 
 .door-item[data-finish="sage"] {
-  --door-base: #2a6354;
-  --door-mid: #1f493e;
-  --door-dark: #122d26;
-  --door-frame: #0e241f;
-  --door-edge: #193d33;
+  --door-base: #527862;
+  --door-mid: #3d5b4a;
+  --door-dark: #293e32;
+  --door-frame: #213228;
+  --door-edge: #2f4739;
 }
 
 .door-item[data-finish="terracotta"] {
-  --door-base: #a4512b;
-  --door-mid: #7d3b1d;
-  --door-dark: #4f230f;
-  --door-frame: #3a1809;
-  --door-edge: #652f16;
+  --door-base: #bc6c42;
+  --door-mid: #965230;
+  --door-dark: #6c381e;
+  --door-frame: #522915;
+  --door-edge: #773f23;
 }
 
 .door-item[data-finish="charcoal"] {
-  --door-base: #36332f;
-  --door-mid: #252320;
-  --door-dark: #161513;
-  --door-frame: #11100e;
-  --door-edge: #24211e;
+  --door-base: #3b3833;
+  --door-mid: #2a2723;
+  --door-dark: #1b1916;
+  --door-frame: #141311;
+  --door-edge: #272420;
 }
 
 /* Tall Sleek Rounded-Arch Outer Frame */
@@ -2276,7 +2360,7 @@ html[data-theme="light"] .inbox-item.unread {
   width: min(100%, 230px);
   aspect-ratio: 3 / 5.3;
   padding: 11px 11px 0;
-  border-radius: 999px 999px 14px 14px;
+  border-radius: 999px 999px 8px 8px;
   background: linear-gradient(160deg, var(--door-frame-rim) 0%, var(--door-frame) 36%, #090807 100%);
   border: 1.5px solid var(--door-frame-rim);
   box-shadow:

@@ -2305,234 +2305,87 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY PAINT BRUSH INTRO (Gold, Royal Sapphire & Crimson)
-   Illustrated brushes sweep across ARIVEX STUDIO painting it
-   stroke-by-stroke, then subtitle & CTA fade in cleanly.
+   HOME-ONLY LUXURY BRAND LOGO 3D ENTRANCE -> LETTER-BY-LETTER TITLE
+   (Zero paint brushes, zero cursor arrows, zero background clutter)
    ============================================================ */
-function initHomePaintIntro() {
+function initHomeLogoIntro() {
   const home = document.getElementById("home");
-  const canvas = document.getElementById("homePaintCanvas");
-  if (!home || !canvas) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
+  if (!home) return;
   const titleEl = home.querySelector(".hero-3d-title");
+  const originalTitleText = titleEl
+    ? (titleEl.getAttribute("data-text") || titleEl.textContent || "ARIVEX STUDIO")
+    : "ARIVEX STUDIO";
+
   const prefersReduced =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const clearIntroClasses = () => {
-    home.classList.remove(
-      "is-intro-playing",
-      "is-intro-reveal-sub",
-      "is-intro-reveal-cta"
-    );
-    if (titleEl) titleEl.style.removeProperty("--brush-p");
-  };
-
-  const hideCanvas = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    canvas.style.display = "none";
+    home.classList.remove("is-intro-playing", "is-intro-reveal-sub", "is-intro-reveal-cta");
   };
 
   if (prefersReduced || !titleEl) {
     clearIntroClasses();
-    hideCanvas();
     return;
   }
 
-  titleEl.style.setProperty("--brush-p", "0");
+  // Wrap every character in inline spans so metallic shimmer gradient spans smoothly
+  const spans = [];
+  titleEl.textContent = "";
+  for (const ch of originalTitleText) {
+    const sp = document.createElement("span");
+    sp.className = "print-char";
+    sp.textContent = ch;
+    titleEl.appendChild(sp);
+    spans.push(sp);
+  }
 
-  let w = home.clientWidth || window.innerWidth;
-  let h = home.clientHeight || window.innerHeight;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const timers = [];
+  const LOGO_SETTLE_MS = 920;  // Wait for 3D logo scale + gold light sweep to settle
+  const CHAR_STEP_MS = 82;     // Clean crisp rhythm per character of ARIVEX STUDIO
 
-  const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = home.clientWidth || window.innerWidth;
-    h = home.clientHeight || window.innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener("resize", resize);
+  // Letter-by-letter reveal of ARIVEX STUDIO
+  spans.forEach((sp, i) => {
+    const delay = LOGO_SETTLE_MS + i * CHAR_STEP_MS;
+    timers.push(
+      setTimeout(() => {
+        sp.classList.add("is-printed");
+      }, delay)
+    );
+  });
 
-  // Offscreen stroke layer so bristle textures accumulate richly and fade out cleanly
-  const strokeLayer = document.createElement("canvas");
-  const sCtx = strokeLayer.getContext("2d");
-  const syncStrokeLayer = () => {
-    strokeLayer.width = canvas.width;
-    strokeLayer.height = canvas.height;
-    sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  syncStrokeLayer();
+  const titleDoneMs = LOGO_SETTLE_MS + spans.length * CHAR_STEP_MS;
 
-  // 3 rich sweeping bristle passes across ARIVEX STUDIO
-  const strokes = [
-    { start: 0.05, end: 0.96, yFrac: 0.34, dir: 1,  thickness: 34, colors: ["#F7DC88", "#D4AF37", "#FFF2C0"] }, // Metallic Gold
-    { start: 0.72, end: 1.65, yFrac: 0.62, dir: -1, thickness: 32, colors: ["#2563EB", "#1D4ED8", "#60A5FA"] }, // Royal Sapphire
-    { start: 1.42, end: 2.28, yFrac: 0.50, dir: 1,  thickness: 28, colors: ["#BE123C", "#E11D48", "#F4D47C"] }  // Crimson + Gold glaze
-  ];
-
-  // Draw multi-bristle paint dab segment
-  const paintSegment = (x0, y0, x1, y1, thickness, colors, alpha) => {
-    sCtx.save();
-    sCtx.lineCap = "round";
-    sCtx.lineJoin = "round";
-    const bristles = 9;
-    for (let b = 0; b < bristles; b++) {
-      const frac = b / (bristles - 1) - 0.5;
-      const offsetY = frac * thickness;
-      const col = colors[b % colors.length];
-      sCtx.strokeStyle = col;
-      sCtx.globalAlpha = alpha * (0.34 + (1 - Math.abs(frac) * 1.4) * 0.42);
-      sCtx.lineWidth = Math.max(2.5, (thickness / bristles) * (1.2 + Math.sin(b * 2.1) * 0.35));
-      sCtx.beginPath();
-      sCtx.moveTo(x0, y0 + offsetY);
-      sCtx.lineTo(x1, y1 + offsetY);
-      sCtx.stroke();
-    }
-    // Occasional tiny metallic paint fleck
-    if (Math.random() < 0.38) {
-      sCtx.fillStyle = colors[0];
-      sCtx.globalAlpha = alpha * 0.55;
-      sCtx.beginPath();
-      sCtx.arc(
-        x1 + (Math.random() - 0.5) * 28,
-        y1 + (Math.random() - 0.5) * thickness * 1.45,
-        1.2 + Math.random() * 2.4,
-        0,
-        Math.PI * 2
-      );
-      sCtx.fill();
-    }
-    sCtx.restore();
-  };
-
-  // Draw realistic illustrated paint brush (wooden handle, brass ferrule, paint-dipped bristles)
-  const drawBrush = (x, y, tipColor, angle, alpha) => {
-    if (alpha <= 0.02) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.globalAlpha = alpha;
-
-    // Bristles dipped in active paint color
-    const brGrad = ctx.createLinearGradient(0, -10, 26, 0);
-    brGrad.addColorStop(0, tipColor);
-    brGrad.addColorStop(0.55, "#4a3826");
-    brGrad.addColorStop(1, "#2a1f15");
-    ctx.fillStyle = brGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, -11);
-    ctx.quadraticCurveTo(10, -13, 24, -9);
-    ctx.lineTo(24, 9);
-    ctx.quadraticCurveTo(10, 13, 0, 11);
-    ctx.closePath();
-    ctx.fill();
-
-    // Brushed brass ferrule collar
-    const ferGrad = ctx.createLinearGradient(22, -10, 22, 10);
-    ferGrad.addColorStop(0, "#7c5b10");
-    ferGrad.addColorStop(0.42, "#fff0bd");
-    ferGrad.addColorStop(1, "#5c420a");
-    ctx.fillStyle = ferGrad;
-    ctx.fillRect(23, -10, 16, 20);
-
-    // Sculpted wooden brush handle
-    const handleGrad = ctx.createLinearGradient(39, -9, 39, 9);
-    handleGrad.addColorStop(0, "#8c5428");
-    handleGrad.addColorStop(0.45, "#c5864c");
-    handleGrad.addColorStop(1, "#4a2910");
-    ctx.fillStyle = handleGrad;
-    ctx.beginPath();
-    ctx.moveTo(39, -8.5);
-    ctx.quadraticCurveTo(64, -12, 108, -5.5);
-    ctx.quadraticCurveTo(116, 0, 108, 5.5);
-    ctx.quadraticCurveTo(64, 12, 39, 8.5);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.restore();
-  };
-
-  const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const lastPos = strokes.map(() => null);
-  const startTime = performance.now();
-  const TOTAL_END = 3.25;
-  let didSub = false;
-  let didCta = false;
-  let rafId = 0;
-
-  const finishIntro = () => {
-    clearIntroClasses();
-    hideCanvas();
-    window.removeEventListener("resize", resize);
-    if (rafId) cancelAnimationFrame(rafId);
-  };
-
-  const tick = (now) => {
-    const elapsed = (now - startTime) / 1000;
-    if (activeView !== "home" || elapsed >= TOTAL_END) {
-      finishIntro();
-      return;
-    }
-
-    const r = titleEl.getBoundingClientRect();
-    const hr = home.getBoundingClientRect();
-    const left = r.left - hr.left;
-    const top = r.top - hr.top;
-    const width = Math.max(200, r.width);
-    const height = Math.max(54, r.height);
-    const pad = Math.min(36, width * 0.06);
-
-    // Progressive title paint reveal synced smoothly to the sweeping Gold pass
-    const revealP = Math.max(0, Math.min(1, (elapsed - 0.05) / 1.85));
-    titleEl.style.setProperty("--brush-p", revealP.toFixed(4));
-
-    // Gently fade accumulated strokes away cleanly once painting finishes
-    const fadeOut = elapsed > 2.15 ? Math.max(0, 1 - (elapsed - 2.15) / 1.05) : 1;
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.save();
-    ctx.globalAlpha = fadeOut * 0.68;
-    ctx.drawImage(strokeLayer, 0, 0, w, h);
-    ctx.restore();
-
-    strokes.forEach((s, idx) => {
-      if (elapsed < s.start) return;
-      const rawP = Math.min(1, (elapsed - s.start) / (s.end - s.start));
-      const p = easeInOutCubic(rawP);
-
-      const xStart = s.dir > 0 ? left - pad : left + width + pad;
-      const xEnd = s.dir > 0 ? left + width + pad : left - pad;
-      const x = xStart + (xEnd - xStart) * p;
-      const waveY = Math.sin(p * Math.PI * 2.2 + idx * 1.4) * (height * 0.14);
-      const y = top + height * s.yFrac + waveY;
-
-      if (rawP < 1) {
-        if (lastPos[idx]) {
-          paintSegment(lastPos[idx].x, lastPos[idx].y, x, y, s.thickness, s.colors, 0.92);
-        }
-        lastPos[idx] = { x, y };
-        const angle = s.dir > 0 ? -0.34 + Math.sin(p * 6) * 0.08 : -2.8 + Math.cos(p * 6) * 0.08;
-        drawBrush(x, y, s.colors[0], angle, fadeOut);
-      }
-    });
-
-    if (!didSub && elapsed > 2.05) {
-      didSub = true;
+  // Subtitle fades in cleanly right after title completes
+  timers.push(
+    setTimeout(() => {
       home.classList.add("is-intro-reveal-sub");
-    }
-    if (!didCta && elapsed > 2.38) {
-      didCta = true;
+    }, titleDoneMs + 80)
+  );
+
+  // Explore Services button & 5 Doors follow smoothly
+  timers.push(
+    setTimeout(() => {
       home.classList.add("is-intro-reveal-cta");
+    }, titleDoneMs + 340)
+  );
+
+  // Clean up spans & intro classes once settled so DOM stays spotless
+  timers.push(
+    setTimeout(() => {
+      clearIntroClasses();
+      titleEl.textContent = originalTitleText;
+    }, titleDoneMs + 1020)
+  );
+
+  // Safety clear if user navigates away early
+  const cancelIfLeft = () => {
+    if (activeView !== "home") {
+      timers.forEach((id) => clearTimeout(id));
+      clearIntroClasses();
+      titleEl.textContent = originalTitleText;
     }
-
-    rafId = requestAnimationFrame(tick);
   };
-
-  rafId = requestAnimationFrame(tick);
+  window.addEventListener("hashchange", cancelIfLeft, { once: true });
 }
 
 /* ============================================================
@@ -2604,42 +2457,56 @@ const ARCH_DOORS = [
   }
 ];
 
+let doorSelectTimer = null;
+
 function openDoorPreview(door) {
   const stage = document.getElementById("doorsStage");
   const grid = document.getElementById("doorsGrid");
   const panel = document.getElementById("doorPreviewPanel");
   if (!stage || !grid || !panel || !door) return;
 
+  if (doorSelectTimer) clearTimeout(doorSelectTimer);
+
+  // Smoothly fade out all other 4 doors first, then slide selected door left & swing open
   grid.querySelectorAll(".door-item").forEach((el) => {
     const match = el.getAttribute("data-door-id") === door.id;
-    el.classList.toggle("is-selected", match);
+    el.classList.toggle("is-pending-select", match);
     el.classList.remove("is-peeking");
   });
+  stage.classList.add("is-fading-others");
 
-  // Update preview card copy (include live Firebase count when Portfolio is opened)
-  const eyebrowEl = document.getElementById("doorPreviewEyebrow");
-  const titleEl = document.getElementById("doorPreviewTitle");
-  const descEl = document.getElementById("doorPreviewDesc");
-  const listEl = document.getElementById("doorPreviewList");
-  const enterLabelEl = document.getElementById("doorPreviewEnterLabel");
-  const enterBtn = document.getElementById("doorPreviewEnterBtn");
+  doorSelectTimer = setTimeout(() => {
+    grid.querySelectorAll(".door-item").forEach((el) => {
+      const match = el.getAttribute("data-door-id") === door.id;
+      el.classList.toggle("is-selected", match);
+      el.classList.remove("is-pending-select");
+    });
 
-  if (eyebrowEl) {
-    eyebrowEl.textContent =
-      door.id === "portfolio" && cloudProjects.length > 0
-        ? `${door.eyebrow} • ${cloudProjects.length} Live`
-        : door.eyebrow;
-  }
-  if (titleEl) titleEl.textContent = door.title;
-  if (descEl) descEl.textContent = door.desc;
-  if (listEl) {
-    listEl.innerHTML = door.highlights.map((item) => `<li>${item}</li>`).join("");
-  }
-  if (enterLabelEl) enterLabelEl.textContent = door.enterLabel;
-  if (enterBtn) enterBtn.setAttribute("data-enter-view", door.targetView);
+    const eyebrowEl = document.getElementById("doorPreviewEyebrow");
+    const titleEl = document.getElementById("doorPreviewTitle");
+    const descEl = document.getElementById("doorPreviewDesc");
+    const listEl = document.getElementById("doorPreviewList");
+    const enterLabelEl = document.getElementById("doorPreviewEnterLabel");
+    const enterBtn = document.getElementById("doorPreviewEnterBtn");
 
-  stage.classList.add("has-selected");
-  panel.hidden = false;
+    if (eyebrowEl) {
+      eyebrowEl.textContent =
+        door.id === "portfolio" && cloudProjects.length > 0
+          ? `${door.eyebrow} • ${cloudProjects.length} Live`
+          : door.eyebrow;
+    }
+    if (titleEl) titleEl.textContent = door.title;
+    if (descEl) descEl.textContent = door.desc;
+    if (listEl) {
+      listEl.innerHTML = door.highlights.map((item) => `<li>${item}</li>`).join("");
+    }
+    if (enterLabelEl) enterLabelEl.textContent = door.enterLabel;
+    if (enterBtn) enterBtn.setAttribute("data-enter-view", door.targetView);
+
+    stage.classList.remove("is-fading-others");
+    stage.classList.add("has-selected");
+    panel.hidden = false;
+  }, 240);
 }
 
 function closeDoorPreview() {
@@ -2648,10 +2515,11 @@ function closeDoorPreview() {
   const panel = document.getElementById("doorPreviewPanel");
   if (!stage || !grid || !panel) return;
 
-  stage.classList.remove("has-selected");
+  if (doorSelectTimer) clearTimeout(doorSelectTimer);
+  stage.classList.remove("has-selected", "is-fading-others");
   panel.hidden = true;
   grid.querySelectorAll(".door-item").forEach((el) => {
-    el.classList.remove("is-selected", "is-peeking");
+    el.classList.remove("is-selected", "is-pending-select", "is-peeking");
   });
 }
 
@@ -2748,7 +2616,7 @@ function initApp() {
   initAboutAccordion();
   initZoomLock();
   initWebsiteQrCode();
-  initHomePaintIntro();
+  initHomeLogoIntro();
   initHomeDoors();
   initPortfolioCanvas();
   initContactCanvas();

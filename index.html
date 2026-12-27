@@ -121,19 +121,29 @@
        NO-SCROLL MULTI-VIEW STAGE (5 DISTINCT EXPERIENCES)
        ======================================================== -->
   <main class="views-stage" id="viewsStage">
-    <!-- 1. HOME — Paint Brush Strokes Intro + Rounded-Arch 3D Doors -->
+    <!-- 1. HOME — Luxury Logo 3D Entrance + Clean Letter-by-Letter Title Reveal + Arch Doors -->
     <section
       class="view-panel view-home is-active is-intro-playing"
       id="home"
       data-view="home"
       aria-label="Home"
     >
-      <!-- Paint Brush Stroke Canvas (sweeps Gold, Royal Sapphire & Crimson, then clears) -->
-      <canvas class="stage-canvas home-paint-canvas" id="homePaintCanvas" aria-hidden="true"></canvas>
-
       <div class="view-scroll home-scroll" id="homeScroll">
         <div class="hero-center-stage home-hero-screen">
           <div class="hero-3d-wrap" id="hero3dWrap">
+            <div class="hero-logo-stage" id="heroLogoStage">
+              <div class="hero-logo-frame" aria-hidden="true">
+                <img
+                  src="./logo-dark.png"
+                  alt="Arivex Studio"
+                  class="hero-intro-logo js-brand-logo"
+                  width="116"
+                  height="116"
+                  onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./logo.png';}"
+                />
+                <span class="hero-logo-sweep"></span>
+              </div>
+            </div>
             <h1 class="hero-3d-title" data-text="ARIVEX STUDIO">ARIVEX STUDIO</h1>
             <div class="hero-sub-badge" aria-label="Creative Tech & AI Studio">
               <span class="hero-sub-line" aria-hidden="true"></span>
@@ -176,7 +186,7 @@
                 <div class="door-preview-card" id="doorPreviewCard">
                   <button type="button" class="back-all-doors-btn ripple-btn" id="backToAllDoorsBtn">
                     <span aria-hidden="true">&larr;</span>
-                    <span>Back to all doors</span>
+                    <span>Back to the doors</span>
                   </button>
                   <span class="door-preview-eyebrow" id="doorPreviewEyebrow">Arivex Studio</span>
                   <h3 class="door-preview-title" id="doorPreviewTitle">Section</h3>
@@ -649,6 +659,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=22"></script>
+  <script type="module" src="./script.js?v=23"></script>
 </body>
 </html>
