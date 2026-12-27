@@ -1238,9 +1238,33 @@ function readSavedView() {
   return "home";
 }
 
-function switchView(targetView, { animate = true } = {}) {
+let pendingScrollToDoors = false;
+
+function scrollHomeToDoors() {
+  setTimeout(() => {
+    const doors = document.getElementById("doorsSection");
+    const scroller = document.getElementById("homeScroll");
+    if (doors && scroller) {
+      scroller.scrollTo({ top: doors.offsetTop, behavior: "smooth" });
+    } else {
+      doors?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, 120);
+}
+
+function pushAppHistory(state, hash) {
+  try {
+    const current = window.history.state || {};
+    if (current.view === state.view && (current.modal || null) === (state.modal || null)) {
+      return;
+    }
+    window.history.pushState(state, "", hash);
+  } catch { /* ignore history restrictions on file:// */ }
+}
+
+function switchView(targetView, { animate = true, fromPopstate = false, scrollToDoors = false } = {}) {
   if (!VIEW_ORDER.includes(targetView)) return;
-  if (targetView === activeView && animate) return;
+  if (targetView === activeView && animate && !scrollToDoors) return;
 
   const prevPanel = document.querySelector(`.view-panel[data-view="${activeView}"]`);
   const nextPanel = document.querySelector(`.view-panel[data-view="${targetView}"]`);
@@ -1263,11 +1287,15 @@ function switchView(targetView, { animate = true } = {}) {
   }
 
   const nextScroller = nextPanel.querySelector(".view-scroll");
-  if (nextScroller) nextScroller.scrollTop = 0;
+  if (nextScroller && !scrollToDoors) nextScroller.scrollTop = 0;
 
   activeView = targetView;
   document.body.setAttribute("data-active-view", targetView);
   saveActiveView(targetView);
+
+  if (!fromPopstate) {
+    pushAppHistory({ view: targetView, modal: null }, `#${targetView}`);
+  }
 
   nextPanel.classList.remove("is-leaving");
   nextPanel.classList.add("is-active");
@@ -1279,6 +1307,10 @@ function switchView(targetView, { animate = true } = {}) {
 
   if (targetView === "settings" && typeof renderWebsiteQrCode === "function") {
     renderWebsiteQrCode();
+  }
+
+  if (targetView === "home" && scrollToDoors) {
+    scrollHomeToDoors();
   }
 }
 
@@ -1330,7 +1362,47 @@ function initViewSwitcher() {
   });
 
   const initialView = readSavedView();
-  if (initialView !== "home") switchView(initialView, { animate: false });
+
+  // Seed history stack so Android/mobile Back button always returns to Home before exiting
+  try {
+    window.history.replaceState({ view: "home", modal: null }, "", "#home");
+    if (initialView !== "home") {
+      switchView(initialView, { animate: false, fromPopstate: true });
+      window.history.pushState({ view: initialView, modal: null }, "", `#${initialView}`);
+    }
+  } catch {
+    if (initialView !== "home") switchView(initialView, { animate: false, fromPopstate: true });
+  }
+
+  // Handle Android hardware Back button & iOS/mobile swipe-back gesture
+  window.addEventListener("popstate", (e) => {
+    const founderModal = document.getElementById("founderModal");
+    if (founderModal && founderModal.classList.contains("open")) {
+      closeFounderModal({ fromPopstate: true });
+      return;
+    }
+
+    const demoModal = document.getElementById("demoModal");
+    if (demoModal && demoModal.classList.contains("open")) {
+      closeProjectModal({ fromPopstate: true });
+      return;
+    }
+
+    const stateView = e.state && e.state.view;
+    const hashView = (window.location.hash || "").replace("#", "").toLowerCase();
+    const target = VIEW_ORDER.includes(stateView)
+      ? stateView
+      : VIEW_ORDER.includes(hashView)
+        ? hashView
+        : "home";
+
+    const shouldScrollDoors = pendingScrollToDoors || (target === "home" && activeView !== "home");
+    pendingScrollToDoors = false;
+
+    if (target !== activeView || shouldScrollDoors) {
+      switchView(target, { fromPopstate: true, scrollToDoors: shouldScrollDoors });
+    }
+  });
 }
 
 /* ============================================================
@@ -2124,13 +2196,18 @@ function openFounderModal(member) {
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
+  pushAppHistory({ view: activeView, modal: "founder" }, `#${activeView}`);
 }
 
-function closeFounderModal() {
+function closeFounderModal({ fromPopstate = false } = {}) {
   const modal = document.getElementById("founderModal");
   if (!modal) return;
+  const wasOpen = modal.classList.contains("open");
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  if (wasOpen && !fromPopstate && window.history.state?.modal === "founder") {
+    try { window.history.back(); } catch { /* ignore */ }
+  }
 }
 
 /* ============================================================
@@ -2323,22 +2400,27 @@ function openProjectModal(item) {
 
   modal.classList.add("open");
   modal.setAttribute("aria-hidden", "false");
+  pushAppHistory({ view: activeView, modal: "project" }, `#${activeView}`);
 }
 
-function closeProjectModal() {
+function closeProjectModal({ fromPopstate = false } = {}) {
   const modal = document.getElementById("demoModal");
   if (!modal) return;
+  const wasOpen = modal.classList.contains("open");
   modal.classList.remove("open");
   modal.setAttribute("aria-hidden", "true");
+  if (wasOpen && !fromPopstate && window.history.state?.modal === "project") {
+    try { window.history.back(); } catch { /* ignore */ }
+  }
 }
 
 function initModalEvents() {
-  document.getElementById("modalClose")?.addEventListener("click", closeProjectModal);
-  document.getElementById("modalBackdrop")?.addEventListener("click", closeProjectModal);
-  document.getElementById("founderModalClose")?.addEventListener("click", closeFounderModal);
-  document.getElementById("founderModalBackdrop")?.addEventListener("click", closeFounderModal);
+  document.getElementById("modalClose")?.addEventListener("click", () => closeProjectModal());
+  document.getElementById("modalBackdrop")?.addEventListener("click", () => closeProjectModal());
+  document.getElementById("founderModalClose")?.addEventListener("click", () => closeFounderModal());
+  document.getElementById("founderModalBackdrop")?.addEventListener("click", () => closeFounderModal());
   document.getElementById("modalInquireBtn")?.addEventListener("click", () => {
-    closeProjectModal();
+    closeProjectModal({ fromPopstate: true });
     switchView("contact");
   });
   document.addEventListener("keydown", (e) => {
@@ -2484,16 +2566,16 @@ function initHiddenAdminLogoTrigger() {
 function initBackToDoorsButtons() {
   document.querySelectorAll("[data-back-to-doors]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      switchView("home");
-      setTimeout(() => {
-        const doors = document.getElementById("doorsSection");
-        const scroller = document.getElementById("homeScroll");
-        if (doors && scroller) {
-          scroller.scrollTo({ top: doors.offsetTop, behavior: "smooth" });
-        } else {
-          doors?.scrollIntoView({ behavior: "smooth" });
+      if (activeView !== "home" && window.history.state?.view && window.history.state.view !== "home") {
+        pendingScrollToDoors = true;
+        try {
+          window.history.back();
+          return;
+        } catch {
+          pendingScrollToDoors = false;
         }
-      }, 120);
+      }
+      switchView("home", { scrollToDoors: true });
     });
   });
 }

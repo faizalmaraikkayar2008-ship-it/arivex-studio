@@ -474,9 +474,16 @@ function populateContactForms() {
   if (emailEl) emailEl.value = info.notifyEmail;
 }
 
-function showDashboard() {
+function showDashboard({ fromPopstate = false } = {}) {
   document.getElementById("authGate").hidden = true;
   document.getElementById("dashboard").hidden = false;
+  if (!fromPopstate) {
+    try {
+      if (window.history.state?.view !== "admin-dashboard") {
+        window.history.pushState({ view: "admin-dashboard" }, "", "#dashboard");
+      }
+    } catch { /* ignore */ }
+  }
   renderFounders();
   populateContactForms();
   renderCategoryPills();
@@ -488,10 +495,17 @@ function showDashboard() {
   startAdminPresence();
 }
 
-function showLogin() {
+function showLogin({ fromPopstate = false } = {}) {
   stopAdminPresence();
   document.getElementById("dashboard").hidden = true;
   document.getElementById("authGate").hidden = false;
+  if (!fromPopstate) {
+    try {
+      if (window.history.state?.view === "admin-dashboard") {
+        window.history.back();
+      }
+    } catch { /* ignore */ }
+  }
   const err = document.getElementById("loginError");
   if (err) err.textContent = "";
   const box = document.getElementById("physicsPassBox");
@@ -1143,8 +1157,21 @@ document.addEventListener("DOMContentLoaded", () => {
   initTabs();
   initForms();
 
-  if (isLoggedIn()) showDashboard();
-  else showLogin();
+  if (isLoggedIn()) showDashboard({ fromPopstate: true });
+  else showLogin({ fromPopstate: true });
+
+  // Android / mobile Back button returns cleanly from dashboard to login gate
+  try {
+    window.history.replaceState({ view: isLoggedIn() ? "admin-dashboard" : "admin-login" }, "", isLoggedIn() ? "#dashboard" : "#login");
+  } catch { /* ignore */ }
+
+  window.addEventListener("popstate", (e) => {
+    if (e.state?.view === "admin-dashboard" && isLoggedIn()) {
+      showDashboard({ fromPopstate: true });
+    } else if (!document.getElementById("dashboard").hidden) {
+      showLogin({ fromPopstate: true });
+    }
+  });
 
   window.addEventListener("storage", (e) => {
     if (!isLoggedIn()) return;
