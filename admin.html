@@ -46,30 +46,35 @@
 
       <form class="auth-form" id="loginForm" novalidate>
         <label class="field-label" for="loginPasscode">Founder Admin Passcode</label>
-        <div class="pass-wrap">
-          <input
-            type="password"
-            id="loginPasscode"
-            class="field-input"
-            placeholder="Enter passcode"
-            autocomplete="current-password"
-            required
-          />
-          <button
-            type="button"
-            class="eye-btn"
-            data-toggle-pass="loginPasscode"
-            aria-label="Show passcode"
-            aria-pressed="false"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </button>
+        <div class="physics-pass-box" id="physicsPassBox">
+          <div class="pass-wrap physics-pass-wrap">
+            <input
+              type="password"
+              id="loginPasscode"
+              class="field-input physics-pass-input"
+              placeholder="Enter passcode"
+              autocomplete="current-password"
+              required
+            />
+            <div class="pass-dots-layer" id="passDotsLayer" aria-hidden="true"></div>
+            <span class="pass-check-badge" id="passCheckBadge" aria-hidden="true">&#10003;</span>
+            <button
+              type="button"
+              class="eye-btn"
+              data-toggle-pass="loginPasscode"
+              aria-label="Show passcode"
+              aria-pressed="false"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <span class="pass-accent-line" id="passAccentLine" aria-hidden="true"></span>
         </div>
 
         <p class="form-msg error" id="loginError" role="alert"></p>
 
-        <button type="submit" class="btn btn-gold btn-full">
-          <span>Unlock Founder Portal</span>
+        <button type="submit" class="btn btn-gold btn-full" id="loginSubmitBtn">
+          <span id="loginSubmitLabel">Unlock Founder Portal</span>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </form>
@@ -107,6 +112,10 @@
         </div>
 
         <div class="dash-topbar-actions">
+          <span class="live-admins-pill" id="onlineAdminsPill" role="status" aria-live="polite" title="Live active admins connected via Firebase">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="onlineAdminsText">1 Admin Online</span>
+          </span>
           <a href="./index.html" class="btn btn-outline btn-sm">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             <span>View Live User Site</span>
@@ -445,7 +454,7 @@
   <div class="admin-toast" id="adminToast" role="alert" aria-live="polite" hidden></div>
 
   <script src="data.js"></script>
-  <script type="module" src="./firebase-db.js?v=15"></script>
-  <script src="./admin.js?v=15"></script>
+  <script type="module" src="./firebase-db.js?v=16"></script>
+  <script src="./admin.js?v=16"></script>
 </body>
 </html>

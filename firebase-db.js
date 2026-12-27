@@ -29,6 +29,8 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const projectsCol = collection(db, "projects");
 const contactDocRef = doc(db, "settings", "contact");
+const activeAdminsCol = collection(db, "active_admins");
+const PRESENCE_TTL_MS = 70000; // Consider admin online if heartbeat within 70s
 
 function toTimestampMs(val) {
   if (!val) return 0;
@@ -134,11 +136,49 @@ async function saveContact(contactData) {
   const payload = {
     phone1: contactData.phone1 || "",
     phone2: contactData.phone2 || "",
+    phone3: contactData.phone3 || "",
     instagram: contactData.instagram || "",
     updatedAt: Date.now()
   };
   await setDoc(contactDocRef, payload, { merge: true });
+  console.info("[ArivexCloud] settings/contact saved:", payload);
   return payload;
+}
+
+/* Live Active Admins Online Presence (Firestore "active_admins") */
+async function pingAdminPresence(sessionId) {
+  if (!sessionId) return;
+  const ref = doc(db, "active_admins", sessionId);
+  await setDoc(ref, { lastSeen: Date.now() }, { merge: true });
+}
+
+async function removeAdminPresence(sessionId) {
+  if (!sessionId) return;
+  try {
+    await deleteDoc(doc(db, "active_admins", sessionId));
+  } catch { /* ignore cleanup error on tab close */ }
+}
+
+function subscribeAdminPresence(onCount, onError) {
+  return onSnapshot(
+    activeAdminsCol,
+    (snapshot) => {
+      const now = Date.now();
+      let count = 0;
+      snapshot.docs.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        const last = toTimestampMs(d.lastSeen);
+        if (last && now - last <= PRESENCE_TTL_MS) {
+          count += 1;
+        }
+      });
+      if (typeof onCount === "function") onCount(count);
+    },
+    (err) => {
+      console.warn("[ArivexCloud] Admin presence error:", err);
+      if (typeof onError === "function") onError(err);
+    }
+  );
 }
 
 window.ArivexCloud = {
@@ -150,7 +190,10 @@ window.ArivexCloud = {
   addProject,
   deleteProject,
   subscribeContact,
-  saveContact
+  saveContact,
+  pingAdminPresence,
+  removeAdminPresence,
+  subscribeAdminPresence
 };
 
 console.info("[ArivexCloud] Firestore initialized for project:", firebaseConfig.projectId);

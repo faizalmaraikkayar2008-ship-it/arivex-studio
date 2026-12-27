@@ -230,6 +230,7 @@ function initCloudProjects() {
           const msg = `${code}${(err && err.message) || "Check Firestore Rules for /settings/contact."}`;
           console.error("Firestore contact sync error:", err);
           showToast(`Contact sync error: ${msg}`, true);
+          alert(`Contact Sync Error: ${msg}`);
         }
       );
     }
@@ -249,6 +250,7 @@ function loadContactInfo() {
   const defaults = {
     phone1: AGENCY_CONFIG.phoneDisplay || AGENCY_CONFIG.phoneNumber || "+91 00000 00000",
     phone2: AGENCY_CONFIG.phoneDisplay2 || AGENCY_CONFIG.phoneNumber2 || "+91 00000 00001",
+    phone3: AGENCY_CONFIG.phoneDisplay3 || AGENCY_CONFIG.phoneNumber3 || "+91 00000 00002",
     instagram: AGENCY_CONFIG.instagramHandle || "@your_instagram_id",
     notifyEmail: AGENCY_CONFIG.notifyEmail || "arivexstudio@gmail.com"
   };
@@ -262,9 +264,10 @@ function loadContactInfo() {
   } catch { /* ignore */ }
 
   return {
-    phone1: (cloudContact && cloudContact.phone1) || defaults.phone1,
-    phone2: (cloudContact && cloudContact.phone2) || defaults.phone2,
-    instagram: (cloudContact && cloudContact.instagram) || defaults.instagram,
+    phone1: (cloudContact && (cloudContact.phone1 || cloudContact.phone)) || defaults.phone1,
+    phone2: cloudContact && cloudContact.phone2 !== undefined ? cloudContact.phone2 : defaults.phone2,
+    phone3: cloudContact && cloudContact.phone3 !== undefined ? cloudContact.phone3 : defaults.phone3,
+    instagram: (cloudContact && (cloudContact.instagram || cloudContact.instagramId || cloudContact.insta)) || defaults.instagram,
     notifyEmail: localNotify
   };
 }
@@ -328,7 +331,8 @@ function renderStats() {
   };
   setText("statProjects", `${projects.length} / ${MAX_PORTFOLIO_ITEMS}`);
   setText("statUnread", String(unread));
-  setText("statPhone", `${info.phone1} / ${info.phone2}`);
+  const phones = [info.phone1, info.phone2, info.phone3].filter(Boolean).join(" • ");
+  setText("statPhone", phones || "—");
   setText("statInstagram", info.instagram);
 
   const counterEl = document.getElementById("portfolioLimitCounter");
@@ -460,10 +464,12 @@ function populateContactForms() {
   const info = loadContactInfo();
   const phone1El = document.getElementById("editPhone1");
   const phone2El = document.getElementById("editPhone2");
+  const phone3El = document.getElementById("adminPhone3");
   const igEl = document.getElementById("editInstagram");
   const emailEl = document.getElementById("notifyEmail");
   if (phone1El) phone1El.value = info.phone1;
   if (phone2El) phone2El.value = info.phone2;
+  if (phone3El) phone3El.value = info.phone3;
   if (igEl) igEl.value = info.instagram;
   if (emailEl) emailEl.value = info.notifyEmail;
 }
@@ -479,13 +485,104 @@ function showDashboard() {
   renderInbox();
   renderStats();
   initCloudProjects();
+  startAdminPresence();
 }
 
 function showLogin() {
+  stopAdminPresence();
   document.getElementById("dashboard").hidden = true;
   document.getElementById("authGate").hidden = false;
   const err = document.getElementById("loginError");
   if (err) err.textContent = "";
+  const box = document.getElementById("physicsPassBox");
+  const btn = document.getElementById("loginSubmitBtn");
+  const label = document.getElementById("loginSubmitLabel");
+  if (box) box.classList.remove("is-error", "is-success", "is-revealed");
+  if (btn) btn.classList.remove("btn-granted");
+  if (label) label.textContent = "Unlock Founder Portal";
+  const dots = document.getElementById("passDotsLayer");
+  if (dots) dots.innerHTML = "";
+}
+
+/* ============================================================
+   LIVE ACTIVE ADMINS ONLINE PRESENCE (Firebase "active_admins")
+   Unique per-tab session ID • 25s heartbeat • auto cleanup on exit
+   ============================================================ */
+let presenceUnsubscribe = null;
+let presenceHeartbeat = null;
+let presenceExitBound = false;
+
+function getAdminSessionId() {
+  const key = "arivex_admin_session_id";
+  try {
+    let sid = sessionStorage.getItem(key);
+    if (!sid) {
+      sid = `adm_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      sessionStorage.setItem(key, sid);
+    }
+    return sid;
+  } catch {
+    return `adm_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+  }
+}
+
+function updateOnlineAdminsBadge(count) {
+  const textEl = document.getElementById("onlineAdminsText");
+  if (!textEl) return;
+  const n = Math.max(1, Number(count) || 1);
+  textEl.textContent = n === 1 ? "1 Admin Online" : `${n} Admins Online`;
+}
+
+function startAdminPresence() {
+  const sid = getAdminSessionId();
+
+  const attach = () => {
+    if (!window.ArivexCloud || !window.ArivexCloud.pingAdminPresence) return;
+
+    window.ArivexCloud.pingAdminPresence(sid).catch(() => {});
+
+    if (presenceHeartbeat) clearInterval(presenceHeartbeat);
+    presenceHeartbeat = setInterval(() => {
+      if (isLoggedIn()) {
+        window.ArivexCloud.pingAdminPresence(sid).catch(() => {});
+      }
+    }, 25000);
+
+    if (!presenceUnsubscribe && window.ArivexCloud.subscribeAdminPresence) {
+      presenceUnsubscribe = window.ArivexCloud.subscribeAdminPresence(
+        (count) => updateOnlineAdminsBadge(count),
+        () => updateOnlineAdminsBadge(1)
+      );
+    }
+
+    if (!presenceExitBound) {
+      presenceExitBound = true;
+      const cleanup = () => {
+        if (window.ArivexCloud && window.ArivexCloud.removeAdminPresence) {
+          window.ArivexCloud.removeAdminPresence(sid);
+        }
+      };
+      window.addEventListener("beforeunload", cleanup);
+      window.addEventListener("pagehide", cleanup);
+    }
+  };
+
+  if (window.ArivexCloud) attach();
+  else window.addEventListener("arivex:firebase-ready", attach, { once: true });
+}
+
+function stopAdminPresence() {
+  if (presenceHeartbeat) {
+    clearInterval(presenceHeartbeat);
+    presenceHeartbeat = null;
+  }
+  if (presenceUnsubscribe) {
+    try { presenceUnsubscribe(); } catch { /* ignore */ }
+    presenceUnsubscribe = null;
+  }
+  if (window.ArivexCloud && window.ArivexCloud.removeAdminPresence) {
+    window.ArivexCloud.removeAdminPresence(getAdminSessionId());
+  }
 }
 
 /* ============================================================
@@ -566,38 +663,106 @@ function initTabs() {
 }
 
 function initForms() {
-  // Login Gate with 1-second smooth transition overlay
+  // Interactive Physics Password Box & Animated White Circular Dots
+  const passInputEl = document.getElementById("loginPasscode");
+  const passBoxEl = document.getElementById("physicsPassBox");
+  const dotsLayerEl = document.getElementById("passDotsLayer");
+  const loginBtnEl = document.getElementById("loginSubmitBtn");
+  const loginLabelEl = document.getElementById("loginSubmitLabel");
+  const loginEyeBtn = document.querySelector('[data-toggle-pass="loginPasscode"]');
+
+  const syncPassDots = () => {
+    if (!dotsLayerEl || !passInputEl) return;
+    if (passBoxEl?.classList.contains("is-error") || passBoxEl?.classList.contains("is-success")) return;
+    const len = Math.min(20, (passInputEl.value || "").length);
+    while (dotsLayerEl.children.length > len) dotsLayerEl.lastElementChild.remove();
+    while (dotsLayerEl.children.length < len) {
+      const dot = document.createElement("span");
+      dot.className = "pass-dot";
+      dotsLayerEl.appendChild(dot);
+    }
+  };
+
+  passInputEl?.addEventListener("input", () => {
+    if (passBoxEl?.classList.contains("is-error")) return;
+    syncPassDots();
+  });
+
+  // Sync eye toggle visibility state so revealed characters show cleanly instead of dots
+  loginEyeBtn?.addEventListener("click", () => {
+    setTimeout(() => {
+      if (passBoxEl && passInputEl) {
+        passBoxEl.classList.toggle("is-revealed", passInputEl.type === "text");
+      }
+    }, 0);
+  });
+
+  // Login Gate with Physics Tilt-Spill (Wrong) & Emerald Checkmark Bounce (Correct)
   document.getElementById("loginForm")?.addEventListener("submit", (e) => {
     e.preventDefault();
-    const passInput = document.getElementById("loginPasscode");
     const errEl = document.getElementById("loginError");
-    const entered = (passInput?.value || "").trim();
+    const entered = (passInputEl?.value || "").trim();
+
+    if (passBoxEl?.classList.contains("is-success") || passBoxEl?.classList.contains("is-error")) return;
 
     if (entered === getPasscode()) {
       if (errEl) errEl.textContent = "";
-      if (passInput) passInput.value = "";
-      const overlay = document.getElementById("unlockOverlay");
-      if (overlay) {
-        overlay.hidden = false;
-        overlay.setAttribute("aria-hidden", "false");
-        setTimeout(() => {
-          overlay.hidden = true;
-          overlay.setAttribute("aria-hidden", "true");
+      if (dotsLayerEl) {
+        const layerW = dotsLayerEl.clientWidth || 220;
+        const center = layerW * 0.5;
+        Array.from(dotsLayerEl.children).forEach((dot) => {
+          const offset = dot.offsetLeft + dot.offsetWidth * 0.5;
+          dot.style.setProperty("--converge-x", `${(center - offset).toFixed(1)}px`);
+        });
+      }
+      if (passBoxEl) passBoxEl.classList.add("is-success");
+      if (loginBtnEl) loginBtnEl.classList.add("btn-granted");
+      if (loginLabelEl) loginLabelEl.textContent = "Access Granted";
+
+      setTimeout(() => {
+        if (passInputEl) passInputEl.value = "";
+        const overlay = document.getElementById("unlockOverlay");
+        if (overlay) {
+          overlay.hidden = false;
+          overlay.setAttribute("aria-hidden", "false");
+          setTimeout(() => {
+            overlay.hidden = true;
+            overlay.setAttribute("aria-hidden", "true");
+            setSession(true);
+            showDashboard();
+          }, 760);
+        } else {
           setSession(true);
           showDashboard();
-        }, 1000);
-      } else {
-        setSession(true);
-        showDashboard();
-      }
+        }
+      }, 640);
     } else {
-      if (errEl) errEl.textContent = "Incorrect passcode. Please try again.";
-      if (passInput) passInput.value = "";
+      if (errEl) errEl.textContent = "Incorrect Passcode";
+      if (dotsLayerEl) {
+        const dots = Array.from(dotsLayerEl.children);
+        const total = dots.length;
+        dots.forEach((dot, i) => {
+          // Right-most dots spill out first under gravity as right side drops
+          dot.style.setProperty("--spill-delay", `${(total - 1 - i) * 34}ms`);
+        });
+      }
+      if (passBoxEl) {
+        passBoxEl.classList.remove("is-error");
+        void passBoxEl.offsetWidth;
+        passBoxEl.classList.add("is-error");
+      }
+      setTimeout(() => {
+        if (passBoxEl) passBoxEl.classList.remove("is-error");
+        if (passInputEl) passInputEl.value = "";
+        if (dotsLayerEl) dotsLayerEl.innerHTML = "";
+        passInputEl?.focus();
+      }, 960);
     }
   });
 
-  // Logout
+  // Logout (also removes live admin presence from Firestore immediately)
   document.getElementById("logoutBtn")?.addEventListener("click", () => {
+    stopAdminPresence();
     setSession(false);
     showLogin();
     showToast("Logged out securely.");
@@ -870,7 +1035,8 @@ function initForms() {
     }
 
     const phone1 = document.getElementById("editPhone1").value.trim() || "+91 00000 00000";
-    const phone2 = document.getElementById("editPhone2").value.trim() || "+91 00000 00001";
+    const phone2 = document.getElementById("editPhone2").value.trim();
+    const phone3 = (document.getElementById("adminPhone3")?.value || "").trim();
     const instagram = document.getElementById("editInstagram").value.trim() || "@your_instagram_id";
 
     if (submitBtn) {
@@ -880,19 +1046,20 @@ function initForms() {
 
     try {
       await Promise.race([
-        window.ArivexCloud.saveContact({ phone1, phone2, instagram, updatedAt: Date.now() }),
+        window.ArivexCloud.saveContact({ phone1, phone2, phone3, instagram, updatedAt: Date.now() }),
         new Promise((_, reject) =>
           setTimeout(() => reject(new Error("Request timed out (15s). Check Firestore Rules for /settings/contact.")), 15000)
         )
       ]);
-      cloudContact = { phone1, phone2, instagram, updatedAt: Date.now() };
+      console.info("[ArivexAdmin] Saved contact to Firestore:", { phone1, phone2, phone3, instagram });
+      cloudContact = { phone1, phone2, phone3, instagram, updatedAt: Date.now() };
       renderStats();
       if (msg) {
         msg.classList.add("success");
-        msg.textContent = "Contact Saved to Cloud! ✓";
+        msg.textContent = "Saved to Firebase! ✓";
       }
-      showToast("Contact Saved to Cloud! ✓");
-      alert("Contact Saved to Cloud! ✓");
+      showToast("Saved to Firebase! ✓");
+      alert("Saved to Firebase! ✓");
     } catch (err) {
       const code = err && err.code ? `[${err.code}] ` : "";
       const detail = `${code}${(err && err.message) || "Failed to save contact details."}`;

@@ -1173,3 +1173,236 @@ select.field-input option { background: #121218; color: var(--text); }
   .proj-thumb { width: 100%; height: 140px; }
   .stats-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   INTERACTIVE PHYSICS PASSWORD BOX & ANIMATED DOTS
+   ============================================================ */
+.physics-pass-box {
+  position: relative;
+  border-radius: 16px;
+  background: rgba(14, 14, 20, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  overflow: visible;
+  transform-origin: left center;
+  box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.8);
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.physics-pass-box:focus-within {
+  border-color: rgba(244, 212, 124, 0.55);
+  box-shadow: 0 14px 32px -14px rgba(212, 175, 55, 0.25);
+}
+
+.physics-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.physics-pass-input {
+  position: relative;
+  z-index: 2;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 15px 46px 15px 16px !important;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* Hide raw password dots when masked so animated white circular dots shine cleanly */
+.physics-pass-box:not(.is-revealed) .physics-pass-input {
+  color: transparent !important;
+  caret-color: var(--gold-light);
+}
+
+.physics-pass-box:not(.is-revealed) .physics-pass-input::placeholder {
+  color: rgba(201, 195, 182, 0.52);
+  letter-spacing: 0.01em;
+}
+
+.pass-dots-layer {
+  position: absolute;
+  inset: 0 46px 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  overflow: visible;
+  z-index: 1;
+}
+
+.physics-pass-box.is-revealed .pass-dots-layer {
+  opacity: 0;
+}
+
+.pass-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.55);
+  animation: dotPopIn 180ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes dotPopIn {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Dynamic Bottom Accent Line */
+.pass-accent-line {
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 0 0 16px 16px;
+  background: linear-gradient(90deg, rgba(212, 175, 55, 0.45) 0%, #f6dc8e 50%, rgba(212, 175, 55, 0.45) 100%);
+  transition: background 240ms ease, box-shadow 240ms ease;
+}
+
+/* INCORRECT STATE: Crimson Red (#EF4444) + Right Tilt Gravity Spill */
+.physics-pass-box.is-error {
+  border-color: rgba(239, 68, 68, 0.72) !important;
+  box-shadow: 0 14px 34px -12px rgba(239, 68, 68, 0.45) !important;
+  animation: physicsTiltSpill 920ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.physics-pass-box.is-error .pass-accent-line {
+  background: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.85);
+}
+
+@keyframes physicsTiltSpill {
+  0%   { transform: rotate(0deg); }
+  22%  { transform: rotate(14deg); }
+  46%  { transform: rotate(11.5deg); }
+  68%  { transform: rotate(-2.5deg); }
+  84%  { transform: rotate(1.2deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.physics-pass-box.is-error .pass-dot {
+  background: #fca5a5;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+  animation: dotSpillOut 760ms cubic-bezier(0.55, 0.055, 0.675, 0.19) forwards;
+  animation-delay: var(--spill-delay, 0ms);
+}
+
+@keyframes dotSpillOut {
+  0%   { transform: translate(0, 0) scale(1); opacity: 1; }
+  35%  { transform: translate(86px, 24px) scale(0.95); opacity: 0.96; }
+  100% { transform: translate(195px, 145px) scale(0.65); opacity: 0; }
+}
+
+/* CORRECT STATE: Emerald Green (#22C55E) + Spring Balance Bounce + Checkmark */
+.physics-pass-box.is-success {
+  border-color: rgba(34, 197, 94, 0.82) !important;
+  box-shadow: 0 14px 36px -12px rgba(34, 197, 94, 0.48) !important;
+  animation: physicsSuccessBounce 620ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.physics-pass-box.is-success .pass-accent-line {
+  background: #22c55e;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+}
+
+@keyframes physicsSuccessBounce {
+  0%   { transform: translateY(0) scale(1); }
+  30%  { transform: translateY(-6px) scale(1.02); }
+  60%  { transform: translateY(3px) scale(0.99); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+.physics-pass-box.is-success .pass-dot {
+  background: #22c55e;
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.85);
+  animation: dotConverge 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dotConverge {
+  to {
+    transform: translateX(var(--converge-x, 60px)) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.pass-check-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #052e16;
+  font-size: 1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 4;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1) 240ms, opacity 220ms ease 220ms;
+}
+
+.physics-pass-box.is-success .pass-check-badge {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.btn-granted {
+  background: linear-gradient(135deg, #4ade80 0%, #22c55e 52%, #15803d 100%) !important;
+  color: #052e16 !important;
+  box-shadow: 0 12px 30px -8px rgba(34, 197, 94, 0.65) !important;
+}
+
+/* ============================================================
+   LIVE ACTIVE ADMINS ONLINE STATUS PILL
+   ============================================================ */
+.live-admins-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #86efac;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+  animation: liveAdminPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes liveAdminPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(0.8); }
+}
+
+@media (max-width: 640px) {
+  .dash-topbar-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .live-admins-pill {
+    padding: 5px 10px;
+    font-size: 0.7rem;
+  }
+}

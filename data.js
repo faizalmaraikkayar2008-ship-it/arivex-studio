@@ -14,6 +14,8 @@ const AGENCY_CONFIG = {
   phoneDisplay: "+91 00000 00000",
   phoneNumber2: "+910000000001",
   phoneDisplay2: "+91 00000 00001",
+  phoneNumber3: "+910000000002",
+  phoneDisplay3: "+91 00000 00002",
   // Default Instagram ID / URL (editable in Admin Mode)
   instagramUrl: "https://instagram.com/your_instagram_id",
   instagramHandle: "@your_instagram_id",
