@@ -2447,8 +2447,10 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
-   HOME-ONLY FLUID INTERACTIVE GOLDEN & CYAN SILK ENERGY RIBBONS
-   + MAGNETIC PARTICLE WAKE (Actively Follows Cursor / Touch)
+   HOME-ONLY INTERACTIVE CREATIVE TECH & MEDIA SYMBOLS CANVAS
+   Floating glowing studio craft glyphs: code brackets </>,
+   film clapperboard/reels, camera aperture, UI wireframe & AI sparkles
+   (Zero silk waves or ribbons!)
    ============================================================ */
 function initHomeAmbientCanvas() {
   const home = document.getElementById("home");
@@ -2462,7 +2464,8 @@ function initHomeAmbientCanvas() {
   if (prefersReduced) return;
 
   let w = 0, h = 0, dpr = 1;
-  let px = 0.5, py = 0.45, spx = 0.5, spy = 0.45;
+  let px = -999, py = -999;
+  let pointerActive = false;
   let t = 0;
 
   const resize = () => {
@@ -2478,133 +2481,194 @@ function initHomeAmbientCanvas() {
 
   window.addEventListener("pointermove", (e) => {
     if (activeView !== "home") return;
-    px = e.clientX / Math.max(1, window.innerWidth);
-    py = e.clientY / Math.max(1, window.innerHeight);
+    px = e.clientX;
+    py = e.clientY;
+    pointerActive = true;
   }, { passive: true });
 
   window.addEventListener("touchmove", (e) => {
     if (activeView !== "home" || !e.touches[0]) return;
-    px = e.touches[0].clientX / Math.max(1, window.innerWidth);
-    py = e.touches[0].clientY / Math.max(1, window.innerHeight);
+    px = e.touches[0].clientX;
+    py = e.touches[0].clientY;
+    pointerActive = true;
   }, { passive: true });
 
-  // Soft magnetic floating particles orbiting gently near cursor wake
-  const motes = Array.from({ length: 34 }, (_, i) => ({
-    x: Math.random(),
-    y: Math.random(),
-    vx: (Math.random() - 0.5) * 0.0005,
-    vy: (Math.random() - 0.5) * 0.0004,
-    size: 1.2 + (i % 4) * 0.85,
-    gold: i % 3 !== 0,
-    phase: Math.random() * Math.PI * 2
+  document.addEventListener("mouseleave", () => { pointerActive = false; });
+
+  const TYPES = ["code", "clapper", "aperture", "window", "sparkle"];
+  const glyphs = Array.from({ length: 24 }, (_, i) => ({
+    type: TYPES[i % TYPES.length],
+    x: ((i * 0.197) % 1) * 0.92 + 0.04,
+    y: ((i * 0.313) % 1) * 0.88 + 0.06,
+    vx: (Math.random() - 0.5) * 0.00028,
+    vy: -0.00018 - Math.random() * 0.00022,
+    ox: 0,
+    oy: 0,
+    size: 16 + (i % 4) * 5,
+    rot: (Math.random() - 0.5) * 0.5,
+    vr: (Math.random() - 0.5) * 0.004,
+    phase: Math.random() * Math.PI * 2,
+    accent: i % 3 === 0 // subtle cyan/royal accent vs gold
   }));
 
-  const RIBBONS = 8;
+  const drawGlyph = (g, x, y, rot, strokeCol, fillCol, alpha) => {
+    const s = g.size;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = strokeCol;
+    ctx.fillStyle = fillCol;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (g.type === "code") {
+      // </> code brackets
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.48, -s * 0.36);
+      ctx.lineTo(-s * 0.88, 0);
+      ctx.lineTo(-s * 0.48, s * 0.36);
+      ctx.moveTo(s * 0.48, -s * 0.36);
+      ctx.lineTo(s * 0.88, 0);
+      ctx.lineTo(s * 0.48, s * 0.36);
+      ctx.moveTo(s * 0.16, -s * 0.5);
+      ctx.lineTo(-s * 0.16, s * 0.5);
+      ctx.stroke();
+    } else if (g.type === "clapper") {
+      // Film clapperboard
+      const rw = s * 1.45;
+      const rh = s * 1.05;
+      ctx.strokeRect(-rw * 0.5, -rh * 0.35, rw, rh * 0.8);
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.5, -rh * 0.35);
+      ctx.lineTo(rw * 0.5, -rh * 0.35);
+      ctx.moveTo(-rw * 0.5, -rh * 0.35);
+      ctx.lineTo(rw * 0.42, -rh * 0.72);
+      ctx.lineTo(rw * 0.5, -rh * 0.35);
+      ctx.moveTo(-rw * 0.18, -rh * 0.35);
+      ctx.lineTo(-rw * 0.04, -rh * 0.56);
+      ctx.moveTo(rw * 0.14, -rh * 0.35);
+      ctx.lineTo(rw * 0.28, -rh * 0.65);
+      ctx.stroke();
+    } else if (g.type === "aperture") {
+      // Camera aperture lens
+      const r = s * 0.72;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = (Math.PI * 2 * k) / 6;
+        const x1 = Math.cos(a) * (r * 0.36);
+        const y1 = Math.sin(a) * (r * 0.36);
+        const x2 = Math.cos(a + 0.78) * r;
+        const y2 = Math.sin(a + 0.78) * r;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+    } else if (g.type === "window") {
+      // UI wireframe browser/app window
+      const rw = s * 1.5;
+      const rh = s * 1.05;
+      ctx.strokeRect(-rw * 0.5, -rh * 0.5, rw, rh);
+      ctx.beginPath();
+      ctx.moveTo(-rw * 0.5, -rh * 0.18);
+      ctx.lineTo(rw * 0.5, -rh * 0.18);
+      ctx.moveTo(-rw * 0.28, rh * 0.12);
+      ctx.lineTo(rw * 0.28, rh * 0.12);
+      ctx.moveTo(-rw * 0.28, rh * 0.32);
+      ctx.lineTo(rw * 0.08, rh * 0.32);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(-rw * 0.32, -rh * 0.34, 1.4, 0, Math.PI * 2);
+      ctx.arc(-rw * 0.16, -rh * 0.34, 1.4, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // AI 4-point sparkle
+      const r = s * 0.72;
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(0, 0, r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, r);
+      ctx.quadraticCurveTo(0, 0, -r, 0);
+      ctx.quadraticCurveTo(0, 0, 0, -r);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  };
+
   const render = () => {
     if (activeView === "home") {
-      t += 0.011;
-      spx += (px - spx) * 0.065;
-      spy += (py - spy) * 0.065;
-
+      t += 0.012;
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       ctx.clearRect(0, 0, w, h);
 
-      const gx = spx * w;
-      const gy = spy * h;
-
-      // Dual-tone cursor-following ambient aura (Gold + Cyan / Royal Sapphire)
-      const aura = ctx.createRadialGradient(gx, gy, 16, gx, gy, Math.max(w, h) * 0.44);
-      if (isLight) {
-        aura.addColorStop(0, "rgba(201, 154, 36, 0.16)");
-        aura.addColorStop(0.45, "rgba(59, 91, 219, 0.07)");
-        aura.addColorStop(1, "transparent");
-      } else {
-        aura.addColorStop(0, "rgba(244, 212, 124, 0.18)");
-        aura.addColorStop(0.45, "rgba(56, 189, 248, 0.09)");
-        aura.addColorStop(1, "transparent");
-      }
-      ctx.fillStyle = aura;
-      ctx.fillRect(0, 0, w, h);
-
-      // Luminous silk energy ribbons actively drawn toward the cursor/touch point
-      for (let i = 0; i < RIBBONS; i++) {
-        const norm = i / (RIBBONS - 1);
-        const baseY = h * (0.20 + norm * 0.62);
-        const amp = 24 + Math.sin(norm * Math.PI) * 38;
-        const speed = t * (0.85 + norm * 0.55);
-        const isGoldRibbon = i % 2 === 0;
-        const alpha = (isLight ? 0.18 : 0.24) * (0.48 + Math.sin(norm * Math.PI) * 0.52);
-
-        ctx.beginPath();
-        const step = Math.max(16, Math.floor(w / 52));
-        for (let x = 0; x <= w + step; x += step) {
-          const nx = x / Math.max(1, w);
-          const distCursor = Math.abs(nx - spx);
-          const pullStrength = Math.exp(-Math.pow(distCursor * 3.0, 2));
-          const magnetY = (gy - baseY) * pullStrength * (0.34 - Math.abs(norm - 0.5) * 0.25);
-          const ripple = Math.sin(distCursor * 18 - t * 4.2 + i) * pullStrength * 10;
-          const y =
-            baseY +
-            Math.sin(nx * Math.PI * 2.5 + speed + i * 0.5) * amp +
-            Math.cos(nx * Math.PI * 1.4 - speed * 0.72 + i * 0.35) * (amp * 0.42) +
-            magnetY +
-            ripple;
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-
-        const lg = ctx.createLinearGradient(0, baseY, w, baseY);
+      // Gentle cursor spotlight halo
+      if (pointerActive) {
+        const glow = ctx.createRadialGradient(px, py, 14, px, py, Math.max(w, h) * 0.3);
         if (isLight) {
-          const cA = isGoldRibbon ? "197, 155, 39" : "59, 91, 219";
-          lg.addColorStop(0, `rgba(${cA}, 0)`);
-          lg.addColorStop(0.28, `rgba(${cA}, ${alpha.toFixed(3)})`);
-          lg.addColorStop(0.55, `rgba(${cA}, ${(alpha * 1.35).toFixed(3)})`);
-          lg.addColorStop(0.82, `rgba(${cA}, ${alpha.toFixed(3)})`);
-          lg.addColorStop(1, `rgba(${cA}, 0)`);
+          glow.addColorStop(0, "rgba(197, 155, 39, 0.1)");
+          glow.addColorStop(1, "transparent");
         } else {
-          const cA = isGoldRibbon ? "244, 212, 124" : "56, 189, 248";
-          const cB = isGoldRibbon ? "255, 244, 204" : "186, 230, 253";
-          lg.addColorStop(0, `rgba(${cA}, 0)`);
-          lg.addColorStop(0.25, `rgba(${cA}, ${alpha.toFixed(3)})`);
-          lg.addColorStop(0.52, `rgba(${cB}, ${(alpha * 1.4).toFixed(3)})`);
-          lg.addColorStop(0.8, `rgba(${cA}, ${alpha.toFixed(3)})`);
-          lg.addColorStop(1, `rgba(${cA}, 0)`);
+          glow.addColorStop(0, "rgba(212, 175, 55, 0.11)");
+          glow.addColorStop(1, "transparent");
         }
-
-        ctx.strokeStyle = lg;
-        ctx.lineWidth = i === 3 || i === 4 ? 2.1 : 1.25;
-        ctx.stroke();
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
       }
 
-      // Soft magnetic light motes drifting & bending around cursor wake (ZERO messy lines)
-      motes.forEach((m) => {
-        const dx = spx - m.x;
-        const dy = spy - m.y;
-        const d = Math.hypot(dx, dy);
-        if (d > 0.02 && d < 0.28) {
-          const f = (1 - d / 0.28) * 0.00028;
-          m.vx += (dx / d) * f;
-          m.vy += (dy / d) * f;
-        }
-        m.vx *= 0.985;
-        m.vy *= 0.985;
-        m.x += m.vx + Math.sin(t + m.phase) * 0.00018;
-        m.y += m.vy + Math.cos(t * 0.8 + m.phase) * 0.00015;
-        if (m.x < -0.02) m.x = 1.02;
-        if (m.x > 1.02) m.x = -0.02;
-        if (m.y < -0.02) m.y = 1.02;
-        if (m.y > 1.02) m.y = -0.02;
+      glyphs.forEach((g) => {
+        g.x += g.vx;
+        g.y += g.vy;
+        g.rot += g.vr;
+        if (g.y < -0.06) { g.y = 1.06; g.x = Math.random() * 0.92 + 0.04; }
+        if (g.x < -0.06) g.x = 1.06;
+        if (g.x > 1.06) g.x = -0.06;
 
-        const ma = (isLight ? 0.34 : 0.56) * (0.6 + Math.sin(t * 2.1 + m.phase) * 0.4);
-        ctx.beginPath();
-        ctx.arc(m.x * w, m.y * h, m.size, 0, Math.PI * 2);
-        if (isLight) {
-          ctx.fillStyle = m.gold ? `rgba(197, 155, 39, ${ma.toFixed(3)})` : `rgba(59, 91, 219, ${ma.toFixed(3)})`;
-        } else {
-          ctx.fillStyle = m.gold ? `rgba(246, 220, 142, ${ma.toFixed(3)})` : `rgba(103, 232, 249, ${ma.toFixed(3)})`;
+        let cx = g.x * w;
+        let cy = g.y * h;
+        let proximityBoost = 0;
+
+        // Smooth interactive magnetic breeze reaction to cursor/finger
+        if (pointerActive) {
+          const dx = cx - px;
+          const dy = cy - py;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 210) {
+            const force = (1 - dist / 210);
+            g.ox += (dx / dist) * force * 2.2;
+            g.oy += (dy / dist) * force * 2.2;
+            proximityBoost = force * 0.28;
+          }
         }
-        ctx.fill();
+        g.ox *= 0.93;
+        g.oy *= 0.93;
+
+        cx += g.ox;
+        cy += g.oy + Math.sin(t + g.phase) * 7;
+
+        const baseAlpha = isLight ? 0.18 : 0.22;
+        const alpha = Math.min(0.62, baseAlpha + proximityBoost);
+
+        let strokeCol, fillCol;
+        if (isLight) {
+          strokeCol = g.accent ? "#335488" : "#9E7110";
+          fillCol = g.accent ? "rgba(51, 84, 136, 0.22)" : "rgba(158, 113, 16, 0.24)";
+        } else {
+          strokeCol = g.accent ? "#67E8F9" : "#F4D47C";
+          fillCol = g.accent ? "rgba(103, 232, 249, 0.18)" : "rgba(244, 212, 124, 0.2)";
+        }
+
+        ctx.shadowColor = proximityBoost > 0.05 ? strokeCol : "transparent";
+        ctx.shadowBlur = proximityBoost > 0.05 ? 14 : 0;
+        drawGlyph(g, cx, cy, g.rot, strokeCol, fillCol, alpha);
       });
+      ctx.shadowBlur = 0;
     }
     requestAnimationFrame(render);
   };
@@ -2848,6 +2912,67 @@ const DOOR_EMBLEMS = {
     </svg>`
 };
 
+/* 5 Distinct Embossed Architectural Lower-Panel Relief Designs (Below Keyhole Lock) */
+const DOOR_LOWER_PANELS = {
+  services: `
+    <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Twin Vertical Recessed Architectural Pillars with Subtle Gold Inlay -->
+      <rect x="10" y="6" width="52" height="108" rx="4" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.8"/>
+      <rect x="17" y="13" width="38" height="94" rx="2.5" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <line x1="36" y1="22" x2="36" y2="98" stroke="var(--door-inlay)" stroke-width="1" stroke-dasharray="3 3" opacity="0.72"/>
+      <rect x="78" y="6" width="52" height="108" rx="4" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.8"/>
+      <rect x="85" y="13" width="38" height="94" rx="2.5" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <line x1="104" y1="22" x2="104" y2="98" stroke="var(--door-inlay)" stroke-width="1" stroke-dasharray="3 3" opacity="0.72"/>
+    </svg>`,
+  portfolio: `
+    <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Layered Stepped Gallery-Frame Molding Panels -->
+      <rect x="8" y="6" width="124" height="108" rx="5" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.8"/>
+      <rect x="20" y="18" width="100" height="84" rx="3" stroke="var(--door-inlay)" stroke-width="1.3"/>
+      <rect x="34" y="32" width="72" height="56" rx="2" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.4"/>
+      <rect x="46" y="44" width="48" height="32" rx="1.5" stroke="var(--door-inlay)" stroke-width="1.1" opacity="0.88"/>
+      <circle cx="20" cy="18" r="2.2" fill="var(--door-inlay)"/>
+      <circle cx="120" cy="18" r="2.2" fill="var(--door-inlay)"/>
+      <circle cx="20" cy="102" r="2.2" fill="var(--door-inlay)"/>
+      <circle cx="120" cy="102" r="2.2" fill="var(--door-inlay)"/>
+    </svg>`,
+  founders: `
+    <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Five-Tier Horizontal Geometric Louver / Slat Relief (5 Founders) -->
+      <rect x="10" y="8" width="120" height="16" rx="3" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.5"/>
+      <line x1="26" y1="16" x2="114" y2="16" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <rect x="10" y="30" width="120" height="16" rx="3" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.5"/>
+      <line x1="26" y1="38" x2="114" y2="38" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <rect x="10" y="52" width="120" height="16" rx="3" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.5"/>
+      <line x1="26" y1="60" x2="114" y2="60" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <rect x="10" y="74" width="120" height="16" rx="3" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.5"/>
+      <line x1="26" y1="82" x2="114" y2="82" stroke="var(--door-inlay)" stroke-width="1.1"/>
+      <rect x="10" y="96" width="120" height="16" rx="3" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.5"/>
+      <line x1="26" y1="104" x2="114" y2="104" stroke="var(--door-inlay)" stroke-width="1.1"/>
+    </svg>`,
+  contact: `
+    <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Classic Double Diamond-Coffered Luxury Estate Panel -->
+      <rect x="10" y="6" width="120" height="108" rx="4" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.8"/>
+      <polygon points="70,12 118,34 70,56 22,34" fill="var(--door-relief-fill)" stroke="var(--door-inlay)" stroke-width="1.35"/>
+      <polygon points="70,21 102,34 70,47 38,34" stroke="var(--door-relief-line)" stroke-width="1.1"/>
+      <circle cx="70" cy="34" r="2.8" fill="var(--door-inlay)"/>
+      <polygon points="70,64 118,86 70,108 22,86" fill="var(--door-relief-fill)" stroke="var(--door-inlay)" stroke-width="1.35"/>
+      <polygon points="70,73 102,86 70,99 38,86" stroke="var(--door-relief-line)" stroke-width="1.1"/>
+      <circle cx="70" cy="86" r="2.8" fill="var(--door-inlay)"/>
+    </svg>`,
+  settings: `
+    <svg viewBox="0 0 140 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <!-- Precision Concentric Octagonal / Circular Carved Medallion Panel -->
+      <polygon points="48,8 92,8 122,38 122,82 92,112 48,112 18,82 18,38" fill="var(--door-relief-fill)" stroke="var(--door-relief-line)" stroke-width="1.8"/>
+      <polygon points="52,18 88,18 112,42 112,78 88,102 52,102 28,78 28,42" stroke="var(--door-inlay)" stroke-width="1.2"/>
+      <circle cx="70" cy="60" r="30" stroke="var(--door-relief-line)" stroke-width="1.4"/>
+      <circle cx="70" cy="60" r="20" stroke="var(--door-inlay)" stroke-width="1.25" stroke-dasharray="3.5 3.5"/>
+      <circle cx="70" cy="60" r="9" fill="var(--door-relief-fill)" stroke="var(--door-inlay)" stroke-width="1.4"/>
+      <circle cx="70" cy="60" r="3" fill="var(--door-inlay)"/>
+    </svg>`
+};
+
 let doorEnterTimer = null;
 
 function renderHomeDoors() {
@@ -2875,6 +3000,7 @@ function renderHomeDoors() {
         <div class="door-leaf">
           <div class="door-emblem" aria-hidden="true">${DOOR_EMBLEMS[door.id] || ""}</div>
           <span class="door-nameplate">${door.title}</span>
+          <div class="door-lower-panel" data-panel="${door.id}" aria-hidden="true">${DOOR_LOWER_PANELS[door.id] || ""}</div>
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
               <span class="door-lever"></span>

@@ -2290,34 +2290,54 @@ html[data-theme="light"] .hero-logo-frame {
   border-radius: 999px 999px 14px 14px;
 }
 
-/* Custom Luxury SVG Emblem on Upper Arch Panel of Each Door */
+/* Custom Luxury SVG Emblem on Upper Arch Panel — Dark Medallion Seal Pops on Pearl White & Obsidian */
 .door-emblem {
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 242, 198, 0.16) 0%, rgba(0, 0, 0, 0.24) 100%);
-  border: 1.2px solid rgba(244, 212, 124, 0.48);
+  margin-bottom: 10px;
+  background: radial-gradient(circle at 35% 30%, #262421 0%, #141312 100%);
+  border: 1.5px solid #d4af37;
   box-shadow:
-    0 8px 20px -6px rgba(0, 0, 0, 0.46),
-    inset 0 1px 0 rgba(255, 248, 224, 0.26);
-  transform: translateY(-20%);
+    0 8px 18px -6px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 242, 198, 0.32);
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color 320ms ease;
 }
 
 .door-emblem svg {
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   display: block;
 }
 
 .door-item:hover .door-emblem {
-  border-color: rgba(255, 232, 152, 0.85);
+  border-color: #f6dc8e;
+}
+
+/* Distinct Embossed Architectural Lower Panel (Cleanly Below Lever & Keyhole Lock) */
+.door-lower-panel {
+  width: 84%;
+  flex: 1;
+  min-height: 102px;
+  margin-top: 38px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+}
+
+.door-lower-panel svg {
+  width: 100%;
+  height: 100%;
+  max-height: 132px;
+  display: block;
 }
 
 /* Smooth In-Place Door Swing Open (All 5 Doors Remain Visible Together) */
@@ -2342,45 +2362,21 @@ html[data-theme="light"] .door-emblem {
   border-color: rgba(244, 212, 124, 0.55);
 }
 
-/* 5 Clean Matte Palette — Dark Mode (Steel Blue, Muted Purple, Sage, Terracotta, Deep Slate Gold) */
-.door-item[data-finish="royal"] {
-  --door-base: #3f668c;
-  --door-mid: #2f4f6e;
-  --door-dark: #20374d;
-  --door-frame: #1b2e40;
-  --door-edge: #243e57;
-}
-
-.door-item[data-finish="plum"] {
-  --door-base: #725a85;
-  --door-mid: #564266;
-  --door-dark: #3d2e4a;
-  --door-frame: #30243b;
-  --door-edge: #433252;
-}
-
-.door-item[data-finish="sage"] {
-  --door-base: #577a66;
-  --door-mid: #405c4c;
-  --door-dark: #2c4034;
-  --door-frame: #233329;
-  --door-edge: #324a3b;
-}
-
-.door-item[data-finish="terracotta"] {
-  --door-base: #bc6d44;
-  --door-mid: #965230;
-  --door-dark: #6d391f;
-  --door-frame: #542b17;
-  --door-edge: #784023;
-}
-
-.door-item[data-finish="charcoal"] {
-  --door-base: #47443c;
-  --door-mid: #32302a;
-  --door-dark: #211f1b;
-  --door-frame: #1a1815;
-  --door-edge: #2d2b25;
+/* INVERSE LUXURY DOORS — Dark Mode: Matte Pearl White / Alabaster (#F5F5F7) */
+.door-item,
+.door-item[data-finish] {
+  --door-base: #f5f5f7;
+  --door-mid: #ececf0;
+  --door-dark: #dedee4;
+  --door-frame: #2c2b29;
+  --door-frame-rim: rgba(212, 175, 55, 0.72);
+  --door-edge: #cfcdd4;
+  --door-flute-dark: rgba(24, 22, 20, 0.085);
+  --door-flute-light: rgba(255, 255, 255, 0.65);
+  --door-relief-line: rgba(30, 28, 26, 0.22);
+  --door-relief-hi: rgba(255, 255, 255, 0.85);
+  --door-relief-fill: rgba(220, 218, 212, 0.34);
+  --door-inlay: #b88b22;
 }
 
 /* Tall Sleek Rounded-Arch Outer Frame */
@@ -2443,35 +2439,35 @@ html[data-theme="light"] .door-emblem {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
 }
 
-/* Tall Minimal Rounded-Arch Door Leaf with Fine Vertical Fluted Lines + Custom Upper Emblem */
+/* Tall Rounded-Arch Door Leaf — Inverse Pearl White (Dark) / Obsidian Black (Light) */
 .door-leaf {
   position: relative;
   z-index: 4;
   width: 100%;
   height: 100%;
-  padding: 52px 14px 28px;
+  padding: 42px 14px 18px;
   border-radius: 999px 999px 8px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 4px;
+  gap: 2px;
   background:
-    linear-gradient(115deg, rgba(255, 252, 244, 0.08) 0%, transparent 44%, rgba(0, 0, 0, 0.14) 100%),
+    linear-gradient(115deg, rgba(255, 255, 255, 0.28) 0%, transparent 44%, rgba(0, 0, 0, 0.06) 100%),
     repeating-linear-gradient(
       90deg,
       transparent 0px,
-      transparent 5px,
-      rgba(0, 0, 0, 0.24) 5px,
-      rgba(0, 0, 0, 0.24) 6px,
-      rgba(255, 248, 232, 0.07) 6px,
-      rgba(255, 248, 232, 0.07) 7px
+      transparent 6px,
+      var(--door-flute-dark) 6px,
+      var(--door-flute-dark) 7px,
+      var(--door-flute-light) 7px,
+      var(--door-flute-light) 8px
     ),
     linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 56%, var(--door-dark) 100%);
-  border: 1px solid rgba(255, 234, 194, 0.24);
+  border: 1.5px solid rgba(184, 139, 34, 0.55);
   box-shadow:
-    inset 2px 0 6px rgba(255, 244, 220, 0.12),
-    inset -3px 0 10px rgba(0, 0, 0, 0.34);
+    inset 2px 0 8px rgba(255, 255, 255, 0.45),
+    inset -3px 0 10px rgba(0, 0, 0, 0.16);
   transform-origin: left center;
   transform-style: preserve-3d;
   backface-visibility: visible;
@@ -2525,21 +2521,20 @@ html[data-theme="light"] .door-emblem {
 
 /* Clean Centered Rectangular Nameplate Plaque */
 .door-nameplate {
-  width: 84%;
-  padding: 9px 6px;
+  width: 82%;
+  padding: 7px 6px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #fff3cc 0%, #dfc06a 48%, #b38928 100%);
-  border: 1px solid #faeec6;
+  background: linear-gradient(180deg, #1d1c1a 0%, #121110 100%);
+  border: 1.25px solid #d4af37;
   box-shadow:
-    0 5px 14px rgba(0, 0, 0, 0.44),
-    inset 0 1px 0 rgba(255, 255, 255, 0.78);
+    0 4px 12px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 244, 204, 0.25);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #191205;
-  transform: translateY(-10%);
+  color: #f6dc8e;
   backface-visibility: visible;
   -webkit-backface-visibility: visible;
 }
@@ -2557,14 +2552,14 @@ html[data-theme="light"] .door-emblem {
 /* Sleek Metallic Gold Lever Handle + Realistic Keyhole Escutcheon Plate */
 .door-hardware {
   position: absolute;
-  right: 11px;
-  top: 56%;
+  right: 10px;
+  top: 45%;
   transform: translateY(-50%) translateZ(2px);
   z-index: 6;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   pointer-events: none;
 }
 
@@ -2795,22 +2790,43 @@ html[data-theme="light"] .door-frame {
     inset 0 6px 14px rgba(0, 0, 0, 0.52);
 }
 
-/* Light Mode: All 5 Doors Switch to Sleek Matte Black / Obsidian with Crisp Gold/Cream Plaques */
+/* Light Mode: All 5 Doors Switch to Sleek Matte Obsidian Black (#141416) with Gold Trim */
 html[data-theme="light"] .door-item,
 html[data-theme="light"] .door-item[data-finish] {
-  --door-base: #232428;
-  --door-mid: #16171a;
-  --door-dark: #0c0d0f;
-  --door-frame: #0f1012;
-  --door-edge: #141518;
+  --door-base: #1b1b1e;
+  --door-mid: #141416;
+  --door-dark: #0b0b0d;
+  --door-frame: #0e0e10;
+  --door-edge: #151518;
+  --door-flute-dark: rgba(0, 0, 0, 0.36);
+  --door-flute-light: rgba(255, 240, 200, 0.06);
+  --door-relief-line: rgba(244, 212, 124, 0.44);
+  --door-relief-hi: rgba(255, 246, 214, 0.14);
+  --door-relief-fill: rgba(255, 232, 172, 0.045);
+  --door-inlay: #d4af37;
 }
 
 html[data-theme="light"] .door-item .door-leaf {
-  border-color: rgba(244, 212, 124, 0.24);
+  background:
+    linear-gradient(115deg, rgba(255, 248, 224, 0.07) 0%, transparent 44%, rgba(0, 0, 0, 0.22) 100%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 6px,
+      var(--door-flute-dark) 6px,
+      var(--door-flute-dark) 7px,
+      var(--door-flute-light) 7px,
+      var(--door-flute-light) 8px
+    ),
+    linear-gradient(180deg, var(--door-base) 0%, var(--door-mid) 56%, var(--door-dark) 100%);
+  border-color: rgba(212, 175, 55, 0.38);
+  box-shadow:
+    inset 2px 0 6px rgba(255, 240, 200, 0.1),
+    inset -3px 0 10px rgba(0, 0, 0, 0.42);
 }
 
 html[data-theme="light"] .door-item .door-nameplate {
-  background: linear-gradient(180deg, #fff8e2 0%, #f1d98c 48%, #c9a13b 100%);
+  background: linear-gradient(180deg, #fff6da 0%, #e5c367 48%, #b98e25 100%);
   border-color: #fff3c6;
   color: #11100c;
 }
