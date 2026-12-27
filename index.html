@@ -715,18 +715,11 @@
     </div>
   </div>
 
-  <!-- Founder Detail 3D Scale-Zoom Modal (2-Column Split Stage: Talking Presenter + Card) -->
+  <!-- Founder Detail 3D Scale-Zoom Modal (LEFT Card + RIGHT presenter.png Talking Presenter) -->
   <div class="modal founder-modal" id="founderModal" role="dialog" aria-modal="true" aria-labelledby="founderModalName" aria-hidden="true">
     <div class="modal-backdrop founder-modal-backdrop" id="founderModalBackdrop"></div>
     <div class="founder-modal-stage">
-      <!-- Left / Side Stage: Tall Standing Male Tech Presenter Character -->
-      <div class="founder-presenter-stage" id="founderPresenterStage" aria-hidden="true">
-        <div class="presenter-rim-glow"></div>
-        <div class="presenter-figure" id="founderPresenterFigure"></div>
-        <span class="presenter-floor-shadow"></span>
-      </div>
-
-      <!-- Right Stage: Clean Luxury Founder Detail Card (NO top small circle avatar) -->
+      <!-- LEFT Side: Clean Luxury Founder Detail Card (NO top small circle avatar) -->
       <div class="modal-dialog founder-modal-dialog">
         <button type="button" class="modal-close ripple-btn" id="founderModalClose" aria-label="Close founder details">
           <span data-icon="close" aria-hidden="true"></span>
@@ -762,6 +755,22 @@
           </div>
         </div>
       </div>
+
+      <!-- RIGHT Side: Full-Body 3D Presenter Image (presenter.png) + Locked Lip-Sync Mouth Overlay -->
+      <div class="founder-presenter-stage" id="founderPresenterStage" aria-hidden="true">
+        <div class="presenter-rim-glow"></div>
+        <div class="presenter-img-wrap" id="presenterImgWrap">
+          <img
+            src="presenter.png"
+            alt="Arivex Studio Presenter"
+            class="presenter-photo-img"
+            id="presenterPhotoImg"
+            draggable="false"
+          />
+          <span class="presenter-mouth-overlay" id="presenterMouthOverlay"></span>
+        </div>
+        <span class="presenter-floor-shadow"></span>
+      </div>
     </div>
   </div>
 
@@ -772,6 +781,6 @@
   </div>
 
   <script src="data.js"></script>
-  <script type="module" src="./script.js?v=35"></script>
+  <script type="module" src="./script.js?v=36"></script>
 </body>
 </html>
