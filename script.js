@@ -736,14 +736,16 @@ function applyTheme(mode) {
     btn.classList.toggle("active", btn.getAttribute("data-theme-mode") === theme);
   });
 
-  // Sync global top-right hanging pull-cord Arivex logo charm state
+  // Sync global flexible physics Arivex logo charm state
+  const charmLayer = document.getElementById("hangingCharmLayer");
   const charmBtn = document.getElementById("hangingCharmToggle");
+  if (charmLayer) charmLayer.setAttribute("data-charm-light", isLight ? "true" : "false");
   if (charmBtn) {
     charmBtn.setAttribute("data-charm-light", isLight ? "true" : "false");
     charmBtn.setAttribute("aria-pressed", isLight ? "true" : "false");
     charmBtn.setAttribute(
       "title",
-      isLight ? "Pull cord to switch to Dark Mode" : "Pull cord to switch to Light Mode"
+      isLight ? "Pull or click to switch to Dark Mode" : "Pull or click to switch to Light Mode"
     );
   }
 
@@ -791,22 +793,143 @@ function initZoomLock() {
   document.addEventListener("gesturechange", (e) => e.preventDefault(), { passive: false });
 }
 
+/* ============================================================
+   FLEXIBLE PHYSICS THREAD (Quadratic Bezier Spring-Pendulum)
+   Thread visibly bends, sways & whips around cursor/swipe
+   ============================================================ */
 function initHangingCharm() {
   const charm = document.getElementById("hangingCharmToggle");
-  if (!charm) return;
-  let pullTimer = null;
+  const canopy = document.getElementById("charmCanopy");
+  const path = document.getElementById("charmThreadPath");
+  if (!charm || !canopy || !path) return;
 
+  const getRestLength = () => {
+    const vh = window.innerHeight || 800;
+    return Math.max(136, Math.min(290, vh * (window.innerWidth <= 520 ? 0.28 : 0.31)));
+  };
+
+  let restLen = getRestLength();
+  let anchorX = window.innerWidth - 36;
+  let anchorY = 4;
+
+  const syncAnchor = () => {
+    const r = canopy.getBoundingClientRect();
+    anchorX = r.left + r.width * 0.5;
+    anchorY = Math.max(2, r.bottom - 2);
+    restLen = getRestLength();
+  };
+  syncAnchor();
+
+  // Dynamic bob & mid-cord bend control point states
+  let bobX = anchorX;
+  let bobY = anchorY + restLen;
+  let bobVx = 0;
+  let bobVy = 0;
+
+  let midX = anchorX;
+  let midY = anchorY + restLen * 0.52;
+  let midVx = 0;
+  let midVy = 0;
+
+  let lastPx = null;
+  let lastPy = null;
+
+  window.addEventListener("resize", () => {
+    const oldX = anchorX;
+    syncAnchor();
+    bobX += anchorX - oldX;
+    midX += anchorX - oldX;
+  });
+
+  // React smoothly when cursor or touch swipes near the flexible thread or logo charm
+  const applyPointerPush = (px, py) => {
+    if (lastPx === null) { lastPx = px; lastPy = py; return; }
+    const mvx = Math.max(-28, Math.min(28, px - lastPx));
+    const mvy = Math.max(-28, Math.min(28, py - lastPy));
+    lastPx = px;
+    lastPy = py;
+
+    // Impulse on the silk cord mid-section (makes thread bow realistically!)
+    const dMid = Math.hypot(px - midX, py - midY);
+    if (dMid < 96) {
+      const w = (1 - dMid / 96) * 0.55;
+      midVx += mvx * w;
+      midVy += mvy * w * 0.22;
+    }
+
+    // Impulse on the weighted circular pendant bob
+    const dBob = Math.hypot(px - bobX, py - (bobY + 24));
+    if (dBob < 92) {
+      const w = (1 - dBob / 92) * 0.42;
+      bobVx += mvx * w;
+      bobVy += mvy * w * 0.3;
+    }
+  };
+
+  window.addEventListener("pointermove", (e) => applyPointerPush(e.clientX, e.clientY), { passive: true });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches && e.touches[0]) applyPointerPush(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("pointerleave", () => { lastPx = null; lastPy = null; });
+
+  // Clicking / pulling plucks the charm downward with realistic spring bounce & toggles theme
   charm.addEventListener("click", () => {
-    // Realistic spring pull-cord bounce animation
-    charm.classList.remove("is-pulling");
-    void charm.offsetWidth;
-    charm.classList.add("is-pulling");
-    if (pullTimer) clearTimeout(pullTimer);
-    pullTimer = setTimeout(() => charm.classList.remove("is-pulling"), 580);
+    bobVy += 19;
+    bobVx += (Math.random() - 0.5) * 4;
+    midVx += (Math.random() - 0.5) * 6;
 
     const isCurrentlyLight = document.documentElement.getAttribute("data-theme") === "light";
     applyTheme(isCurrentlyLight ? "dark" : "light");
   });
+
+  const step = () => {
+    // Pendulum bob springs back to rest position below canopy
+    const restX = anchorX;
+    const restY = anchorY + restLen;
+
+    const fx = (restX - bobX) * 0.032;
+    const fy = (restY - bobY) * 0.072;
+    bobVx = (bobVx + fx) * 0.91;
+    bobVy = (bobVy + fy) * 0.87;
+    bobX += bobVx;
+    bobY += bobVy;
+
+    // Constrain maximum lateral & vertical stretch cleanly
+    const dx = bobX - anchorX;
+    const dy = bobY - anchorY;
+    const dist = Math.hypot(dx, dy);
+    const maxLen = restLen + 48;
+    if (dist > maxLen) {
+      const s = maxLen / dist;
+      bobX = anchorX + dx * s;
+      bobY = anchorY + dy * s;
+    }
+
+    // Mid-cord control point tracks natural slack curve between anchor & bob
+    const targetMidX = (anchorX + bobX) * 0.5;
+    const targetMidY = (anchorY + bobY) * 0.5;
+    midVx = (midVx + (targetMidX - midX) * 0.14) * 0.84;
+    midVy = (midVy + (targetMidY - midY) * 0.18) * 0.84;
+    midX += midVx;
+    midY += midVy;
+
+    // Update SVG quadratic Bezier path from ceiling canopy to brass eyelet bail
+    const endX = bobX;
+    const endY = bobY;
+    path.setAttribute(
+      "d",
+      `M${anchorX.toFixed(1)},${anchorY.toFixed(1)} Q${midX.toFixed(1)},${midY.toFixed(1)} ${endX.toFixed(1)},${endY.toFixed(1)}`
+    );
+
+    // Position circular charm pendant & tilt gently along swing angle
+    const halfW = (charm.offsetWidth || 48) * 0.5;
+    const swingAngle = Math.max(-22, Math.min(22, -bobVx * 1.15 - (bobX - anchorX) * 0.18));
+    charm.style.transform = `translate3d(${(endX - halfW).toFixed(1)}px, ${(endY - 2).toFixed(1)}px, 0) rotate(${swingAngle.toFixed(2)}deg)`;
+
+    requestAnimationFrame(step);
+  };
+
+  requestAnimationFrame(step);
 }
 
 function initThemeSwitcher() {
@@ -2305,6 +2428,121 @@ function initBackToDoorsButtons() {
 }
 
 /* ============================================================
+   HOME-ONLY SUBTLE AMBIENT SILK WAVE MESH (Cursor-Reactive)
+   Soft champagne-gold luminous contours on obsidian / warm ivory
+   ============================================================ */
+function initHomeAmbientCanvas() {
+  const home = document.getElementById("home");
+  const canvas = document.getElementById("homeAmbientCanvas");
+  if (!home || !canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const prefersReduced =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (prefersReduced) return;
+
+  let w = 0, h = 0, dpr = 1;
+  let px = 0.5, py = 0.45, spx = 0.5, spy = 0.45;
+  let t = 0;
+
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+    w = home.clientWidth || window.innerWidth;
+    h = home.clientHeight || window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  window.addEventListener("pointermove", (e) => {
+    if (activeView !== "home") return;
+    px = e.clientX / Math.max(1, window.innerWidth);
+    py = e.clientY / Math.max(1, window.innerHeight);
+  }, { passive: true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (activeView !== "home" || !e.touches[0]) return;
+    px = e.touches[0].clientX / Math.max(1, window.innerWidth);
+    py = e.touches[0].clientY / Math.max(1, window.innerHeight);
+  }, { passive: true });
+
+  const LINES = 9;
+  const render = () => {
+    if (activeView === "home") {
+      t += 0.0085;
+      spx += (px - spx) * 0.04;
+      spy += (py - spy) * 0.04;
+
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      ctx.clearRect(0, 0, w, h);
+
+      // Soft ambient spotlight gently tracking cursor
+      const gx = spx * w;
+      const gy = spy * h;
+      const glow = ctx.createRadialGradient(gx, gy, 24, gx, gy, Math.max(w, h) * 0.46);
+      if (isLight) {
+        glow.addColorStop(0, "rgba(197, 155, 39, 0.14)");
+        glow.addColorStop(0.55, "rgba(197, 155, 39, 0.05)");
+        glow.addColorStop(1, "transparent");
+      } else {
+        glow.addColorStop(0, "rgba(212, 175, 55, 0.12)");
+        glow.addColorStop(0.55, "rgba(212, 175, 55, 0.035)");
+        glow.addColorStop(1, "transparent");
+      }
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, w, h);
+
+      // Flowing luminous silk contour wave ribbons
+      for (let i = 0; i < LINES; i++) {
+        const norm = i / (LINES - 1);
+        const baseY = h * (0.24 + norm * 0.56);
+        const amp = 22 + Math.sin(norm * Math.PI) * 34;
+        const speed = t * (0.9 + norm * 0.55);
+        const alpha = (isLight ? 0.14 : 0.18) * (0.45 + Math.sin(norm * Math.PI) * 0.55);
+
+        ctx.beginPath();
+        const step = Math.max(18, Math.floor(w / 46));
+        for (let x = 0; x <= w + step; x += step) {
+          const nx = x / Math.max(1, w);
+          const cursorPull = Math.exp(-Math.pow((nx - spx) * 3.4, 2)) * (spy - 0.5) * 85;
+          const y =
+            baseY +
+            Math.sin(nx * Math.PI * 2.4 + speed + i * 0.55) * amp +
+            Math.cos(nx * Math.PI * 1.4 - speed * 0.7 + i * 0.3) * (amp * 0.45) +
+            cursorPull;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        const lg = ctx.createLinearGradient(0, baseY, w, baseY);
+        if (isLight) {
+          lg.addColorStop(0, "rgba(182, 134, 24, 0)");
+          lg.addColorStop(0.32, `rgba(176, 128, 22, ${alpha.toFixed(3)})`);
+          lg.addColorStop(0.55, `rgba(140, 98, 9, ${(alpha * 1.25).toFixed(3)})`);
+          lg.addColorStop(0.8, `rgba(182, 134, 24, ${alpha.toFixed(3)})`);
+          lg.addColorStop(1, "rgba(182, 134, 24, 0)");
+        } else {
+          lg.addColorStop(0, "rgba(212, 175, 55, 0)");
+          lg.addColorStop(0.32, `rgba(212, 175, 55, ${alpha.toFixed(3)})`);
+          lg.addColorStop(0.55, `rgba(255, 236, 176, ${(alpha * 1.25).toFixed(3)})`);
+          lg.addColorStop(0.8, `rgba(212, 175, 55, ${alpha.toFixed(3)})`);
+          lg.addColorStop(1, "rgba(212, 175, 55, 0)");
+        }
+
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = i === 4 ? 1.5 : 1;
+        ctx.stroke();
+      }
+    }
+    requestAnimationFrame(render);
+  };
+  requestAnimationFrame(render);
+}
+
+/* ============================================================
    HOME-ONLY LUXURY BRAND LOGO 3D ENTRANCE -> LETTER-BY-LETTER TITLE
    (Zero paint brushes, zero cursor arrows, zero background clutter)
    ============================================================ */
@@ -2482,25 +2720,14 @@ function openDoorPreview(door) {
       el.classList.remove("is-pending-select");
     });
 
-    const eyebrowEl = document.getElementById("doorPreviewEyebrow");
     const titleEl = document.getElementById("doorPreviewTitle");
     const descEl = document.getElementById("doorPreviewDesc");
-    const listEl = document.getElementById("doorPreviewList");
     const enterLabelEl = document.getElementById("doorPreviewEnterLabel");
     const enterBtn = document.getElementById("doorPreviewEnterBtn");
 
-    if (eyebrowEl) {
-      eyebrowEl.textContent =
-        door.id === "portfolio" && cloudProjects.length > 0
-          ? `${door.eyebrow} • ${cloudProjects.length} Live`
-          : door.eyebrow;
-    }
     if (titleEl) titleEl.textContent = door.title;
-    if (descEl) descEl.textContent = door.desc;
-    if (listEl) {
-      listEl.innerHTML = door.highlights.map((item) => `<li>${item}</li>`).join("");
-    }
-    if (enterLabelEl) enterLabelEl.textContent = door.enterLabel;
+    if (descEl) descEl.textContent = door.tagline;
+    if (enterLabelEl) enterLabelEl.textContent = "Enter";
     if (enterBtn) enterBtn.setAttribute("data-enter-view", door.targetView);
 
     stage.classList.remove("is-fading-others");
@@ -2550,6 +2777,9 @@ function renderHomeDoors() {
           <div class="door-hardware" aria-hidden="true">
             <div class="door-escutcheon">
               <span class="door-lever"></span>
+            </div>
+            <div class="door-keyhole-plate">
+              <span class="door-keyhole-slot"></span>
             </div>
           </div>
         </div>
@@ -2614,6 +2844,7 @@ function initApp() {
   initAboutAccordion();
   initZoomLock();
   initWebsiteQrCode();
+  initHomeAmbientCanvas();
   initHomeLogoIntro();
   initHomeDoors();
   initPortfolioCanvas();
