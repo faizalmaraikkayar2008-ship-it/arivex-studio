@@ -1676,6 +1676,8 @@ function initCloudPortfolio() {
         console.info(`[Arivex Studio] Loaded ${items.length} project(s) from Firestore.`);
         renderFilterTabs();
         renderPortfolioContent();
+        if (typeof renderHomeDoors === "function") renderHomeDoors();
+        if (typeof refreshActiveDoorRoom === "function") refreshActiveDoorRoom();
       },
       (err) => {
         const code = err && err.code ? `[${err.code}] ` : "";
@@ -2458,6 +2460,7 @@ function initModalEvents() {
     if (e.key === "Escape") {
       closeProjectModal();
       closeFounderModal();
+      closeDoorRoom();
     }
   });
 }
@@ -2929,6 +2932,293 @@ function initHomeCursorIntro() {
 
   requestAnimationFrame(tick);
 }
+/* ============================================================
+   3D "MAGIC HAPPENS BEHIND THE DOORS" SHOWCASE (Home Page)
+   ============================================================ */
+const CORE_DOORS = [
+  {
+    id: "web-app",
+    title: "Web & App Development",
+    categories: ["Web & App Development", "Landing Pages", "Website Redesign", "Websites & Apps"],
+    bookService: "Web & App Development",
+    icon: "code-globe",
+    top: "#2563eb",
+    bot: "#0f172a",
+    glow: "rgba(59, 130, 246, 0.55)",
+    desc: "Bespoke websites, dashboards, high-converting landing pages, and iOS/Android mobile apps built for speed and clarity.",
+    highlights: ["Custom Web Applications", "Mobile App iOS & Android", "UI/UX & Landing Pages", "API & Cloud Setup"]
+  },
+  {
+    id: "ai-video",
+    title: "AI Video Generation",
+    categories: ["AI Video Generation", "AI Videos"],
+    bookService: "AI Video Generation",
+    icon: "ai-reel",
+    top: "#7c3aed",
+    bot: "#2e1065",
+    glow: "rgba(167, 139, 250, 0.55)",
+    desc: "Cinematic AI-directed ad films, product reveals, and next-gen visual storytelling engineered to captivate audiences.",
+    highlights: ["AI Ad Videos", "Cinematic AI Storytelling", "Custom AI Avatars", "Brand Promo Visuals"]
+  },
+  {
+    id: "video-editing",
+    title: "Creative Video Editing",
+    categories: ["Creative Video Editing", "Video Editing"],
+    bookService: "Creative Video Editing",
+    icon: "clapperboard",
+    top: "#e11d48",
+    bot: "#4c0519",
+    glow: "rgba(251, 113, 133, 0.52)",
+    desc: "High-retention Instagram Reels, YouTube long-form edits, motion graphics, VFX, and filmic color grading.",
+    highlights: ["Instagram Reels & Shorts", "YouTube Long-Form", "Motion Graphics & VFX", "Color Grading & Sound"]
+  },
+  {
+    id: "photo-logo",
+    title: "Photo & Logo Design",
+    categories: ["Photo Editing & Retouching", "Thumbnail Design", "Logo Design", "Photo Editing"],
+    bookService: "Photo Editing & Retouching",
+    icon: "aperture",
+    top: "#059669",
+    bot: "#022c22",
+    glow: "rgba(52, 211, 153, 0.5)",
+    desc: "Studio-grade photo retouching, luxury brand logo identities, and scroll-stopping high-CTR thumbnails.",
+    highlights: ["Portrait & Product Retouching", "Luxury Logo Identity", "High-CTR Thumbnails", "Dark & Light Brand Kits"]
+  },
+  {
+    id: "ppt-decks",
+    title: "PPT & Pitch Decks",
+    categories: ["PPT & Pitch Decks"],
+    bookService: "PPT & Pitch Decks",
+    icon: "presentation",
+    top: "#d97706",
+    bot: "#451a03",
+    glow: "rgba(251, 191, 36, 0.52)",
+    desc: "Investor-ready startup decks and corporate presentations with sharp narrative structure, charts, and animated slides.",
+    highlights: ["Startup Investor Pitch Decks", "Corporate Presentations", "Custom Infographics & Charts", "Clean Animated Slides"]
+  },
+  {
+    id: "hackathon-projects",
+    title: "Hackathon Projects",
+    categories: ["Hackathon Projects"],
+    bookService: "Hackathon Projects",
+    icon: "trophy",
+    top: "#0891b2",
+    bot: "#083344",
+    glow: "rgba(56, 189, 248, 0.52)",
+    desc: "Rapidly built full-stack software prototypes and working AI/Web MVPs ready for live judging demos and showcases.",
+    highlights: ["Full-Stack Software Prototypes", "AI & Web App MVPs", "Live Demo Deployment", "Technical Documentation"]
+  }
+];
+
+const EXTRA_DOOR_PALETTES = [
+  { top: "#4f46e5", bot: "#1e1b4b", glow: "rgba(129, 140, 248, 0.52)" },
+  { top: "#c026d3", bot: "#4a044e", glow: "rgba(232, 121, 249, 0.52)" },
+  { top: "#0d9488", bot: "#042f2e", glow: "rgba(45, 212, 191, 0.5)" },
+  { top: "#ca8a04", bot: "#422006", glow: "rgba(250, 204, 21, 0.52)" }
+];
+
+let activeDoorObj = null;
+let doorOpenTimer = null;
+
+function getAllDoors() {
+  const covered = new Set();
+  CORE_DOORS.forEach((d) => d.categories.forEach((c) => covered.add(c.toLowerCase())));
+
+  const customCats = [];
+  const seenExtra = new Set();
+  [...loadCustomCategories(), ...cloudProjects.map((p) => p.category).filter(Boolean)].forEach((cat) => {
+    const clean = String(cat).trim();
+    const low = clean.toLowerCase();
+    if (!clean || low === "all" || covered.has(low) || seenExtra.has(low)) return;
+    seenExtra.add(low);
+    customCats.push(clean);
+  });
+
+  const extraDoors = customCats.map((cat, idx) => {
+    const pal = EXTRA_DOOR_PALETTES[idx % EXTRA_DOOR_PALETTES.length];
+    return {
+      id: `custom-${cat.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      title: cat,
+      categories: [cat],
+      bookService: cat,
+      icon: "sparkles",
+      top: pal.top,
+      bot: pal.bot,
+      glow: pal.glow,
+      desc: `Explore our creative showcase and live projects inside ${cat}.`,
+      highlights: ["Custom Creative Solutions", "High-Impact Execution", "Tailored Brand Finish", "Dedicated Founder Support"]
+    };
+  });
+
+  return [...CORE_DOORS, ...extraDoors];
+}
+
+function renderHomeDoors() {
+  const grid = document.getElementById("doorsGrid");
+  if (!grid) return;
+
+  const doors = getAllDoors();
+  grid.innerHTML = doors
+    .map(
+      (door) => `
+      <button
+        type="button"
+        class="door-item"
+        role="listitem"
+        data-door-id="${door.id}"
+        style="--door-top:${door.top}; --door-bot:${door.bot}; --door-glow:${door.glow};"
+        aria-label="Open ${door.title} door"
+      >
+        <div class="door-frame">
+          <div class="door-portal" aria-hidden="true">
+            <span class="door-portal-spark"></span>
+          </div>
+          <div class="door-leaf">
+            <div class="door-panel-box door-panel-top">
+              <div class="door-crest" aria-hidden="true">${ICONS[door.icon] || ICONS.sparkles}</div>
+              <span class="door-nameplate">${door.title}</span>
+            </div>
+            <div class="door-handle-wrap" aria-hidden="true">
+              <div class="door-handle-plate">
+                <span class="door-handle-knob"></span>
+              </div>
+            </div>
+            <div class="door-panel-box door-panel-bottom">
+              <span class="door-hint-label">Tap to open</span>
+            </div>
+          </div>
+        </div>
+        <span class="door-shadow" aria-hidden="true"></span>
+      </button>`
+    )
+    .join("");
+
+  grid.querySelectorAll("[data-door-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const door = doors.find((d) => d.id === btn.getAttribute("data-door-id"));
+      if (!door) return;
+      grid.querySelectorAll(".door-item").forEach((el) => el.classList.remove("is-opening"));
+      btn.classList.add("is-opening");
+      if (doorOpenTimer) clearTimeout(doorOpenTimer);
+      doorOpenTimer = setTimeout(() => {
+        openDoorRoom(door);
+      }, 420);
+    });
+  });
+}
+
+function renderDoorProjects(door) {
+  const projEl = document.getElementById("doorRoomProjects");
+  if (!projEl || !door) return;
+
+  const matchSet = new Set(door.categories.map((c) => c.toLowerCase()));
+  const matching = cloudProjects.filter((p) => matchSet.has(String(p.category || "").toLowerCase()));
+
+  if (!matching.length) {
+    projEl.innerHTML = `<div class="door-empty-note">Live projects for ${door.title} will appear here as soon as they are published to Firebase.</div>`;
+    return;
+  }
+
+  projEl.innerHTML = matching
+    .map((item) => {
+      const src = getMediaSrc(item);
+      const isVideo = item.mediaType === "video" || item.mediaType === "session-video";
+      const thumb = src
+        ? isVideo
+          ? `<video src="${src}" muted playsinline preload="metadata"></video>`
+          : `<img src="${src}" alt="${item.title}" loading="lazy" />`
+        : `<span>${item.category}</span>`;
+
+      return `
+      <button type="button" class="door-proj-card" data-door-proj="${item.id}">
+        <div class="door-proj-thumb">${thumb}</div>
+        <div class="door-proj-body">
+          <span class="door-proj-title">${item.title}</span>
+          <span class="door-proj-cat">${item.category}</span>
+        </div>
+      </button>`;
+    })
+    .join("");
+
+  projEl.querySelectorAll("[data-door-proj]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const item = matching.find((p) => p.id === card.getAttribute("data-door-proj"));
+      if (item) openProjectModal(item);
+    });
+  });
+}
+
+function openDoorRoom(door) {
+  const overlay = document.getElementById("doorRoomOverlay");
+  const card = document.getElementById("doorRoomCard");
+  if (!overlay || !card || !door) return;
+
+  activeDoorObj = door;
+  card.style.setProperty("--room-glow", door.glow);
+
+  const iconEl = document.getElementById("doorRoomIcon");
+  if (iconEl) iconEl.innerHTML = ICONS[door.icon] || ICONS.sparkles;
+
+  const titleEl = document.getElementById("doorRoomTitle");
+  if (titleEl) titleEl.textContent = door.title;
+
+  const descEl = document.getElementById("doorRoomDesc");
+  if (descEl) descEl.textContent = door.desc;
+
+  const hiEl = document.getElementById("doorRoomHighlights");
+  if (hiEl) {
+    hiEl.innerHTML = (door.highlights || []).map((h) => `<li>${h}</li>`).join("");
+  }
+
+  renderDoorProjects(door);
+
+  overlay.hidden = false;
+  overlay.setAttribute("aria-hidden", "false");
+  requestAnimationFrame(() => overlay.classList.add("open"));
+}
+
+function refreshActiveDoorRoom() {
+  if (activeDoorObj) renderDoorProjects(activeDoorObj);
+}
+
+function closeDoorRoom() {
+  const overlay = document.getElementById("doorRoomOverlay");
+  if (!overlay) return;
+  overlay.classList.remove("open");
+  overlay.setAttribute("aria-hidden", "true");
+  setTimeout(() => {
+    if (!overlay.classList.contains("open")) overlay.hidden = true;
+  }, 320);
+  document.querySelectorAll(".door-item.is-opening").forEach((el) => el.classList.remove("is-opening"));
+  activeDoorObj = null;
+}
+
+function initHomeDoors() {
+  renderHomeDoors();
+
+  document.getElementById("backToDoorsBtn")?.addEventListener("click", closeDoorRoom);
+  document.getElementById("doorRoomBackdrop")?.addEventListener("click", closeDoorRoom);
+
+  document.getElementById("doorBookBtn")?.addEventListener("click", () => {
+    const svc = activeDoorObj ? activeDoorObj.bookService : "";
+    closeDoorRoom();
+    switchView("contact");
+    const select = document.getElementById("serviceSelect");
+    if (select && svc) {
+      select.value = svc;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+
+  document.getElementById("heroScrollCue")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    document.getElementById("doorsSection")?.scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+/* ============================================================
+   INIT (Safe for ES Module timing when DOMContentLoaded already fired)
+   ============================================================ */
 function initApp() {
   initAntiCopyProtection();
   initBackToAdminPill();
@@ -2950,6 +3240,7 @@ function initApp() {
   initWebsiteQrCode();
   initHomeLiquidShader();
   initHomeCursorIntro();
+  initHomeDoors();
   initPortfolioCanvas();
   initContactCanvas();
   bindClickRipples(document);
